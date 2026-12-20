@@ -8,6 +8,7 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../missions/submission_answers.dart';
 import 'outlet_widgets.dart';
@@ -50,9 +51,6 @@ class VisitSummary {
 
   bool get rejected => status == 'rejected';
 
-  /// « Visite libre · Audit » ou le titre de la mission.
-  String get label => missionId == null ? 'Visite libre · $formName' : title;
-
   factory VisitSummary.fromJson(Map<String, dynamic> j) => VisitSummary(
     id: j['id'] as String,
     missionId: j['missionId'] as String?,
@@ -73,6 +71,10 @@ class VisitSummary {
     },
   );
 }
+
+/// « Visite libre · Audit » ou le titre de la mission.
+String visitSummaryLabel(VisitSummary v, L l) =>
+    v.missionId == null ? l.freeVisitForm(v.formName) : v.title;
 
 /// Relevé d'un produit pendant une visite.
 class VisitReading {
@@ -178,13 +180,14 @@ class _OutletVisitsScreenState extends ConsumerState<OutletVisitsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final leader = ref.watch(meProvider).isTeamLead;
     final key = (outletId: widget.outletId, mine: _mine, limit: _limit);
     final visits = ref.watch(outletVisitsProvider(key));
     final data = visits.value;
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Historique des visites')),
+      appBar: AppBar(title: Text(l.visitsHistory)),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(outletVisitsProvider(key).future),
         child: ListView(
@@ -197,7 +200,7 @@ class _OutletVisitsScreenState extends ConsumerState<OutletVisitsScreen> {
           children: [
             if (!leader) ...[
               AppSegmented<bool>(
-                segments: const {true: 'Mes visites', false: 'Toute l’équipe'},
+                segments: {true: l.myVisits, false: l.wholeTeam},
                 selected: _mine,
                 onChanged: (v) => setState(() {
                   _mine = v;
@@ -223,19 +226,14 @@ class _OutletVisitsScreenState extends ConsumerState<OutletVisitsScreen> {
                 Padding(
                   padding: const EdgeInsets.all(Space.xxl),
                   child: Text(
-                    _mine
-                        ? 'Vous n’avez pas encore visité ce point de vente.'
-                        : 'Pas encore de visite.',
+                    _mine ? l.youHaventVisited : l.noVisitYetShort,
                     textAlign: TextAlign.center,
                     style: text.bodyLarge,
                   ),
                 ),
               ],
               _ => [
-                Text(
-                  '${data.total} visite${data.total > 1 ? 's' : ''}',
-                  style: text.bodySmall,
-                ),
+                Text(l.visitsCount(data.total), style: text.bodySmall),
                 const SizedBox(height: Space.sm),
                 SurfaceCard(
                   padding: EdgeInsets.zero,
@@ -251,7 +249,7 @@ class _OutletVisitsScreenState extends ConsumerState<OutletVisitsScreen> {
                 if (data.total > data.items.length) ...[
                   const SizedBox(height: Space.md),
                   PillButton(
-                    label: 'Voir plus',
+                    label: l.seeMore,
                     style: PillStyle.outline,
                     loading: visits.isLoading,
                     onPressed: () => setState(() => _limit += _page),
@@ -278,24 +276,28 @@ class VisitTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final danger = toneColor(context, Tone.danger);
+    final l = L.of(context);
     final v = visit;
     return ListTile(
       leading: v.photoId != null && !v.rejected
-          ? PhotoThumb(id: v.photoId!, label: 'Photo de la visite')
+          ? PhotoThumb(id: v.photoId!, label: l.visitPhoto)
           : Icon(
               v.rejected
                   ? Icons.block_rounded
                   : Icons.assignment_turned_in_outlined,
               color: v.rejected ? danger : scheme.primary,
             ),
-      title: Text(v.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: Text(
+        visitSummaryLabel(v, l),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
       subtitle: Text(
         [
-          '${formatShortDate(v.at)} à ${formatTime(v.at)}',
+          l.dateAtTime(formatShortDate(v.at), formatTime(v.at)),
           if (showAgent && v.agent.isNotEmpty) v.agent,
-          if (v.readings > 0)
-            '${v.readings} produit${v.readings > 1 ? 's' : ''} relevé${v.readings > 1 ? 's' : ''}',
-          if (v.rejected) 'rejetée',
+          if (v.readings > 0) l.readingsCount(v.readings),
+          if (v.rejected) l.rejectedLower,
         ].join(' · '),
         style: v.rejected ? TextStyle(color: danger) : null,
       ),
@@ -314,12 +316,13 @@ class VisitDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final detail = ref.watch(visitDetailProvider(id));
     final d = detail.value;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Visite')),
+      appBar: AppBar(title: Text(l.visitWord)),
       body: switch (detail) {
         AsyncError(:final error) when d == null => Padding(
           padding: const EdgeInsets.all(Space.page),
@@ -337,14 +340,17 @@ class VisitDetailScreen extends ConsumerWidget {
             Space.xxxl,
           ),
           children: [
-            Text(d.visit.label, style: text.titleLarge),
+            Text(visitSummaryLabel(d.visit, l), style: text.titleLarge),
             const SizedBox(height: 2),
             Text(
               [
-                '${formatShortDate(d.visit.at)} à ${formatTime(d.visit.at)}',
+                l.dateAtTime(
+                  formatShortDate(d.visit.at),
+                  formatTime(d.visit.at),
+                ),
                 d.visit.agent,
                 if (d.visit.distance != null)
-                  'à ${formatDistance(d.visit.distance!)}',
+                  l.atDistance(formatDistance(d.visit.distance!)),
               ].join(' · '),
               style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
@@ -371,7 +377,7 @@ class VisitDetailScreen extends ConsumerWidget {
               InfoBanner(
                 icon: Icons.block_rounded,
                 tone: Tone.danger,
-                message: 'Visite rejetée : ${d.visit.rejectedReason ?? ''}',
+                message: l.visitRejected(d.visit.rejectedReason ?? ''),
               ),
             ],
             SubmissionAnswers(

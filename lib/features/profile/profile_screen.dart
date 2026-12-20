@@ -1,5 +1,6 @@
 import '../safety/lock_screen.dart';
 import '../shell/update_screen.dart';
+import '../../l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -25,14 +26,13 @@ class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   Future<void> _logout(BuildContext context, WidgetRef ref) async {
+    final l = L.of(context);
     final pending = ref.read(pendingCountProvider).value ?? 0;
     final confirmed = await confirmSheet(
       context,
-      title: 'Se déconnecter ?',
-      message: pending > 0
-          ? 'Attention : $pending donnée${pending > 1 ? 's n’ont' : ' n’a'} pas encore été envoyée${pending > 1 ? 's' : ''} et ${pending > 1 ? 'seront perdues' : 'sera perdue'}. Reconnectez-vous au réseau avant de vous déconnecter.'
-          : 'Vous devrez saisir à nouveau votre numéro et votre mot de passe.',
-      confirmLabel: 'Se déconnecter',
+      title: l.logoutConfirmTitle,
+      message: pending > 0 ? l.logoutPendingWarning(pending) : l.logoutNormal,
+      confirmLabel: l.logout,
       destructive: pending > 0,
     );
     if (confirmed) await ref.read(authProvider.notifier).logout();
@@ -40,15 +40,16 @@ class ProfileScreen extends ConsumerWidget {
 
   /// Photo de profil : appareil photo, galerie ou suppression.
   Future<void> _editPhoto(BuildContext context, WidgetRef ref) async {
+    final l = L.of(context);
     final me = ref.read(meProvider);
     final choice = await pickOption<String>(
       context,
-      title: 'Photo de profil',
+      title: l.photoTitle,
       selected: '',
       options: {
-        'camera': 'Prendre une photo',
-        'gallery': 'Choisir dans la galerie',
-        if (me.avatarVersion != null) 'remove': 'Supprimer la photo',
+        'camera': l.photoTake,
+        'gallery': l.photoGallery,
+        if (me.avatarVersion != null) 'remove': l.photoRemove,
       },
     );
     if (choice == null || !context.mounted) return;
@@ -56,7 +57,7 @@ class ProfileScreen extends ConsumerWidget {
     try {
       if (choice.value == 'remove') {
         await auth.removeAvatar();
-        if (context.mounted) showMessage(context, 'Photo supprimée');
+        if (context.mounted) showMessage(context, l.photoRemoved);
         return;
       }
       // Image réduite sur le téléphone : envoi rapide, même en 3G.
@@ -71,12 +72,12 @@ class ProfileScreen extends ConsumerWidget {
       );
       if (picked == null) return;
       await auth.setAvatar(await picked.readAsBytes());
-      if (context.mounted) showMessage(context, 'Photo mise à jour');
+      if (context.mounted) showMessage(context, l.photoUpdated);
     } on PlatformException {
       if (context.mounted) {
         showMessage(
           context,
-          'Accès à l’appareil photo ou aux photos refusé. Autorisez-le dans les réglages du téléphone.',
+          l.photoDenied,
           error: true,
         );
       }
@@ -89,12 +90,25 @@ class ProfileScreen extends ConsumerWidget {
   Future<void> _editTheme(BuildContext context, WidgetRef ref) async {
     final picked = await pickOption<ThemeMode>(
       context,
-      title: 'Apparence',
+      title: L.of(context).appearance,
       selected: ref.read(themeModeProvider),
-      options: {for (final m in ThemeMode.values) m: _themeLabel(m)},
+      options: {for (final m in ThemeMode.values) m: _themeLabel(L.of(context), m)},
     );
     if (picked != null) {
       await ref.read(themeModeProvider.notifier).set(picked.value);
+    }
+  }
+
+  Future<void> _editLanguage(BuildContext context, WidgetRef ref) async {
+    final l = L.of(context);
+    final picked = await pickOption<String>(
+      context,
+      title: l.language,
+      selected: ref.read(localeProvider).languageCode,
+      options: {'fr': l.languageFrench, 'en': l.languageEnglish},
+    );
+    if (picked != null) {
+      await ref.read(localeProvider.notifier).set(picked.value);
     }
   }
 
@@ -102,7 +116,9 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final me = ref.watch(meProvider);
     final branding = ref.watch(brandingProvider);
+    final l = L.of(context);
     final theme = ref.watch(themeModeProvider);
+    final locale = ref.watch(localeProvider);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
 
@@ -125,7 +141,7 @@ class ProfileScreen extends ConsumerWidget {
           Center(
             child: Semantics(
               button: true,
-              label: 'Changer la photo de profil',
+              label: l.changePhoto,
               child: GestureDetector(
                 onTap: () => _editPhoto(context, ref),
                 child: Stack(
@@ -168,14 +184,14 @@ class ProfileScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            me.isTeamLead ? 'Chef d’équipe' : 'Agent de terrain',
+            me.isTeamLead ? l.roleTeamLead : l.roleAgent,
             textAlign: TextAlign.center,
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
           // L'essentiel seulement : le détail est dans des sous-écrans (Mon compte, Aide).
           if (me.isAgent || me.hasPayroll)
             GroupedList(
-              header: 'Mon activité',
+              header: l.myActivity,
               children: [
                 if (me.isAgent)
                   ListRow(
@@ -183,8 +199,8 @@ class ProfileScreen extends ConsumerWidget {
                       Icons.bar_chart_rounded,
                       const Color(0xFF8B5CF6),
                     ),
-                    title: 'Ma semaine',
-                    subtitle: 'Heures, objectif et formulaires',
+                    title: l.myWeek,
+                    subtitle: l.myWeekSub,
                     onTap: () => context.push('/day/week'),
                   ),
                 if (me.isAgent && (me.hasMissions || me.hasOutlets))
@@ -193,8 +209,8 @@ class ProfileScreen extends ConsumerWidget {
                       Icons.insights_rounded,
                       const Color(0xFF0EA5E9),
                     ),
-                    title: 'Mes statistiques',
-                    subtitle: 'Formulaires, ventes et produits',
+                    title: l.myStats,
+                    subtitle: l.myStatsSub,
                     onTap: () => context.push('/stats'),
                   ),
                 if (me.isAgent) const _MyTeamRow(),
@@ -204,7 +220,7 @@ class ProfileScreen extends ConsumerWidget {
                       Icons.account_balance_wallet_rounded,
                       const Color(0xFF34A853),
                     ),
-                    title: 'Mes gains',
+                    title: l.myEarnings,
                     value: switch (ref.watch(myPayProvider).value) {
                       final MyPay pay => formatMoney(
                         pay.estimate?.gross ?? 0,
@@ -220,22 +236,22 @@ class ProfileScreen extends ConsumerWidget {
                       Icons.groups_rounded,
                       const Color(0xFF3B82F6),
                     ),
-                    title: 'Gains de l’équipe',
+                    title: l.teamEarnings,
                     onTap: () => context.push('/profile/team-earnings'),
                   ),
               ],
             ),
           if (me.isAgent) ...[
-            const SectionHeader('Sécurité'),
+            SectionHeader(l.security),
             const SosButton(top: 0),
           ],
           GroupedList(
-            header: 'Réglages',
+            header: l.settingsHeader,
             children: [
               ListRow(
                 leading: icon(Icons.person_rounded, const Color(0xFF3B82F6)),
-                title: 'Mon compte',
-                subtitle: 'Informations, mot de passe, verrouillage',
+                title: l.myAccount,
+                subtitle: l.myAccountSub,
                 onTap: () => context.push('/profile/account'),
               ),
               ListRow(
@@ -243,22 +259,30 @@ class ProfileScreen extends ConsumerWidget {
                   Icons.notifications_rounded,
                   const Color(0xFFE5484D),
                 ),
-                title: 'Notifications',
+                title: l.notifications,
                 onTap: () => context.push('/notifications'),
               ),
               ListRow(
                 leading: icon(Icons.dark_mode_rounded, const Color(0xFF6366F1)),
-                title: 'Apparence',
-                value: _themeLabel(theme),
+                title: L.of(context).appearance,
+                value: _themeLabel(l, theme),
                 onTap: () => _editTheme(context, ref),
+              ),
+              ListRow(
+                leading: icon(Icons.translate_rounded, const Color(0xFF14B8A6)),
+                title: L.of(context).language,
+                value: locale.languageCode == 'en'
+                    ? L.of(context).languageEnglish
+                    : L.of(context).languageFrench,
+                onTap: () => _editLanguage(context, ref),
               ),
               ListRow(
                 leading: icon(
                   Icons.help_outline_rounded,
                   const Color(0xFF0EA5E9),
                 ),
-                title: 'Aide',
-                subtitle: 'Découvrir l’app, contacter ${branding.displayName}',
+                title: l.help,
+                subtitle: l.helpSub(branding.displayName),
                 onTap: () => context.push('/profile/help'),
               ),
             ],
@@ -267,7 +291,7 @@ class ProfileScreen extends ConsumerWidget {
           GroupedList(
             children: [
               ListRow(
-                title: 'Se déconnecter',
+                title: l.logout,
                 titleColor: scheme.error,
                 centered: true,
                 onTap: () => _logout(context, ref),
@@ -280,10 +304,10 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-String _themeLabel(ThemeMode mode) => switch (mode) {
-  ThemeMode.system => 'Automatique',
-  ThemeMode.light => 'Clair',
-  ThemeMode.dark => 'Sombre',
+String _themeLabel(L l, ThemeMode mode) => switch (mode) {
+  ThemeMode.system => l.themeAuto,
+  ThemeMode.light => l.themeLight,
+  ThemeMode.dark => l.themeDark,
 };
 
 Widget _icon(IconData icon, Color color) =>
@@ -295,18 +319,19 @@ class _MyTeamRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final team = ref.watch(myTeamProvider).value;
     final summary = team == null
         ? null
         : [
             team.leads.isEmpty
-                ? 'Chef non désigné'
-                : 'Chef : ${team.leads.first.fullName}',
+                ? l.teamNoLead
+                : l.teamLead(team.leads.first.fullName),
             if (team.zones.isNotEmpty) team.zones.map((z) => z.name).join(', '),
           ].join(' · ');
     return ListRow(
       leading: _icon(Icons.groups_rounded, const Color(0xFF14B8A6)),
-      title: 'Mon équipe',
+      title: l.myTeam,
       subtitle: summary,
       onTap: () => context.push('/profile/team'),
     );
@@ -319,7 +344,7 @@ class MyTeamScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Mon équipe')),
+    appBar: AppBar(title: Text(L.of(context).myTeam)),
     body: ListView(
       padding: const EdgeInsets.fromLTRB(Space.page, 0, Space.page, Space.xxxl),
       children: const [MyTeamSection()],
@@ -333,10 +358,11 @@ class AccountScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final me = ref.watch(meProvider);
     final branding = ref.watch(brandingProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Mon compte')),
+      appBar: AppBar(title: Text(l.myAccount)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           Space.page,
@@ -346,24 +372,23 @@ class AccountScreen extends ConsumerWidget {
         ),
         children: [
           GroupedList(
-            header: 'Mes informations',
-            footer:
-                'Votre numéro sert à vous connecter : seule votre structure peut le modifier.',
+            header: l.myInfo,
+            footer: l.phoneFooter,
             children: [
               ListRow(
                 leading: _icon(Icons.person_rounded, const Color(0xFF3B82F6)),
-                title: 'Informations personnelles',
+                title: l.personalInfo,
                 subtitle: me.email,
                 onTap: () => context.push('/profile/edit'),
               ),
               ListRow(
                 leading: _icon(Icons.phone_rounded, const Color(0xFF34A853)),
-                title: 'Téléphone',
+                title: l.phoneLabel,
                 value: me.phone == null ? null : displayPhone(me.phone!),
               ),
               ListRow(
                 leading: _icon(Icons.key_rounded, const Color(0xFF6B7280)),
-                title: 'Mot de passe',
+                title: l.passwordLabel,
                 onTap: () => context.push('/profile/password'),
               ),
             ],
@@ -371,18 +396,16 @@ class AccountScreen extends ConsumerWidget {
           const BiometricSection(),
           if (me.isAgent)
             GroupedList(
-              header: 'Confidentialité',
-              footer:
-                  'Votre position est partagée avec ${branding.displayName} uniquement pendant votre journée de travail'
-                  '${me.trackDuringPause ? ', pauses comprises' : ', sans les pauses'}. Le suivi s’arrête dès que vous terminez la journée.',
+              header: l.privacy,
+              footer: l.privacyFooter(branding.displayName, me.trackDuringPause ? l.pauseIncluded : l.pauseExcluded),
               children: [
                 ListRow(
                   leading: _icon(
                     Icons.location_on_rounded,
                     const Color(0xFF3B82F6),
                   ),
-                  title: 'Partage de position',
-                  value: 'En journée',
+                  title: l.locationSharing,
+                  value: l.onDuty,
                 ),
               ],
             ),
@@ -398,9 +421,10 @@ class HelpScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final branding = ref.watch(brandingProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Aide')),
+      appBar: AppBar(title: Text(l.help)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           Space.page,
@@ -416,14 +440,14 @@ class HelpScreen extends ConsumerWidget {
                   Icons.auto_awesome_rounded,
                   const Color(0xFF0EA5E9),
                 ),
-                title: 'Découvrir l’app',
-                subtitle: 'Les écrans principaux en quelques pages',
+                title: l.discoverApp,
+                subtitle: l.discoverAppSub,
                 onTap: () => context.push('/welcome'),
               ),
             ],
           ),
           GroupedList(
-            header: 'Ma structure',
+            header: l.myOrg,
             children: [
               ListRow(
                 leading: BrandLogo(branding: branding, size: 28),
@@ -432,7 +456,7 @@ class HelpScreen extends ConsumerWidget {
               if (branding.supportPhone != null)
                 ListRow(
                   leading: _icon(Icons.call_rounded, const Color(0xFF34A853)),
-                  title: 'Appeler la structure',
+                  title: l.callOrg,
                   value: branding.supportPhone,
                   onTap: () => launchUrl(
                     Uri(

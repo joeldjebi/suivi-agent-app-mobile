@@ -9,6 +9,7 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../../widgets/form_rows.dart';
 import 'missions_controller.dart';
@@ -33,10 +34,13 @@ final teamMembersProvider = FutureProvider.autoDispose<List<TeamMember>>(
   (ref) => ref.read(repositoryProvider).team(),
 );
 
-const _methods = {
-  'count': 'Nombre de formulaires',
-  'field_sum': 'Somme d’un champ',
-  'manual': 'Validation par le chef',
+const _methodKeys = ['count', 'field_sum', 'manual'];
+
+String _methodLabel(String m, L l) => switch (m) {
+  'count' => l.methodCount,
+  'field_sum' => l.methodFieldSum,
+  'manual' => l.methodManual,
+  _ => m,
 };
 
 /// Création (mission == null) ou modification d'une mission par le chef d'équipe.
@@ -115,7 +119,7 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
       initialDate: current.isBefore(today) ? today : current,
       firstDate: today,
       lastDate: now.add(const Duration(days: 365 * 2)),
-      helpText: 'Échéance de la mission',
+      helpText: L.of(context).dueHelp,
     );
     if (picked != null) {
       setState(
@@ -129,6 +133,7 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
   );
 
   Future<void> _save() async {
+    final l = L.of(context);
     FocusScope.of(context).unfocus();
     if (!_form.currentState!.validate()) return;
     final zones = ref.read(editorZonesProvider).value ?? const <Zone>[];
@@ -138,7 +143,7 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
     if (zoneIds.isEmpty) {
       return showMessage(
         context,
-        'Choisissez au moins une zone où la mission se fait',
+        l.chooseAtLeastOneZone,
         error: true,
       );
     }
@@ -146,7 +151,7 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
       if (_type == null) {
         return showMessage(
           context,
-          'Choisissez le type de formulaire',
+          l.chooseFormType,
           error: true,
         );
       }
@@ -154,14 +159,14 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
           (_assign == 'group' ? _group == null : _agent == null)) {
         return showMessage(
           context,
-          _assign == 'group' ? 'Choisissez le groupe' : 'Choisissez l’agent',
+          _assign == 'group' ? l.chooseGroup : l.chooseAgent,
           error: true,
         );
       }
       if (_method == 'field_sum' && _sumField == null) {
         return showMessage(
           context,
-          'Choisissez le champ à additionner',
+          l.chooseSumField,
           error: true,
         );
       }
@@ -192,13 +197,13 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
         });
         if (!mounted) return;
         ref.invalidate(missionsProvider);
-        showMessage(context, 'Mission créée : l’équipe la voit dès maintenant');
+        showMessage(context, l.missionCreated);
         context.pushReplacement('/missions/${created['id']}');
         return;
       }
       ref.invalidate(missionsProvider);
       if (!mounted) return;
-      showMessage(context, 'Mission mise à jour');
+      showMessage(context, l.missionUpdated);
       Navigator.pop(context);
     } catch (error) {
       final e = ApiException.from(error);
@@ -217,7 +222,7 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
       if (mission.hasValue) _fill(mission.value!);
       if (!mission.hasValue) {
         return Scaffold(
-          appBar: AppBar(title: const Text('Modifier la mission')),
+          appBar: AppBar(title: Text(L.of(context).editMission)),
           body: mission.hasError
               ? Padding(
                   padding: const EdgeInsets.all(Space.page),
@@ -242,6 +247,7 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
     final manual = _method == 'manual';
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final l = L.of(context);
 
     Widget pickRow(
       String label,
@@ -250,32 +256,32 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
       bool loading = false,
     }) => ListRow(
       title: label,
-      value: value ?? (loading ? 'Chargement…' : 'Choisir'),
+      value: value ?? (loading ? l.loadingShort : l.choose),
       onTap: onTap,
       titleColor: null,
     );
 
     return FormScaffold(
-      title: _editing ? 'Modifier la mission' : 'Nouvelle mission',
+      title: _editing ? l.editMission : l.newMission,
       formKey: _form,
       saving: _saving,
       onSave: _save,
-      saveLabel: _editing ? 'Enregistrer' : 'Créer',
+      saveLabel: _editing ? l.saveLabel : l.createLabel,
       children: [
         GroupedList(
-          header: 'Mission',
+          header: l.missionWord,
           indent: Space.lg,
           children: [
             FieldRow(
-              label: 'Titre',
+              label: l.titleLabel,
               controller: _title,
               autofocus: !_editing,
               textCapitalization: TextCapitalization.sentences,
               validator: (v) =>
-                  v == null || v.trim().isEmpty ? 'Donnez un titre' : null,
+                  v == null || v.trim().isEmpty ? l.giveTitle : null,
             ),
             FieldRow(
-              label: 'Consignes',
+              label: l.instructions,
               controller: _description,
               textCapitalization: TextCapitalization.sentences,
               multiline: true,
@@ -284,20 +290,19 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
         ),
         if (!_editing) ...[
           GroupedList(
-            header: 'Formulaire',
-            footer:
-                'Les agents remplissent ce formulaire à chaque visite ou action.',
+            header: l.formWord,
+            footer: l.formFooter,
             indent: Space.lg,
             children: [
               pickRow(
-                'Type',
+                l.typeLabel,
                 _type?.name,
                 types?.value == null
                     ? null
                     : () async {
                         final picked = await pickOption<MissionType?>(
                           context,
-                          title: 'Type de formulaire',
+                          title: l.formTypeTitle,
                           selected: _type,
                           options: {for (final t in types!.value!) t: t.name},
                         );
@@ -317,13 +322,11 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
             ],
           ),
           GroupedList(
-            header: 'Pour qui',
+            header: l.forWhom,
             footer: switch (assign) {
-              'group' =>
-                'Objectif d’équipe : tous les agents du groupe y contribuent.',
-              'open' =>
-                'Tous les agents qui choisissent une de ses zones peuvent y contribuer.',
-              _ => 'Seul cet agent voit la mission.',
+              'group' => l.footerGroup,
+              'open' => l.footerOpen,
+              _ => l.footerAgent,
             },
             indent: Space.lg,
             children: [
@@ -331,9 +334,9 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
                 padding: const EdgeInsets.all(Space.sm),
                 child: AppSegmented<String>(
                   segments: {
-                    if (hasGroups) 'group': 'Un groupe',
-                    'agent': 'Un agent',
-                    'open': 'Ouverte',
+                    if (hasGroups) 'group': l.assignGroup,
+                    'agent': l.assignAgent,
+                    'open': l.assignOpen,
                   },
                   selected: assign,
                   onChanged: (v) => setState(() => _assign = v),
@@ -342,10 +345,10 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
               if (assign == 'open')
                 const SizedBox.shrink()
               else if (toGroup)
-                pickRow('Groupe', _group?.name, () async {
+                pickRow(l.groupLabel, _group?.name, () async {
                   final picked = await pickOption<TeamGroup?>(
                     context,
-                    title: 'Groupe',
+                    title: l.groupLabel,
                     selected: _group,
                     options: {for (final g in groups!.value!) g: g.name},
                   );
@@ -353,14 +356,14 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
                 })
               else
                 pickRow(
-                  'Agent',
+                  l.agentLabel,
                   _agent?.fullName,
                   agents?.value == null
                       ? null
                       : () async {
                           final picked = await pickOption<TeamMember?>(
                             context,
-                            title: 'Agent',
+                            title: l.agentLabel,
                             selected: _agent,
                             options: {
                               for (final a in agents!.value!) a: a.fullName,
@@ -376,21 +379,19 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
           ),
         ],
         GroupedList(
-          header: 'Où',
-          footer:
-              'L’agent voit la mission en choisissant l’une de ces zones et y envoie ses formulaires.',
+          header: l.whereLabel,
+          footer: l.whereFooter,
           indent: Space.lg,
           children: [
             Padding(
               padding: const EdgeInsets.all(Space.md),
               child: zones.when(
                 loading: () => const LinearProgressIndicator(),
-                error: (_, _) =>
-                    const Text('Zones indisponibles hors connexion'),
+                error: (_, _) => Text(l.zonesOffline),
                 data: (all) {
                   final eligible = _eligible(all);
                   if (eligible.isEmpty) {
-                    return const Text('Aucune zone disponible pour ce choix');
+                    return Text(l.noZoneForChoice);
                   }
                   return Wrap(
                     spacing: Space.sm,
@@ -413,28 +414,29 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
           ],
         ),
         GroupedList(
-          header: 'Objectif',
+          header: l.objective,
           footer: _editing
-              ? 'La méthode de calcul ne change plus une fois la mission créée.'
+              ? l.methodFixedFooter
               : manual
-              ? 'Vous déclarez vous-même la mission atteinte ou échouée.'
-              : 'La progression se calcule seule avec les formulaires acceptés.',
+              ? l.manualFooter
+              : l.autoFooter,
           indent: Space.lg,
           children: [
             ListRow(
-              title: 'Mesure',
-              value: _methods[_method],
+              title: l.measure,
+              value: _methodLabel(_method, l),
               onTap: _editing
                   ? null
                   : () async {
                       final canSum = _type?.numberFields.isNotEmpty ?? false;
                       final picked = await pickOption<String>(
                         context,
-                        title: 'Mesure de la progression',
+                        title: l.measureTitle,
                         selected: _method,
                         options: {
-                          for (final e in _methods.entries)
-                            if (e.key != 'field_sum' || canSum) e.key: e.value,
+                          for (final key in _methodKeys)
+                            if (key != 'field_sum' || canSum)
+                              key: _methodLabel(key, l),
                         },
                       );
                       if (picked != null) {
@@ -443,10 +445,10 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
                     },
             ),
             if (!_editing && _method == 'field_sum')
-              pickRow('Champ additionné', _sumField?.label, () async {
+              pickRow(l.sumField, _sumField?.label, () async {
                 final picked = await pickOption<MissionField?>(
                   context,
-                  title: 'Champ à additionner',
+                  title: l.sumFieldTitle,
                   selected: _sumField,
                   options: {for (final f in _type!.numberFields) f: f.label},
                 );
@@ -454,7 +456,7 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
               }),
             if (!manual)
               FieldRow(
-                label: _method == 'field_sum' ? 'Total visé' : 'Formulaires',
+                label: _method == 'field_sum' ? l.totalTarget : l.formsLabel,
                 controller: _target,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -467,18 +469,18 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
                         .replaceAll(',', '.'),
                   );
                   return value == null || value <= 0
-                      ? 'Indiquez une cible positive'
+                      ? l.positiveTarget
                       : null;
                 },
               ),
             ListRow(
-              title: 'Échéance',
-              value: _due == null ? 'Aucune' : formatDay(_due!),
+              title: l.dueDate,
+              value: _due == null ? l.noneFem : formatDay(_due!),
               onTap: _pickDue,
               trailing: _due == null
                   ? null
                   : IconButton(
-                      tooltip: 'Retirer l’échéance',
+                      tooltip: l.removeDueDate,
                       visualDensity: VisualDensity.compact,
                       icon: Icon(
                         Icons.close_rounded,
@@ -497,7 +499,7 @@ class _MissionEditorScreenState extends ConsumerState<MissionEditorScreen> {
           Padding(
             padding: const EdgeInsets.only(top: Space.lg),
             child: Text(
-              'Aucun type de formulaire : demandez à l’administrateur d’en créer un.',
+              l.noFormType,
               style: text.bodySmall?.copyWith(color: scheme.error),
             ),
           ),

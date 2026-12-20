@@ -5,9 +5,11 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api_client.dart';
 import '../../core/models.dart';
+import '../../core/format.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import 'alerts_screen.dart' show alertLabelOf;
 import 'team_controller.dart';
@@ -57,14 +59,15 @@ class _DailyReportScreenState extends ConsumerState<DailyReportScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final report = ref.watch(dailyReportProvider(_day));
     final text = Theme.of(context).textTheme;
     final label = _isToday
-        ? 'Aujourd’hui'
-        : DateFormat('EEEE d MMMM', 'fr_FR').format(_day);
+        ? l.today
+        : DateFormat('EEEE d MMMM', dateLocale).format(_day);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Bilan du jour')),
+      appBar: AppBar(title: Text(l.dayReport)),
       body: RefreshIndicator(
         onRefresh: () async => ref.invalidate(dailyReportProvider(_day)),
         child: ListView(
@@ -78,7 +81,7 @@ class _DailyReportScreenState extends ConsumerState<DailyReportScreen> {
             Row(
               children: [
                 IconButton(
-                  tooltip: 'Jour précédent',
+                  tooltip: l.prevDay,
                   onPressed: () => _shift(-1),
                   icon: const Icon(Icons.chevron_left_rounded),
                 ),
@@ -90,7 +93,7 @@ class _DailyReportScreenState extends ConsumerState<DailyReportScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Jour suivant',
+                  tooltip: l.nextDay,
                   onPressed: _isToday ? null : () => _shift(1),
                   icon: const Icon(Icons.chevron_right_rounded),
                 ),
@@ -109,14 +112,14 @@ class _DailyReportScreenState extends ConsumerState<DailyReportScreen> {
                   message: ApiException.from(e).message,
                   action: TextButton(
                     onPressed: () => ref.invalidate(dailyReportProvider(_day)),
-                    child: const Text('Réessayer'),
+                    child: Text(l.retry),
                   ),
                 ),
               ],
               data: (r) => [
                 _Summary(report: r, today: _isToday),
                 if (r.rows.any((x) => !x.started)) ...[
-                  SectionHeader(_isToday ? 'Pas encore démarré' : 'Absents'),
+                  SectionHeader(_isToday ? l.notStartedYet : l.absentsWord),
                   GroupedList(
                     children: [
                       for (final row in r.rows.where((x) => !x.started))
@@ -125,7 +128,7 @@ class _DailyReportScreenState extends ConsumerState<DailyReportScreen> {
                   ),
                 ],
                 if (r.rows.any((x) => x.started)) ...[
-                  const SectionHeader('Journées'),
+                  SectionHeader(l.daysWord),
                   GroupedList(
                     children: [
                       for (final row in r.rows.where((x) => x.started))
@@ -134,10 +137,10 @@ class _DailyReportScreenState extends ConsumerState<DailyReportScreen> {
                   ),
                 ],
                 if (r.rows.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(top: Space.xxxl),
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.xxxl),
                     child: Text(
-                      'Aucun agent dans votre équipe.',
+                      l.noAgentInTeam,
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -155,7 +158,7 @@ class _DailyReportScreenState extends ConsumerState<DailyReportScreen> {
             Space.sm,
           ),
           child: PillButton(
-            label: 'Message à l’équipe',
+            label: l.messageToTeam,
             icon: Icons.campaign_outlined,
             onPressed: () => showTeamMessageSheet(context),
           ),
@@ -173,6 +176,7 @@ class _Summary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final r = report;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
@@ -213,9 +217,7 @@ class _Summary extends StatelessWidget {
               const SizedBox(width: Space.sm),
               Expanded(
                 child: Text(
-                  today
-                      ? 'agents en journée ou partis'
-                      : 'agents ont travaillé',
+                  today ? l.agentsOnOrLeft : l.agentsWorked,
                   style: text.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -228,12 +230,12 @@ class _Summary extends StatelessWidget {
           const SizedBox(height: Space.lg),
           Row(
             children: [
-              tile(_hours(r.workedMinutes), 'Temps travaillé'),
+              tile(_hours(r.workedMinutes), l.timeWorked),
               tile(
                 '${r.formsAccepted}',
                 r.formsRejected > 0
-                    ? 'Formulaires · ${r.formsRejected} rejeté${r.formsRejected > 1 ? 's' : ''}'
-                    : 'Formulaires',
+                    ? l.formsRejectedLabel(r.formsRejected)
+                    : l.formsWord,
               ),
             ],
           ),
@@ -242,12 +244,12 @@ class _Summary extends StatelessWidget {
             children: [
               tile(
                 '${r.alerts}',
-                'Alertes',
+                l.alertsWord,
                 tone: r.alerts > 0 ? Tone.danger : null,
               ),
               tile(
                 '${r.zoneExits}',
-                'Sorties de zone',
+                l.zoneExits,
                 tone: r.zoneExits > 0 ? Tone.warning : null,
               ),
             ],
@@ -260,13 +262,12 @@ class _Summary extends StatelessWidget {
               children: [
                 if (r.late > 0)
                   StatusPill(
-                    label: '${r.late} en retard',
+                    label: l.lateCount(r.late),
                     color: toneColor(context, Tone.warning),
                   ),
                 if (r.autoClosed > 0)
                   StatusPill(
-                    label:
-                        '${r.autoClosed} journée${r.autoClosed > 1 ? 's' : ''} non clôturée${r.autoClosed > 1 ? 's' : ''}',
+                    label: l.daysNotClosed(r.autoClosed),
                     color: toneColor(context, Tone.warning),
                   ),
               ],
@@ -285,10 +286,11 @@ class _AgentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final r = row;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final hm = DateFormat.Hm('fr_FR');
+    final hm = DateFormat.Hm(dateLocale);
     final color = switch (r.status) {
       'working' => toneColor(context, Tone.success),
       'not_started' => scheme.outline,
@@ -296,26 +298,18 @@ class _AgentRow extends StatelessWidget {
       _ => scheme.onSurfaceVariant,
     };
     final subtitle = !r.started
-        ? 'Pas de journée'
+        ? l.noDay
         : [
-            '${hm.format(r.startedAt!)} → ${r.endedAt == null ? (r.status == 'working' ? 'en cours' : '—') : hm.format(r.endedAt!)}',
+            '${hm.format(r.startedAt!)} → ${r.endedAt == null ? (r.status == 'working' ? l.inProgressLower : '—') : hm.format(r.endedAt!)}',
             if (r.zone != null) r.zone!,
           ].join(' · ');
     final chips = <(String, Tone)>[
-      if (r.formsAccepted > 0)
-        (
-          '${r.formsAccepted} formulaire${r.formsAccepted > 1 ? 's' : ''}',
-          Tone.info,
-        ),
-      if (r.late) ('En retard', Tone.warning),
-      if (r.status == 'auto') ('Non clôturée', Tone.warning),
-      if (r.zoneExits > 0)
-        (
-          '${r.zoneExits} sortie${r.zoneExits > 1 ? 's' : ''} de zone',
-          Tone.warning,
-        ),
+      if (r.formsAccepted > 0) (l.formsCountShort(r.formsAccepted), Tone.info),
+      if (r.late) (l.lateWord, Tone.warning),
+      if (r.status == 'auto') (l.notClosedWord, Tone.warning),
+      if (r.zoneExits > 0) (l.zoneExitsCount(r.zoneExits), Tone.warning),
       for (final a in r.alerts.where((a) => a != 'late_start'))
-        (alertLabelOf(a), Tone.danger),
+        (alertLabelOf(a, l), Tone.danger),
     ];
     final initials = r.name
         .split(' ')
@@ -347,7 +341,11 @@ class _AgentRow extends StatelessWidget {
                       Text(
                         r.targetMinutes == null
                             ? _hours(r.workedMinutes)
-                            : '${_hours(r.workedMinutes)} · ${(r.workedMinutes * 100 / r.targetMinutes!).round()} %',
+                            : l.hoursPercent(
+                                _hours(r.workedMinutes),
+                                (r.workedMinutes * 100 / r.targetMinutes!)
+                                    .round(),
+                              ),
                         style: text.titleSmall?.copyWith(
                           fontFeatures: const [FontFeature.tabularFigures()],
                         ),
@@ -394,12 +392,12 @@ class _AgentRow extends StatelessWidget {
           ),
           if (r.phone != null) ...[
             IconButton(
-              tooltip: 'Appeler ${r.name}',
+              tooltip: l.callName(r.name),
               onPressed: () => _call(r.phone!),
               icon: Icon(Icons.call_outlined, color: scheme.primary),
             ),
             IconButton(
-              tooltip: 'WhatsApp ${r.name}',
+              tooltip: l.whatsappName(r.name),
               onPressed: () => _whatsApp(r.phone!),
               icon: const Icon(Icons.chat_outlined, color: Color(0xFF25D366)),
             ),
@@ -440,6 +438,7 @@ class _TeamMessageSheetState extends ConsumerState<_TeamMessageSheet> {
   }
 
   Future<void> _send() async {
+    final l = L.of(context);
     setState(() => _sending = true);
     try {
       final n = await ref
@@ -450,7 +449,7 @@ class _TeamMessageSheetState extends ConsumerState<_TeamMessageSheet> {
           );
       if (!mounted) return;
       Navigator.pop(context);
-      showMessage(context, 'Message envoyé à $n agent${n > 1 ? 's' : ''}');
+      showMessage(context, l.messageSentTo(n));
     } catch (error) {
       final e = ApiException.from(error);
       if (mounted) {
@@ -462,6 +461,7 @@ class _TeamMessageSheetState extends ConsumerState<_TeamMessageSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final members = [...?ref.watch(teamProvider).value?.members.values]
       ..sort((a, b) => a.fullName.compareTo(b.fullName));
@@ -478,10 +478,10 @@ class _TeamMessageSheetState extends ConsumerState<_TeamMessageSheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Message à l’équipe', style: text.headlineSmall),
+          Text(l.messageToTeam, style: text.headlineSmall),
           const SizedBox(height: Space.xs),
           Text(
-            'Chaque agent le reçoit en notification dans l’application.',
+            l.eachAgentNotified,
             style: text.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -495,17 +495,17 @@ class _TeamMessageSheetState extends ConsumerState<_TeamMessageSheet> {
             autofocus: true,
             textCapitalization: TextCapitalization.sentences,
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              labelText: 'Message',
-              hintText: 'Ex. Réunion à 17 h au bureau du Plateau.',
+            decoration: InputDecoration(
+              labelText: l.messageWord,
+              hintText: l.messageHint,
             ),
           ),
           const SizedBox(height: Space.sm),
           AppSegmented<bool>(
             selected: _everyone,
             segments: {
-              true: 'Toute l’équipe (${members.length})',
-              false: 'Choisir',
+              true: l.wholeTeamCount(members.length),
+              false: l.chooseWord,
             },
             onChanged: (v) => setState(() => _everyone = v),
           ),
@@ -528,7 +528,7 @@ class _TeamMessageSheetState extends ConsumerState<_TeamMessageSheet> {
           ],
           const SizedBox(height: Space.lg),
           PillButton(
-            label: 'Envoyer',
+            label: l.sendWord,
             icon: Icons.send_rounded,
             loading: _sending,
             onPressed: ready && !_sending ? _send : null,

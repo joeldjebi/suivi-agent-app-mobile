@@ -13,6 +13,7 @@ import '../../core/database.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/brand_header.dart';
 import '../../widgets/common.dart';
 import '../team/map_options.dart';
@@ -73,6 +74,7 @@ class _OutletsScreenState extends ConsumerState<OutletsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final list = ref.watch(outletsProvider);
     final filter = ref.watch(outletFilterProvider);
     final pending = ref.watch(pendingOutletsProvider).value ?? const [];
@@ -83,17 +85,15 @@ class _OutletsScreenState extends ConsumerState<OutletsScreen> {
         heroTag: 'outlet-add',
         onPressed: () => context.push('/outlets/new'),
         icon: const Icon(Icons.add_business_rounded),
-        label: const Text('Ajouter'),
+        label: Text(l.addWord),
       ),
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
             BrandHeader(
-              title: 'Points de vente',
-              subtitle: data == null
-                  ? null
-                  : '${data.total} point${data.total > 1 ? 's' : ''} de vente',
+              title: l.navOutlets,
+              subtitle: data == null ? null : l.outletCountSubtitle(data.total),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -105,7 +105,7 @@ class _OutletsScreenState extends ConsumerState<OutletsScreen> {
               child: Column(
                 children: [
                   AppSegmented<_View>(
-                    segments: const {_View.list: 'Liste', _View.map: 'Carte'},
+                    segments: {_View.list: l.listView, _View.map: l.mapView},
                     selected: _view,
                     onChanged: (v) => setState(() => _view = v),
                   ),
@@ -114,13 +114,13 @@ class _OutletsScreenState extends ConsumerState<OutletsScreen> {
                     controller: _search,
                     textInputAction: TextInputAction.search,
                     decoration: InputDecoration(
-                      hintText: 'Nom, gérant, téléphone, repère',
+                      hintText: l.outletSearchHint,
                       prefixIcon: const Icon(Icons.search_rounded),
                       isDense: true,
                       suffixIcon: filter.q.isEmpty
                           ? null
                           : IconButton(
-                              tooltip: 'Effacer',
+                              tooltip: l.clearWord,
                               icon: const Icon(Icons.close_rounded),
                               onPressed: () {
                                 _search.clear();
@@ -148,7 +148,7 @@ class _OutletsScreenState extends ConsumerState<OutletsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: Space.page),
                 children: [
                   _StatusChip(
-                    label: 'En retard',
+                    label: l.overdue,
                     icon: Icons.schedule_rounded,
                     color: OutletPin.overdueColor,
                     count: data?.overdueCount,
@@ -158,14 +158,14 @@ class _OutletsScreenState extends ConsumerState<OutletsScreen> {
                         .overdue(!filter.overdue),
                   ),
                   _StatusChip(
-                    label: 'Tous',
+                    label: l.allWord,
                     selected: filter.status == null,
                     onTap: () =>
                         ref.read(outletFilterProvider.notifier).status(null),
                   ),
                   for (final s in OutletStatus.values)
                     _StatusChip(
-                      label: s.label,
+                      label: outletStatusLabel(s, l),
                       color: s.color,
                       count: data?.counts[s],
                       selected: filter.status == s,
@@ -199,11 +199,11 @@ class _OutletsScreenState extends ConsumerState<OutletsScreen> {
                               child: ListRow(
                                 leading: const Icon(Icons.insights_rounded),
                                 title: ref.watch(meProvider).isTeamLead
-                                    ? 'Statistiques de l’équipe'
-                                    : 'Mes statistiques',
+                                    ? l.teamStats
+                                    : l.myStats,
                                 subtitle: ref.watch(meProvider).isTeamLead
-                                    ? 'Formulaires, ventes, ruptures et prix de l’équipe'
-                                    : 'Mes formulaires, ventes, ruptures et prix',
+                                    ? l.teamStatsSub
+                                    : l.myStatsSub,
                                 onTap: () => context.push('/stats'),
                               ),
                             ),
@@ -216,9 +216,8 @@ class _OutletsScreenState extends ConsumerState<OutletsScreen> {
                               padding: EdgeInsets.zero,
                               child: ListRow(
                                 leading: const Icon(Icons.add_box_outlined),
-                                title: 'Produits concurrents signalés',
-                                subtitle:
-                                    'Un concurrent absent du catalogue ? Signalez-le',
+                                title: l.competitorProductsReported,
+                                subtitle: l.competitorAbsentHint,
                                 onTap: () =>
                                     context.push('/outlets/suggestions'),
                               ),
@@ -235,9 +234,10 @@ class _OutletsScreenState extends ConsumerState<OutletsScreen> {
                                   Icons.route_rounded,
                                   color: OutletPin.overdueColor,
                                 ),
-                                title: 'Ma tournée',
-                                subtitle:
-                                    '${data!.overdueCount} point${data.overdueCount > 1 ? 's' : ''} de vente en retard de visite',
+                                title: l.myRouteTitle,
+                                subtitle: l.outletsOverdueSub(
+                                  data!.overdueCount,
+                                ),
                                 onTap: () => context.push('/outlets/route'),
                               ),
                             ),
@@ -344,14 +344,15 @@ class _OutletRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final details = [
       ?outlet.category,
       if (outlet.distance != null)
         formatDistance(outlet.distance!)
       else if (!outlet.located)
-        'À localiser',
+        l.toLocate,
       ?outlet.zoneName,
-      if (outlet.frequencyDays > 0) outlet.visitLabel,
+      if (outlet.frequencyDays > 0) outletVisitLabel(outlet, l),
     ];
     return InkWell(
       onTap: () => context.push('/outlets/${outlet.id}'),
@@ -402,7 +403,9 @@ class _Empty extends StatelessWidget {
   final bool filtered;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return Padding(
     padding: const EdgeInsets.symmetric(vertical: Space.xxl),
     child: Column(
       children: [
@@ -413,16 +416,12 @@ class _Empty extends StatelessWidget {
         ),
         const SizedBox(height: Space.md),
         Text(
-          filtered
-              ? 'Aucun point de vente ne correspond'
-              : 'Aucun point de vente',
+          filtered ? l.noOutletMatch : l.noOutlet,
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: Space.xs),
         Text(
-          filtered
-              ? 'Changez la recherche ou le filtre.'
-              : 'Touchez « Ajouter » devant un commerce pour l’enregistrer avec sa position.',
+          filtered ? l.changeSearchOrFilter : l.addOutletHint,
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -431,6 +430,7 @@ class _Empty extends StatelessWidget {
       ],
     ),
   );
+  }
 }
 
 /// Ajouts et changements saisis sans réseau ; ceux refusés attendent une décision.
@@ -465,6 +465,7 @@ class _PendingCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
+    final l = L.of(context);
     final waiting = rows.where((r) => r.error == null).length;
     return SurfaceCard(
       child: Column(
@@ -477,8 +478,7 @@ class _PendingCard extends ConsumerWidget {
                 const SizedBox(width: Space.sm),
                 Expanded(
                   child: Text(
-                    '$waiting enregistrement${waiting > 1 ? 's' : ''} en attente d’envoi : '
-                    'ils partiront au retour du réseau.',
+                    l.pendingOutletsWaiting(waiting),
                     style: text.bodyMedium,
                   ),
                 ),
@@ -486,10 +486,7 @@ class _PendingCard extends ConsumerWidget {
             ),
           for (final row in rows.where((r) => r.error != null)) ...[
             if (waiting > 0) const SizedBox(height: Space.md),
-            Text(
-              '« ${row.name} » n’a pas été enregistré',
-              style: text.titleSmall,
-            ),
+            Text(l.outletNotSaved(row.name), style: text.titleSmall),
             Text(row.error!, style: text.bodySmall),
             Wrap(
               spacing: Space.sm,
@@ -497,11 +494,11 @@ class _PendingCard extends ConsumerWidget {
                 if (row.errorCode == 'OUTLET_DUPLICATE')
                   TextButton(
                     onPressed: () => _sendAnyway(ref, row),
-                    child: const Text('C’est un autre commerce : envoyer'),
+                    child: Text(l.anotherOutletSend),
                   ),
                 TextButton(
                   onPressed: () => _remove(ref, row),
-                  child: const Text('Supprimer'),
+                  child: Text(l.deleteLabel),
                 ),
               ],
             ),
@@ -521,6 +518,7 @@ class _OutletsMap extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final style = ref
         .watch(mapPrefsProvider)
         .styleFor(Theme.of(context).brightness);
@@ -578,7 +576,7 @@ class _OutletsMap extends ConsumerWidget {
                 alignment: Alignment.topCenter,
                 child: Semantics(
                   button: true,
-                  label: '${o.name}, ${o.status.label}',
+                  label: '${o.name}, ${outletStatusLabel(o.status, l)}',
                   excludeSemantics: true,
                   child: GestureDetector(
                     onTap: () => context.push('/outlets/${o.id}'),

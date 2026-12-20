@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Inscription de la structure pas encore validée (ou refusée) par l'éditeur :
 /// l'app est bloquée tant que l'éditeur n'a pas validé le compte.
@@ -12,6 +13,7 @@ class PendingScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final branding = ref.watch(brandingProvider);
@@ -39,18 +41,15 @@ class PendingScreen extends ConsumerWidget {
               ),
               const SizedBox(height: Space.xl),
               Text(
-                rejected ? 'Inscription non retenue' : 'Compte en attente',
+                rejected ? l.pendingTitleRejected : l.pendingTitle,
                 textAlign: TextAlign.center,
                 style: text.headlineSmall,
               ),
               const SizedBox(height: Space.sm),
               Text(
                 rejected
-                    ? 'L’inscription de ${branding.displayName} n’a pas été '
-                          'retenue par l’éditeur.'
-                    : 'L’inscription de ${branding.displayName} est en cours de '
-                          'validation par l’éditeur. Vous pourrez accéder à '
-                          'l’application dès qu’elle sera validée.',
+                    ? l.pendingBodyRejected(branding.displayName)
+                    : l.pendingBody(branding.displayName),
                 textAlign: TextAlign.center,
                 style: text.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
@@ -73,13 +72,13 @@ class PendingScreen extends ConsumerWidget {
               ],
               const SizedBox(height: Space.xxl),
               PillButton(
-                label: 'Réessayer',
+                label: l.retry,
                 icon: Icons.refresh_rounded,
                 onPressed: () => ref.read(authProvider.notifier).restore(),
               ),
               const SizedBox(height: Space.sm),
               PillButton(
-                label: 'Se déconnecter',
+                label: l.logout,
                 style: PillStyle.outline,
                 onPressed: () => ref.read(authProvider.notifier).logout(),
               ),

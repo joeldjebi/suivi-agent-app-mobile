@@ -2,20 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../core/models.dart';
+import '../../l10n/app_localizations.dart';
 import 'outlet_activity.dart' show OutletVisitEntry;
 
 /// Statut commercial d'un point de vente (mêmes couleurs que le site).
 enum OutletStatus {
-  newOutlet('new', 'Nouveau', Color(0xFF2563EB), 'sparkles'),
-  prospect('prospect', 'Prospect', Color(0xFFD97706), 'target'),
-  active('active', 'Client actif', Color(0xFF16A34A), 'circleCheck'),
-  inactive('inactive', 'Inactif', Color(0xFF64748B), 'circlePause'),
-  closed('closed', 'Fermé', Color(0xFFDC2626), 'circleSlash');
+  newOutlet('new', Color(0xFF2563EB), 'sparkles'),
+  prospect('prospect', Color(0xFFD97706), 'target'),
+  active('active', Color(0xFF16A34A), 'circleCheck'),
+  inactive('inactive', Color(0xFF64748B), 'circlePause'),
+  closed('closed', Color(0xFFDC2626), 'circleSlash');
 
-  const OutletStatus(this.code, this.label, this.color, this.icon);
+  const OutletStatus(this.code, this.color, this.icon);
 
   final String code;
-  final String label;
   final Color color;
 
   /// Icône Lucide (la même que sur le site).
@@ -26,6 +26,23 @@ enum OutletStatus {
     orElse: () => OutletStatus.newOutlet,
   );
 }
+
+/// Libellé traduit du statut (le site reste en français).
+String outletStatusLabel(OutletStatus s, L l) => switch (s) {
+  OutletStatus.newOutlet => l.outletStatusNew,
+  OutletStatus.prospect => l.outletStatusProspect,
+  OutletStatus.active => l.outletStatusActive,
+  OutletStatus.inactive => l.outletStatusInactive,
+  OutletStatus.closed => l.outletStatusClosed,
+};
+
+/// « Visité il y a 12 j », « Visité aujourd'hui », « Jamais visité ».
+String outletVisitLabel(Outlet o, L l) =>
+    o.lastVisitAt == null || o.daysSinceVisit == null
+    ? l.neverVisited
+    : o.daysSinceVisit == 0
+    ? l.visitedToday
+    : l.visitedDaysAgo(o.daysSinceVisit!);
 
 String _plain(String s) {
   const from = 'àâäéèêëîïôöùûüç';
@@ -96,13 +113,6 @@ class Outlet {
 
   /// Fréquence propre au point de vente ; null : celle de la structure.
   final int? visitFrequencyDays;
-
-  /// « Visité il y a 12 j », « Visité aujourd'hui », « Jamais visité ».
-  String get visitLabel => lastVisitAt == null || daysSinceVisit == null
-      ? 'Jamais visité'
-      : daysSinceVisit == 0
-      ? 'Visité aujourd’hui'
-      : 'Visité il y a $daysSinceVisit j';
 
   final String id;
   final String name;

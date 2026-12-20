@@ -14,6 +14,7 @@ import '../../core/sync.dart';
 import '../../design/components.dart';
 import '../../design/lucide.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../orders/order_screen.dart' show OutletOrdersSection;
 import '../orders/orders.dart' show outletOrdersProvider;
@@ -41,6 +42,7 @@ class OutletScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final detail = ref.watch(outletProvider(id));
     final form = ref.watch(outletFormProvider).value;
     final text = Theme.of(context).textTheme;
@@ -48,11 +50,11 @@ class OutletScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(detail.value?.outlet.name ?? 'Point de vente'),
+        title: Text(detail.value?.outlet.name ?? l.outletWord),
         actions: [
           if (detail.value != null)
             IconButton(
-              tooltip: 'Modifier',
+              tooltip: l.editLabel,
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => context.push(
                 '/outlets/$id/edit',
@@ -103,6 +105,7 @@ class OutletScreen extends ConsumerWidget {
     TextTheme text,
     ColorScheme scheme,
   ) {
+    final l = L.of(context);
     final o = detail.outlet;
     final fields = form?.fields ?? const <MissionField>[];
     final me = ref.watch(meProvider);
@@ -112,7 +115,7 @@ class OutletScreen extends ConsumerWidget {
     final canSell = me.hasVanSales && !me.isTeamLead;
     return [
       if (o.photoId != null) ...[
-        RemotePhoto(id: o.photoId!, label: 'Devanture de ${o.name}'),
+        RemotePhoto(id: o.photoId!, label: l.storefrontOf(o.name)),
         const SizedBox(height: Space.md),
       ],
       Row(
@@ -128,8 +131,8 @@ class OutletScreen extends ConsumerWidget {
                   [
                     ?o.category,
                     o.zoneName == null
-                        ? (o.located ? 'Hors zone' : 'À localiser')
-                        : 'Zone ${o.zoneName}',
+                        ? (o.located ? l.outOfZoneWord : l.toLocate)
+                        : '${l.zoneWord} ${o.zoneName}',
                   ].join(' · '),
                   style: text.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
@@ -147,7 +150,7 @@ class OutletScreen extends ConsumerWidget {
           const SizedBox(width: Space.sm),
           Flexible(
             child: Text(
-              'depuis le ${formatShortDate(o.statusChangedAt.toLocal())}',
+              l.sinceDate(formatShortDate(o.statusChangedAt.toLocal())),
               style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ),
@@ -161,7 +164,7 @@ class OutletScreen extends ConsumerWidget {
       // Ce que l'agent vient faire : visiter, commander.
       if (canSell) ...[
         PillButton(
-          label: 'Vendre',
+          label: l.sellWord,
           icon: Icons.point_of_sale_rounded,
           onPressed: () => context.push('/outlets/${o.id}/sell'),
         ),
@@ -173,7 +176,7 @@ class OutletScreen extends ConsumerWidget {
             if (canVisitFreely(ref))
               Expanded(
                 child: PillButton(
-                  label: 'Visiter',
+                  label: l.visitVerb,
                   icon: Icons.login_rounded,
                   style: canSell ? PillStyle.tonal : PillStyle.primary,
                   onPressed: () => startVisit(context, ref, o.id),
@@ -184,7 +187,7 @@ class OutletScreen extends ConsumerWidget {
             if (canOrder)
               Expanded(
                 child: PillButton(
-                  label: 'Commander',
+                  label: l.orderWord,
                   icon: Icons.add_shopping_cart_rounded,
                   style: canVisitFreely(ref) || canSell
                       ? PillStyle.tonal
@@ -203,26 +206,26 @@ class OutletScreen extends ConsumerWidget {
           children: [
             _QuickAction(
               icon: Icons.swap_horiz_rounded,
-              label: 'Statut',
+              label: l.statusLabel,
               onTap: () => _changeStatus(context, ref, o),
             ),
             if (o.phone != null)
               _QuickAction(
                 icon: Icons.call_rounded,
-                label: 'Appeler',
+                label: l.callWord,
                 onTap: () => launchUrl(Uri.parse('tel:${o.phone}')),
               ),
             // Un produit concurrent absent du catalogue, vu dans ce commerce.
             if (me.hasProductAudits && !me.isTeamLead)
               _QuickAction(
                 icon: Icons.add_box_outlined,
-                label: 'Concurrent',
+                label: l.competitorWord,
                 onTap: () => context.push('/outlets/suggest?outlet=${o.id}'),
               ),
             if (o.position != null)
               _QuickAction(
                 icon: Icons.directions_rounded,
-                label: 'Itinéraire',
+                label: l.directionsWord,
                 onTap: () => launchUrl(
                   googleMapsPlace(o.position!),
                   mode: LaunchMode.externalApplication,
@@ -231,7 +234,7 @@ class OutletScreen extends ConsumerWidget {
             else
               _QuickAction(
                 icon: Icons.my_location_rounded,
-                label: 'Localiser',
+                label: l.locateWord,
                 onTap: () => _locate(context, ref, o),
               ),
           ],
@@ -240,7 +243,7 @@ class OutletScreen extends ConsumerWidget {
       if (!o.located) ...[
         const SizedBox(height: Space.sm),
         Text(
-          'À localiser : devant le commerce, touchez « Localiser » pour enregistrer sa position.',
+          l.locateHint,
           style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
         ),
       ],
@@ -277,30 +280,27 @@ class OutletScreen extends ConsumerWidget {
             ),
             expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
             leading: Icon(Icons.info_outline_rounded, color: scheme.primary),
-            title: const Text('Informations'),
+            title: Text(l.informationWord),
             subtitle: Text(
               [
                 if (o.managerName != null) o.managerName!,
                 if (o.phone != null) displayPhone(o.phone!),
                 if (o.landmark != null) o.landmark!,
-              ].join(' · ').ifEmpty('Gérant, téléphone, repère…'),
+              ].join(' · ').ifEmpty(l.managerPhoneLandmark),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             children: [
-              _Info('Gérant', o.managerName),
+              _Info(l.managerWord, o.managerName),
               _Info(
-                'Téléphone',
+                l.phoneWord,
                 o.phone == null ? null : displayPhone(o.phone!),
               ),
-              _Info('Repère', o.landmark),
+              _Info(l.landmarkWord, o.landmark),
               for (final f in fields.where((f) => f.type != FieldType.photo))
-                _Info(f.label, _value(f, o.data[f.key])),
-              _Info(
-                'Suivi par',
-                o.agentName ?? 'Sans responsable (agents de la zone)',
-              ),
-              _Info('Ajouté par', o.createdBy),
+                _Info(f.label, _value(f, o.data[f.key], l)),
+              _Info(l.followedBy, o.agentName ?? l.noManagerZone),
+              _Info(l.addedBy, o.createdBy),
               for (final f in fields.where(
                 (f) => f.type == FieldType.photo && o.data[f.key] is String,
               )) ...[
@@ -315,14 +315,14 @@ class OutletScreen extends ConsumerWidget {
       ),
       const SizedBox(height: Space.lg),
       FicheSection(
-        title: 'Historique du statut',
+        title: l.statusHistory,
         summary:
-            '${o.status.label} depuis le ${formatShortDate(o.statusChangedAt.toLocal())}',
+            '${outletStatusLabel(o.status, l)} ${l.sinceDate(formatShortDate(o.statusChangedAt.toLocal()))}',
         rows: [
           for (final h in detail.history.take(FicheSection.shown))
             StatusChangeRow(change: h),
         ],
-        seeAllLabel: 'Voir tout l’historique (${detail.history.length})',
+        seeAllLabel: l.seeAllHistory(detail.history.length),
         onSeeAll: detail.history.length > FicheSection.shown
             ? () => context.push('/outlets/${o.id}/history')
             : null,
@@ -330,9 +330,9 @@ class OutletScreen extends ConsumerWidget {
     ];
   }
 
-  static String? _value(MissionField f, Object? v) {
+  static String? _value(MissionField f, Object? v, L l) {
     if (v == null || v == '') return null;
-    if (f.type == FieldType.boolean) return v == true ? 'Oui' : 'Non';
+    if (f.type == FieldType.boolean) return v == true ? l.fieldYes : l.fieldNo;
     if (f.type == FieldType.date && v is String) {
       return formatShortDate(DateTime.parse(v));
     }
@@ -353,6 +353,7 @@ class OutletScreen extends ConsumerWidget {
       builder: (_) => _StatusSheet(current: o.status),
     );
     if (result == null || !context.mounted) return;
+    final l = L.of(context);
     final (status, comment) = result;
     await _run(
       context,
@@ -367,20 +368,17 @@ class OutletScreen extends ConsumerWidget {
         },
       ),
       done: status == o.status
-          ? 'Commentaire ajouté.'
-          : 'Statut : ${status.label}.',
+          ? l.commentAdded
+          : l.statusSet(outletStatusLabel(status, l)),
     );
   }
 
   Future<void> _locate(BuildContext context, WidgetRef ref, Outlet o) async {
     final p = await ref.read(trackerProvider).freshPosition();
     if (!context.mounted) return;
+    final l = L.of(context);
     if (p == null) {
-      return showMessage(
-        context,
-        'Position introuvable : activez la localisation.',
-        error: true,
-      );
+      return showMessage(context, l.locateFailed, error: true);
     }
     await _run(
       context,
@@ -391,7 +389,7 @@ class OutletScreen extends ConsumerWidget {
         name: o.name,
         body: {'lat': p.latitude, 'lng': p.longitude, 'accuracy': p.accuracy},
       ),
-      done: 'Position enregistrée.',
+      done: l.positionSaved,
     );
   }
 
@@ -407,7 +405,7 @@ class OutletScreen extends ConsumerWidget {
       showMessage(
         context,
         saved.outcome == SubmitOutcome.queued
-            ? 'Enregistré sur le téléphone : envoyé au retour du réseau.'
+            ? L.of(context).savedOnPhoneQueued
             : done,
       );
     } catch (error) {
@@ -477,6 +475,7 @@ class _StatusSheetState extends State<_StatusSheet> {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l = L.of(context);
     final changed =
         _status != widget.current || _comment.text.trim().isNotEmpty;
     return SingleChildScrollView(
@@ -491,7 +490,7 @@ class _StatusSheetState extends State<_StatusSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Changer le statut', style: text.titleLarge),
+            Text(l.changeStatusTitle, style: text.titleLarge),
             const SizedBox(height: Space.md),
             for (final s in OutletStatus.values)
               ListTile(
@@ -508,11 +507,11 @@ class _StatusSheetState extends State<_StatusSheet> {
                     Flexible(
                       child: Text.rich(
                         TextSpan(
-                          text: s.label,
+                          text: outletStatusLabel(s, l),
                           children: [
                             if (s == widget.current)
                               TextSpan(
-                                text: '  (actuel)',
+                                text: '  ${l.currentTag}',
                                 style: text.bodySmall,
                               ),
                           ],
@@ -526,15 +525,15 @@ class _StatusSheetState extends State<_StatusSheet> {
             TextField(
               controller: _comment,
               maxLines: 2,
-              decoration: const InputDecoration(
-                labelText: 'Commentaire (facultatif)',
-                hintText: 'Ex. : première commande passée',
+              decoration: InputDecoration(
+                labelText: l.commentOptional,
+                hintText: l.commentHintStatus,
               ),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: Space.lg),
             PillButton(
-              label: 'Enregistrer',
+              label: l.saveWord,
               icon: Icons.check_rounded,
               onPressed: changed
                   ? () =>
@@ -556,13 +555,14 @@ class _VisitCard extends ConsumerWidget {
   final Outlet outlet;
 
   Future<void> _frequency(BuildContext context, WidgetRef ref) async {
+    final l = L.of(context);
     final picked = await pickOption<int>(
       context,
-      title: 'Visiter ce point de vente',
+      title: l.visitThisOutlet,
       selected: outlet.visitFrequencyDays ?? 0,
       options: {
-        0: 'Fréquence par défaut de la structure',
-        for (final d in [7, 14, 30, 60, 90]) d: 'Tous les $d jours',
+        0: l.defaultFrequency,
+        for (final d in [7, 14, 30, 60, 90]) d: l.everyNDays(d),
       },
     );
     if (picked == null || !context.mounted) return;
@@ -575,7 +575,7 @@ class _VisitCard extends ConsumerWidget {
         body: {'visitFrequencyDays': picked.value == 0 ? null : picked.value},
       );
       if (context.mounted) {
-        showMessage(context, 'Fréquence de visite enregistrée.');
+        showMessage(context, l.visitFrequencySaved);
       }
     } catch (error) {
       final e = ApiException.from(error);
@@ -587,6 +587,7 @@ class _VisitCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final o = outlet;
     final late = o.overdue && o.dueAt != null
         ? DateTime.now().difference(o.dueAt!).inDays.clamp(1, 9999)
@@ -604,12 +605,15 @@ class _VisitCard extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(o.visitLabel, style: text.bodyLarge),
+                Text(outletVisitLabel(o, l), style: text.bodyLarge),
                 if (o.frequencyDays > 0)
                   Text(
                     o.overdue
-                        ? 'En retard de $late jour${late > 1 ? 's' : ''} (tous les ${o.frequencyDays} j)'
-                        : 'Prochaine visite avant le ${formatShortDate(o.dueAt!)} (tous les ${o.frequencyDays} j)',
+                        ? l.overdueBy(late, o.frequencyDays)
+                        : l.nextVisitBefore(
+                            formatShortDate(o.dueAt!),
+                            o.frequencyDays,
+                          ),
                     style: text.bodySmall?.copyWith(
                       color: o.overdue
                           ? OutletPin.overdueColor
@@ -622,7 +626,7 @@ class _VisitCard extends ConsumerWidget {
           ),
           if (leader)
             IconButton(
-              tooltip: 'Fréquence de visite',
+              tooltip: l.visitFrequency,
               icon: const Icon(Icons.tune_rounded),
               onPressed: () => _frequency(context, ref),
             ),
@@ -689,15 +693,16 @@ class StatusChangeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final h = change;
     return ListTile(
       leading: LucideIcon(h.to.icon, size: 20, color: h.to.color),
       title: Text(
         h.from == null
-            ? 'Ajouté · ${h.to.label}'
+            ? '${l.addedWord} · ${outletStatusLabel(h.to, l)}'
             : h.from == h.to
-            ? 'Note'
-            : '${h.from!.label} → ${h.to.label}',
+            ? l.noteWord
+            : '${outletStatusLabel(h.from!, l)} → ${outletStatusLabel(h.to, l)}',
         style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
       ),
       subtitle: Column(
@@ -706,7 +711,7 @@ class StatusChangeRow extends StatelessWidget {
           if (h.comment != null) Text('« ${h.comment} »'),
           Text(
             [
-              '${formatShortDate(h.at)} à ${formatTime(h.at)}',
+              l.dateAtTime(formatShortDate(h.at), formatTime(h.at)),
               ?h.user,
             ].join(' · '),
             style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
@@ -727,7 +732,7 @@ class OutletHistoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final detail = ref.watch(outletProvider(outletId)).value;
     return Scaffold(
-      appBar: AppBar(title: const Text('Historique du statut')),
+      appBar: AppBar(title: Text(L.of(context).statusHistory)),
       body: detail == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(

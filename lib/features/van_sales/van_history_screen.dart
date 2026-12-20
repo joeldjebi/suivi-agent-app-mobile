@@ -12,6 +12,7 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../missions/product_readings_input.dart' show formatQuantity;
 import '../orders/orders.dart';
@@ -42,11 +43,14 @@ class _VanHistoryScreenState extends State<VanHistoryScreen> {
       initialIndex: widget.initialTab.index,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Historique du camion'),
+          title: Text(L.of(context).vanHistoryTitle),
           bottom: TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
-            tabs: [for (final t in VanHistoryTab.values) Tab(text: t.label)],
+            tabs: [
+              for (final t in VanHistoryTab.values)
+                Tab(text: vanHistoryTabLabel(t, L.of(context))),
+            ],
           ),
         ),
         body: TabBarView(
@@ -192,7 +196,7 @@ class _HistoryTabState extends ConsumerState<_HistoryTab>
                                 .clamp(0, 200),
                           ),
                           child: Text(
-                            'Voir plus (${page.total - page.loaded} de plus)',
+                            L.of(context).seeMoreCount(page.total - page.loaded),
                           ),
                         ),
                 ),
@@ -248,6 +252,7 @@ class _FilterBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     Future<void> choose<T>(
       String title,
       T selected,
@@ -266,14 +271,14 @@ class _FilterBar extends ConsumerWidget {
     final pills = <Widget>[
       FilterPill(
         icon: Icons.calendar_today_rounded,
-        label: period.label,
+        label: period.localizedLabel(l),
         active: period.kind != 'week',
         minHeight: _pill,
         onTap: () => _pickPeriod(context),
       ),
       FilterPill(
         icon: Icons.inventory_2_outlined,
-        label: filters.productName ?? 'Tous les produits',
+        label: filters.productName ?? l.allProducts,
         active: filters.productId != null,
         minHeight: _pill,
         onTap: () async {
@@ -282,10 +287,10 @@ class _FilterBar extends ConsumerWidget {
               .catchError((_) => <CatalogProduct>[]);
           if (!context.mounted) return;
           await choose<String?>(
-            'Produit',
+            l.productFallback,
             filters.productId,
             {
-              null: 'Tous les produits',
+              null: l.allProducts,
               for (final p in products) p.id: p.label,
             },
             (id) {
@@ -298,7 +303,7 @@ class _FilterBar extends ConsumerWidget {
       if (tab == VanHistoryTab.sales) ...[
         FilterPill(
           icon: Icons.storefront_outlined,
-          label: filters.outletName ?? 'Tous les clients',
+          label: filters.outletName ?? l.allClients,
           active: filters.outletId != null,
           minHeight: _pill,
           onTap: () async {
@@ -318,13 +323,13 @@ class _FilterBar extends ConsumerWidget {
         _option(
           context,
           icon: Icons.payments_outlined,
-          title: 'Paiement',
+          title: l.paymentNoun,
           value: filters.payment,
-          options: const {
-            null: 'Tous les paiements',
-            'paid': 'Payées',
-            'credit': 'À crédit',
-            'cancelled': 'Annulées',
+          options: {
+            null: l.allPayments,
+            'paid': l.paidPlural,
+            'credit': l.onCredit,
+            'cancelled': l.cancelledWord,
           },
           apply: (v) => onFilters(filters.copyWith(payment: (v,))),
           choose: choose,
@@ -334,13 +339,13 @@ class _FilterBar extends ConsumerWidget {
         _option(
           context,
           icon: Icons.task_alt_rounded,
-          title: 'Statut',
+          title: l.statusLabel,
           value: filters.status,
-          options: const {
-            null: 'Tous les statuts',
-            'pending': 'À confirmer',
-            'done': 'Confirmés',
-            'cancelled': 'Annulés',
+          options: {
+            null: l.allStatuses,
+            'pending': l.toConfirm,
+            'done': l.confirmedPlural,
+            'cancelled': l.cancelledMascPlural,
           },
           apply: (v) => onFilters(filters.copyWith(status: (v,))),
           choose: choose,
@@ -349,13 +354,13 @@ class _FilterBar extends ConsumerWidget {
         _option(
           context,
           icon: Icons.task_alt_rounded,
-          title: 'Statut',
+          title: l.statusLabel,
           value: filters.status,
-          options: const {
-            null: 'Tous les statuts',
-            'pending': 'En attente',
-            'done': 'Validés',
-            'cancelled': 'Annulés',
+          options: {
+            null: l.allStatuses,
+            'pending': l.pendingWord,
+            'done': l.validatedPlural,
+            'cancelled': l.cancelledMascPlural,
           },
           apply: (v) => onFilters(filters.copyWith(status: (v,))),
           choose: choose,
@@ -364,12 +369,12 @@ class _FilterBar extends ConsumerWidget {
         _option(
           context,
           icon: Icons.swap_horiz_rounded,
-          title: 'Sens',
+          title: l.directionWord,
           value: filters.direction,
-          options: const {
-            null: 'Reçus et donnés',
-            'received': 'Reçus (mes demandes)',
-            'given': 'Donnés (aux collègues)',
+          options: {
+            null: l.receivedAndGiven,
+            'received': l.receivedMine,
+            'given': l.givenToColleagues,
           },
           apply: (v) => onFilters(filters.copyWith(direction: (v,))),
           choose: choose,
@@ -377,12 +382,12 @@ class _FilterBar extends ConsumerWidget {
         _option(
           context,
           icon: Icons.task_alt_rounded,
-          title: 'État',
+          title: l.stateWord,
           value: filters.status,
-          options: const {
-            null: 'Tous les états',
-            'open': 'En cours',
-            'finished': 'Terminés',
+          options: {
+            null: l.allStates,
+            'open': l.inProgressWord,
+            'finished': l.finishedPlural,
           },
           apply: (v) => onFilters(filters.copyWith(status: (v,))),
           choose: choose,
@@ -391,7 +396,7 @@ class _FilterBar extends ConsumerWidget {
       if (filters.isActive)
         TextButton(
           onPressed: () => onFilters(const HistoryFilters()),
-          child: const Text('Effacer'),
+          child: Text(l.clearWord),
         ),
     ];
     return Wrap(
@@ -425,15 +430,16 @@ class _FilterBar extends ConsumerWidget {
   );
 
   Future<void> _pickPeriod(BuildContext context) async {
+    final l = L.of(context);
     final picked = await pickOption<String>(
       context,
-      title: 'Période',
+      title: l.periodWord,
       selected: period.kind,
-      options: const {
-        'today': 'Aujourd’hui',
-        'week': '7 derniers jours',
-        'month': '30 derniers jours',
-        'custom': 'Choisir les dates…',
+      options: {
+        'today': l.today,
+        'week': l.last7Days,
+        'month': l.last30Days,
+        'custom': l.chooseDates,
       },
     );
     if (picked == null || !context.mounted) return;
@@ -451,8 +457,8 @@ class _FilterBar extends ConsumerWidget {
           firstDate: DateTime(now.year - 2),
           lastDate: now,
           initialDateRange: DateTimeRange(start: period.from, end: period.to),
-          helpText: 'Période',
-          saveText: 'Valider',
+          helpText: l.periodWord,
+          saveText: l.validateWord,
         );
         if (range != null) {
           onPeriod(HistoryPeriod.custom(range.start, range.end));
@@ -481,6 +487,7 @@ class _ClientPickerState extends ConsumerState<_ClientPicker> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final clients = ref.watch(vanClientsProvider(_q));
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
@@ -494,12 +501,12 @@ class _ClientPickerState extends ConsumerState<_ClientPicker> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Client', style: Theme.of(context).textTheme.headlineSmall),
+            Text(l.clientWord, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: Space.md),
             TextField(
-              decoration: const InputDecoration(
-                hintText: 'Nom du client',
-                prefixIcon: Icon(Icons.search_rounded),
+              decoration: InputDecoration(
+                hintText: l.clientName,
+                prefixIcon: const Icon(Icons.search_rounded),
               ),
               onChanged: (v) {
                 _debounce?.cancel();
@@ -514,7 +521,7 @@ class _ClientPickerState extends ConsumerState<_ClientPicker> {
               indent: Space.lg,
               children: [
                 ListRow(
-                  title: 'Tous les clients',
+                  title: l.allClients,
                   chevron: false,
                   onTap: () => Navigator.pop(context, (id: null, name: null)),
                 ),
@@ -558,6 +565,7 @@ class _SummaryCardState extends State<_SummaryCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final s = widget.summary;
@@ -570,36 +578,35 @@ class _SummaryCardState extends State<_SummaryCard> {
       List<(String, Color?)> facts,
     ) = switch (widget.tab) {
       VanHistoryTab.sales => (
-        'Vendu sur la période',
+        l.soldInPeriod,
         formatMoney(s.amount, s.currency),
         [
-          (_plural(s.count, 'vente', 'ventes'), null),
-          ('Encaissé ${formatMoney(s.paid, s.currency)}', null),
+          (l.salesPlural(s.count), null),
+          (l.collectedAmount(formatMoney(s.paid, s.currency)), null),
           if (s.credit > 0)
-            ('À crédit ${formatMoney(s.credit, s.currency)}', warning),
-          if (s.cancelled > 0)
-            (_plural(s.cancelled, 'annulée', 'annulées'), null),
+            (l.onCreditAmountNoColon(formatMoney(s.credit, s.currency)), warning),
+          if (s.cancelled > 0) (l.cancelledFemPlural(s.cancelled), null),
         ],
       ),
       VanHistoryTab.loads => (
-        'Reçu sur la période',
-        _plural(s.count, 'chargement', 'chargements'),
+        l.receivedInPeriod,
+        l.loadsPlural(s.count),
         const [],
       ),
       VanHistoryTab.losses => (
-        'Sorti du camion',
-        _plural(s.count, 'déclaration', 'déclarations'),
+        l.leftTheTruck,
+        l.declarationsPlural(s.count),
         const [],
       ),
       VanHistoryTab.unloads => (
-        'Rendu au dépôt',
-        _plural(s.count, 'retour', 'retours'),
+        l.returnedToDepot,
+        l.returnsPlural(s.count),
         const [],
       ),
       VanHistoryTab.transfers => (
-        'Dépannages de la période',
-        _plural(s.requested, 'demande', 'demandes'),
-        [(_plural(s.helped, 'collègue aidé', 'collègues aidés'), null)],
+        l.transfersInPeriod,
+        l.requestsPlural(s.requested),
+        [(l.colleaguesHelpedPlural(s.helped), null)],
       ),
     };
 
@@ -649,9 +656,7 @@ class _SummaryCardState extends State<_SummaryCard> {
                 child: TextButton(
                   onPressed: () => setState(() => _all = !_all),
                   child: Text(
-                    _all
-                        ? 'Moins de produits'
-                        : 'Voir les ${products.length} produits',
+                    _all ? l.fewerProducts : l.seeAllProducts(products.length),
                   ),
                 ),
               ),
@@ -671,14 +676,16 @@ class _ProductTotal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final p = product.product;
     final amount = tab == VanHistoryTab.transfers
         ? [
             if (product.received > 0)
-              'Reçu ${formatQuantity(product.received, p)}',
-            if (product.given > 0) 'Donné ${formatQuantity(product.given, p)}',
+              l.receivedQty(formatQuantity(product.received, p)),
+            if (product.given > 0)
+              l.givenQty(formatQuantity(product.given, p)),
           ].join(' · ')
         : formatQuantity(product.quantity, p);
     return Column(
@@ -696,9 +703,6 @@ class _ProductTotal extends StatelessWidget {
     );
   }
 }
-
-String _plural(int n, String one, String many) =>
-    '${formatNumber(n)} ${n > 1 ? many : one}';
 
 // ---------------------------------------------------------------- lignes
 
@@ -813,22 +817,23 @@ class _SaleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final cancelled = sale.status == OrderStatus.cancelled;
     final (String tag, Tone tone) = cancelled
-        ? ('Annulée', Tone.neutral)
+        ? (l.orderStatusCancelled, Tone.neutral)
         : sale.due > 0
         ? (
-            'À crédit : reste ${formatMoney(sale.due, sale.currency)}',
+            l.onCreditRemaining(formatMoney(sale.due, sale.currency)),
             Tone.warning,
           )
-        : ('Payée', Tone.success);
+        : (l.orderStatusPaid, Tone.success);
     return _Tile(
       title: sale.outletName,
       trailing: formatMoney(sale.total, sale.currency),
       details: [
         '${_when(sale.takenAt)} · ${sale.reference}',
         if (cancelled && sale.cancelReason != null)
-          'Motif : ${sale.cancelReason}',
+          l.reasonColon(sale.cancelReason!),
       ],
       tag: tag,
       tagTone: tone,
@@ -837,24 +842,24 @@ class _SaleTile extends StatelessWidget {
   }
 }
 
-String _movementTitle(HistoryMovement m) => switch (m.kind) {
-  'load' => 'Chargement depuis ${m.fromName ?? 'le dépôt'}',
-  'unload' => 'Retour vers ${m.toName ?? 'le dépôt'}',
-  _ => m.note?.isNotEmpty ?? false ? m.note! : 'Casse ou perte',
+String _movementTitle(HistoryMovement m, L l) => switch (m.kind) {
+  'load' => l.loadFrom(m.fromName ?? l.theDepot),
+  'unload' => l.returnTo(m.toName ?? l.theDepot),
+  _ => m.note?.isNotEmpty ?? false ? m.note! : l.vanTabLosses,
 };
 
-(String, Tone)? _movementStatus(HistoryMovement m) =>
+(String, Tone)? _movementStatus(HistoryMovement m, L l) =>
     switch ((m.kind, m.status)) {
-      ('load', 'pending') => ('À confirmer', Tone.warning),
+      ('load', 'pending') => (l.toConfirm, Tone.warning),
       ('load', 'done') => (
-        m.lines.any((l) => l.received != null && l.received != l.quantity)
-            ? 'Reçu avec écart'
-            : 'Reçu',
+        m.lines.any((x) => x.received != null && x.received != x.quantity)
+            ? l.receivedWithGap
+            : l.receivedWord,
         Tone.success,
       ),
-      ('unload', 'pending') => ('En attente du responsable', Tone.warning),
-      ('unload', 'done') => ('Validé', Tone.success),
-      (_, 'cancelled') => ('Annulé', Tone.neutral),
+      ('unload', 'pending') => (l.awaitingManager, Tone.warning),
+      ('unload', 'done') => (l.validatedWord, Tone.success),
+      (_, 'cancelled') => (l.cancelledMascWord, Tone.neutral),
       _ => null,
     };
 
@@ -865,9 +870,10 @@ class _MovementTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final status = _movementStatus(movement);
+    final l = L.of(context);
+    final status = _movementStatus(movement, l);
     return _Tile(
-      title: _movementTitle(movement),
+      title: _movementTitle(movement, l),
       details: [_when(movement.at), movement.summary],
       tag: status?.$1,
       tagTone: status?.$2 ?? Tone.neutral,
@@ -884,18 +890,20 @@ class _TransferTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final t = transfer;
     if (given) {
       // Ma part chez ce collègue : ce que j'ai pris, et où elle en est.
       final me = ref.watch(meProvider).id;
-      final leg = t.legs.where((l) => l.giverId == me).lastOrNull;
+      final leg = t.legs.where((x) => x.giverId == me).lastOrNull;
       return _Tile(
-        title: 'Dépannage de ${t.requesterName}',
+        title: l.transferFrom(t.requesterName),
         details: [
           _when(t.createdAt),
-          if (leg != null && leg.summary.isNotEmpty) 'Ma part : ${leg.summary}',
+          if (leg != null && leg.summary.isNotEmpty)
+            l.mySharePrefix(leg.summary),
         ],
-        tag: leg?.statusLabel ?? t.statusLabel,
+        tag: leg?.statusLabel ?? transferStatusLabel(t.status, t.statusLabel, l),
         tagTone: switch (leg?.status) {
           'done' => Tone.success,
           'approval' || 'accepted' => Tone.warning,
@@ -905,17 +913,17 @@ class _TransferTile extends ConsumerWidget {
       );
     }
     final from = t.legs
-        .where((l) => l.status == 'done')
-        .map((l) => l.giverName)
+        .where((x) => x.status == 'done')
+        .map((x) => x.giverName)
         .toSet();
     return _Tile(
-      title: 'Ma demande de dépannage',
+      title: l.myTransferRequest,
       details: [
         _when(t.createdAt),
-        t.lines.map((l) => '${formatQty(l.requested)} × ${l.name}').join(', '),
-        if (from.isNotEmpty) 'Reçu de ${from.join(', ')}',
+        t.lines.map((x) => '${formatQty(x.requested)} × ${x.name}').join(', '),
+        if (from.isNotEmpty) l.receivedFrom(from.join(', ')),
       ],
-      tag: t.statusLabel,
+      tag: transferStatusLabel(t.status, t.statusLabel, l),
       tagTone: switch (t.status) {
         'done' => Tone.success,
         'open' || 'covered' => Tone.warning,
@@ -934,19 +942,18 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final what = switch (tab) {
-      VanHistoryTab.sales => 'Aucune vente',
-      VanHistoryTab.loads => 'Aucun approvisionnement',
-      VanHistoryTab.transfers => 'Aucun dépannage',
-      VanHistoryTab.losses => 'Aucune casse ni perte',
-      VanHistoryTab.unloads => 'Aucun retour au dépôt',
+      VanHistoryTab.sales => l.noSales,
+      VanHistoryTab.loads => l.noLoads,
+      VanHistoryTab.transfers => l.noTransfers,
+      VanHistoryTab.losses => l.noLossesEmpty,
+      VanHistoryTab.unloads => l.noUnloads,
     };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Space.xl),
       child: Text(
-        filtered
-            ? '$what avec ces filtres sur la période.'
-            : '$what sur la période.',
+        filtered ? l.emptyFiltered(what) : l.emptyPeriod(what),
         textAlign: TextAlign.center,
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -964,6 +971,7 @@ class _QueuedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final info = toneColor(context, Tone.info);
     return SurfaceCard(
       padding: EdgeInsets.zero,
@@ -980,7 +988,7 @@ class _QueuedCard extends StatelessWidget {
                   title: r.name,
                   trailing: total == null ? null : formatMoney(total),
                   details: [_when(r.createdAt.toLocal())],
-                  tag: 'En attente d’envoi',
+                  tag: l.waitingToSend,
                   tagTone: Tone.info,
                   onTap: () {},
                 );
@@ -995,7 +1003,7 @@ class _QueuedCard extends StatelessWidget {
                 const SizedBox(width: Space.xs),
                 Expanded(
                   child: Text(
-                    'Envoyé dès le retour du réseau, puis compté dans les totaux.',
+                    l.sentThenCounted,
                     style: Theme.of(
                       context,
                     ).textTheme.bodySmall?.copyWith(color: info),
@@ -1037,8 +1045,9 @@ Future<void> _sheet(BuildContext context, String title, List<Widget> body) =>
     );
 
 Future<void> _showMovement(BuildContext context, HistoryMovement m) {
-  final status = _movementStatus(m);
-  return _sheet(context, _movementTitle(m), [
+  final l = L.of(context);
+  final status = _movementStatus(m, l);
+  return _sheet(context, _movementTitle(m, l), [
     Text(_when(m.at)),
     if (status != null) ...[
       const SizedBox(height: Space.sm),
@@ -1051,25 +1060,34 @@ Future<void> _showMovement(BuildContext context, HistoryMovement m) {
     GroupedList(
       indent: Space.lg,
       children: [
-        for (final l in m.lines)
+        for (final line in m.lines)
           ListRow(
-            title: l.product.label,
-            subtitle: l.received != null && l.received != l.quantity
-                ? 'Annoncé ${formatQuantity(l.quantity, l.product)} · reçu ${formatQuantity(l.received!, l.product)}'
-                : formatQuantity(HistoryMovement.counted(l), l.product),
+            title: line.product.label,
+            subtitle: line.received != null && line.received != line.quantity
+                ? l.announcedReceived(
+                    formatQuantity(line.quantity, line.product),
+                    formatQuantity(line.received!, line.product),
+                  )
+                : formatQuantity(HistoryMovement.counted(line), line.product),
           ),
       ],
     ),
     if (m.kind != 'loss' && (m.note?.isNotEmpty ?? false)) ...[
       const SizedBox(height: Space.md),
-      Text('Note : ${m.note}'),
+      Text(l.noteColon(m.note!)),
     ],
     if (m.confirmedByName != null && m.confirmedAt != null) ...[
       const SizedBox(height: Space.md),
       Text(
         m.kind == 'load'
-            ? 'Confirmé le ${formatShortDate(m.confirmedAt!)} à ${formatTime(m.confirmedAt!)}'
-            : 'Validé par ${m.confirmedByName} le ${formatShortDate(m.confirmedAt!)}',
+            ? l.confirmedOn(
+                formatShortDate(m.confirmedAt!),
+                formatTime(m.confirmedAt!),
+              )
+            : l.validatedByOn(
+                m.confirmedByName!,
+                formatShortDate(m.confirmedAt!),
+              ),
         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
@@ -1078,56 +1096,57 @@ Future<void> _showMovement(BuildContext context, HistoryMovement m) {
   ]);
 }
 
-Future<void> _showTransfer(
-  BuildContext context,
-  Transfer t,
-  bool given,
-) => _sheet(
-  context,
-  given ? 'Dépannage de ${t.requesterName}' : 'Ma demande de dépannage',
-  [
-    Text(_when(t.createdAt)),
-    const SizedBox(height: Space.sm),
-    Align(
-      alignment: Alignment.centerLeft,
-      child: _Tag(
-        label: t.statusLabel,
-        color: toneColor(context, t.isOpen ? Tone.warning : Tone.neutral),
+Future<void> _showTransfer(BuildContext context, Transfer t, bool given) {
+  final l = L.of(context);
+  return _sheet(
+    context,
+    given ? l.transferFrom(t.requesterName) : l.myTransferRequest,
+    [
+      Text(_when(t.createdAt)),
+      const SizedBox(height: Space.sm),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: _Tag(
+          label: transferStatusLabel(t.status, t.statusLabel, l),
+          color: toneColor(context, t.isOpen ? Tone.warning : Tone.neutral),
+        ),
       ),
-    ),
-    const SizedBox(height: Space.md),
-    GroupedList(
-      header: 'Demandé',
-      indent: Space.lg,
-      children: [
-        for (final l in t.lines)
-          ListRow(
-            title: l.name,
-            subtitle:
-                'Demandé ${formatQty(l.requested)} · remis ${formatQty(l.given)}',
-          ),
-      ],
-    ),
-    if (t.legs.isNotEmpty) ...[
       const SizedBox(height: Space.md),
       GroupedList(
-        header: 'Collègues',
+        header: l.requestedHeader,
         indent: Space.lg,
         children: [
-          for (final l in t.legs)
+          for (final line in t.lines)
             ListRow(
-              title: l.giverName,
-              subtitle: [
-                l.statusLabel,
-                if (l.summary.isNotEmpty) l.summary,
-              ].join(' · '),
+              title: line.name,
+              subtitle: l.requestedHandedOver(
+                formatQty(line.requested),
+                formatQty(line.given),
+              ),
             ),
         ],
       ),
+      if (t.legs.isNotEmpty) ...[
+        const SizedBox(height: Space.md),
+        GroupedList(
+          header: l.colleaguesHeader,
+          indent: Space.lg,
+          children: [
+            for (final leg in t.legs)
+              ListRow(
+                title: leg.giverName,
+                subtitle: [
+                  leg.statusLabel,
+                  if (leg.summary.isNotEmpty) leg.summary,
+                ].join(' · '),
+              ),
+          ],
+        ),
+      ],
+      if (t.note?.isNotEmpty ?? false) ...[
+        const SizedBox(height: Space.md),
+        Text(l.noteColon(t.note!)),
+      ],
     ],
-    if (t.note?.isNotEmpty ?? false) ...[
-      const SizedBox(height: Space.md),
-      Text('Note : ${t.note}'),
-    ],
-  ],
-);
+  );
+}

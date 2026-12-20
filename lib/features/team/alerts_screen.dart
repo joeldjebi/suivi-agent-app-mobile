@@ -12,30 +12,42 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import 'team_controller.dart';
 
-/// Libellé et icône de chaque type d'alerte.
-const alertMeta = <String, (String, IconData)>{
-  'signal_lost': ('Signal perdu', Icons.wifi_off_rounded),
-  'immobile': ('Immobile', Icons.do_not_step_rounded),
-  'low_battery': ('Batterie faible', Icons.battery_alert_rounded),
-  'mocked': ('Position simulée', Icons.gpp_maybe_outlined),
-  'out_of_zone': ('Hors zone', Icons.wrong_location_rounded),
-  'late_start': ('Journée pas démarrée', Icons.wb_twilight_rounded),
-  'sos': ('Alerte sécurité', Icons.sos_rounded),
+/// Icône de chaque type d'alerte.
+const alertIcons = <String, IconData>{
+  'signal_lost': Icons.wifi_off_rounded,
+  'immobile': Icons.do_not_step_rounded,
+  'low_battery': Icons.battery_alert_rounded,
+  'mocked': Icons.gpp_maybe_outlined,
+  'out_of_zone': Icons.wrong_location_rounded,
+  'late_start': Icons.wb_twilight_rounded,
+  'sos': Icons.sos_rounded,
 };
 
-String alertLabelOf(String type) => alertMeta[type]?.$1 ?? 'Alerte';
+/// Libellé traduit d'un type d'alerte.
+String alertLabelOf(String type, L l) => switch (type) {
+  'signal_lost' => l.signalLost,
+  'immobile' => l.immobileWord,
+  'low_battery' => l.lowBattery,
+  'mocked' => l.simulatedPosition,
+  'out_of_zone' => l.outOfZoneWord,
+  'late_start' => l.dayNotStartedAlert,
+  'sos' => l.securityAlert,
+  _ => l.alertWord,
+};
 
 /// Libellé court d'une pastille : « Batterie 12 % », « Hors zone · 2,6 km ».
-String _chipLabel(AgentAlert a) => switch (a.type) {
-  'low_battery' => 'Batterie ${a.data['percent']} %',
-  'out_of_zone' =>
-    'Hors zone · ${formatMeters((a.data['maxDistanceM'] as num? ?? 0).toDouble())}',
-  'sos' => 'Alerte sécurité',
-  'late_start' => 'Pas démarrée',
-  _ => alertLabelOf(a.type),
+String _chipLabel(AgentAlert a, L l) => switch (a.type) {
+  'low_battery' => l.batteryPercent('${a.data['percent']}'),
+  'out_of_zone' => l.outsideZoneDist(
+    formatMeters((a.data['maxDistanceM'] as num? ?? 0).toDouble()),
+  ),
+  'sos' => l.securityAlert,
+  'late_start' => l.notStartedShort,
+  _ => alertLabelOf(a.type, l),
 };
 
 /// Alertes d'un même agent, la plus ancienne d'abord.
@@ -97,30 +109,45 @@ String _duration(DateTime from, [DateTime? to]) {
 }
 
 /// Détail lisible, selon le type.
-String alertDetail(AgentAlert a) {
+String alertDetail(AgentAlert a, L l) {
   final d = a.data;
   return switch (a.type) {
     'signal_lost' =>
-      '${d['lastPositionAt'] == null ? 'Aucune position reçue' : 'Dernière position à ${formatTime(DateTime.parse(d['lastPositionAt'] as String).toLocal())}'}'
-          '${d['web'] == true ? ' · version web quittée ou écran éteint' : ''}',
-    'immobile' =>
-      'Dans un rayon de ${d['radiusM']} m depuis ${formatTime(DateTime.parse(d['since'] as String).toLocal())}',
-    'low_battery' => 'Batterie à ${d['percent']} %',
+      (d['lastPositionAt'] == null
+              ? l.noPositionReceived
+              : l.lastPositionAtTime(
+                  formatTime(
+                    DateTime.parse(d['lastPositionAt'] as String).toLocal(),
+                  ),
+                )) +
+          (d['web'] == true ? l.webLeftSuffix : ''),
+    'immobile' => l.withinRadiusSince(
+      '${d['radiusM']}',
+      formatTime(DateTime.parse(d['since'] as String).toLocal()),
+    ),
+    'low_battery' => l.batteryAt('${d['percent']}'),
     'mocked' =>
       d['reason'] == 'teleport'
-          ? 'Déplacement impossible : ${((d['distanceM'] as num? ?? 0) / 1000).toStringAsFixed(1).replaceAll('.', ',')} km en ${d['seconds']} s'
-          : 'Application de fausse position GPS',
-    'out_of_zone' =>
-      'Hors de ${d['zoneName'] ?? 'sa zone'}, jusqu’à ${formatMeters((d['maxDistanceM'] as num? ?? 0).toDouble())}',
-    'late_start' => 'Début attendu à ${d['expectedAt']}',
+          ? l.impossibleMove(
+              ((d['distanceM'] as num? ?? 0) / 1000)
+                  .toStringAsFixed(1)
+                  .replaceAll('.', ','),
+              '${d['seconds']}',
+            )
+          : l.fakeGpsApp,
+    'out_of_zone' => l.outsideZoneUpTo(
+      (d['zoneName'] as String?) ?? l.hisZoneWord,
+      formatMeters((d['maxDistanceM'] as num? ?? 0).toDouble()),
+    ),
+    'late_start' => l.expectedStartAt('${d['expectedAt']}'),
     'sos' => [
       if (d['message'] is String && (d['message'] as String).isNotEmpty)
-        '« ${d['message']} »'
+        l.quotedComment(d['message'] as String)
       else
-        'Demande d’aide',
-      if (a.position == null) 'position indisponible',
-      if (d['cancelled'] == true) 'annulée par l’agent',
-      if (d['closingNote'] is String) 'close : « ${d['closingNote']} »',
+        l.helpRequest,
+      if (a.position == null) l.positionUnavailable,
+      if (d['cancelled'] == true) l.cancelledByAgent,
+      if (d['closingNote'] is String) l.closedQuote(d['closingNote'] as String),
     ].join(' · '),
     _ => '',
   };
@@ -179,12 +206,13 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final open = ref.watch(openAlertsProvider);
     final query = _open ? open : ref.watch(resolvedAlertsProvider);
     final text = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     return Scaffold(
-      appBar: AppBar(title: const Text('Alertes')),
+      appBar: AppBar(title: Text(l.alertsWord)),
       body: RefreshIndicator(
         onRefresh: () async {
           if (_open) {
@@ -205,8 +233,8 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
               selected: _open,
               segments: {
                 true:
-                    'En cours${open.value == null ? '' : ' (${open.value!.length})'}',
-                false: 'Refermées',
+                    '${l.inProgressWord}${open.value == null ? '' : ' (${open.value!.length})'}',
+                false: l.reclosedWord,
               },
               onChanged: (v) => setState(() => _open = v),
             ),
@@ -240,9 +268,9 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                     ),
                     child: Text(
                       _open
-                          ? '${groups.length} agent${groups.length > 1 ? 's' : ''} à surveiller'
-                                '${taken > 0 ? ' · $taken pris en charge' : ''}'
-                          : 'Les 7 derniers jours',
+                          ? l.agentsToWatch(groups.length) +
+                                (taken > 0 ? l.takenCareSuffix(taken) : '')
+                          : l.lastSevenDays,
                       style: text.bodySmall?.copyWith(color: muted),
                     ),
                   ),
@@ -264,6 +292,7 @@ class _Empty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     return Padding(
       padding: const EdgeInsets.only(top: Space.xxxl * 2),
@@ -278,14 +307,12 @@ class _Empty extends StatelessWidget {
           ),
           const SizedBox(height: Space.md),
           Text(
-            open ? 'Aucune alerte en cours' : 'Aucune alerte refermée',
+            open ? l.noOpenAlerts : l.noClosedAlerts,
             style: text.titleMedium,
           ),
           const SizedBox(height: Space.xs),
           Text(
-            open
-                ? 'Tout va bien sur le terrain.'
-                : 'Rien sur les 7 derniers jours.',
+            open ? l.allGoodField : l.nothingSevenDays,
             style: text.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -305,6 +332,7 @@ class _AlertChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final color = active
         ? toneColor(context, Tone.danger)
         : Theme.of(context).colorScheme.onSurfaceVariant;
@@ -318,14 +346,14 @@ class _AlertChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            alertMeta[alert.type]?.$2 ?? Icons.warning_rounded,
+            alertIcons[alert.type] ?? Icons.warning_rounded,
             size: 14,
             color: color,
           ),
           const SizedBox(width: 4),
           Flexible(
             child: Text(
-              _chipLabel(alert),
+              _chipLabel(alert, l),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(
@@ -348,21 +376,24 @@ class _AgentCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final g = group;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final ack = g.acknowledged;
     final pending = open && g.toAcknowledge.isNotEmpty;
     final subtitle = open
-        ? 'Depuis ${_duration(g.since)}'
-        : '${formatShortDate(g.since)} à ${formatTime(g.since)}';
+        ? l.sinceDuration(_duration(g.since))
+        : l.dateAtTime(formatShortDate(g.since), formatTime(g.since));
 
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.sm),
       child: SurfaceCard(
         onTap: () => _showAgentAlerts(context, g, open: open),
-        semanticLabel:
-            '${g.name} : ${g.alerts.map(_chipLabel).join(', ')}. Ouvrir le détail',
+        semanticLabel: l.agentAlertsSemantics(
+          g.name,
+          g.alerts.map((a) => _chipLabel(a, l)).join(', '),
+        ),
         padding: const EdgeInsets.fromLTRB(
           Space.lg,
           Space.md,
@@ -424,7 +455,10 @@ class _AgentCard extends ConsumerWidget {
                   const SizedBox(width: Space.xs),
                   Expanded(
                     child: Text(
-                      '${ack.acknowledgedBy} s’en occupe · ${formatTime(ack.acknowledgedAt!)}',
+                      l.handlingBy(
+                        ack.acknowledgedBy ?? '',
+                        formatTime(ack.acknowledgedAt!),
+                      ),
                       style: text.bodySmall?.copyWith(color: scheme.primary),
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -473,6 +507,7 @@ class _AgentAlertsSheetState extends ConsumerState<_AgentAlertsSheet> {
   }
 
   Future<void> _acknowledge() async {
+    final l = L.of(context);
     setState(() => _saving = true);
     try {
       await ref
@@ -480,7 +515,7 @@ class _AgentAlertsSheetState extends ConsumerState<_AgentAlertsSheet> {
           .acknowledge(widget.group.toAcknowledge.map((a) => a.id), _note.text);
       if (!mounted) return;
       Navigator.pop(context);
-      showMessage(context, 'Alertes prises en charge');
+      showMessage(context, l.alertsTakenCare);
     } catch (error) {
       final e = ApiException.from(error);
       if (mounted) {
@@ -491,13 +526,14 @@ class _AgentAlertsSheetState extends ConsumerState<_AgentAlertsSheet> {
   }
 
   Future<void> _close(AgentAlert alert) async {
+    final l = L.of(context);
     setState(() => _saving = true);
     try {
       await ref.read(repositoryProvider).closeAlert(alert.id, note: _note.text);
       await ref.read(openAlertsProvider.notifier).refresh();
       if (!mounted) return;
       Navigator.pop(context);
-      showMessage(context, 'Alerte close : l’agent est informé');
+      showMessage(context, l.alertClosedInformed);
     } catch (error) {
       final e = ApiException.from(error);
       if (mounted) {
@@ -509,6 +545,7 @@ class _AgentAlertsSheetState extends ConsumerState<_AgentAlertsSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final g = widget.group;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
@@ -542,21 +579,21 @@ class _AgentAlertsSheetState extends ConsumerState<_AgentAlertsSheet> {
             ],
           ),
           GroupedList(
-            header: widget.open ? 'En cours' : 'Refermées',
+            header: widget.open ? l.inProgressWord : l.reclosedWord,
             indent: Space.lg,
             children: [
               for (final a in g.alerts)
                 ListRow(
                   leading: IconSquircle(
-                    icon: alertMeta[a.type]?.$2 ?? Icons.warning_rounded,
+                    icon: alertIcons[a.type] ?? Icons.warning_rounded,
                     color: a.isOpen
                         ? toneColor(context, Tone.danger)
                         : scheme.onSurfaceVariant,
                     size: 28,
                     solid: true,
                   ),
-                  title: alertLabelOf(a.type),
-                  subtitle: alertDetail(a),
+                  title: alertLabelOf(a.type, l),
+                  subtitle: alertDetail(a, l),
                   value: a.isOpen
                       ? _duration(a.startedAt)
                       : _duration(a.startedAt, a.resolvedAt),
@@ -570,8 +607,11 @@ class _AgentAlertsSheetState extends ConsumerState<_AgentAlertsSheet> {
                 icon: Icons.pan_tool_alt_outlined,
                 tone: Tone.info,
                 message:
-                    '${ack.acknowledgedBy} s’en occupe depuis ${formatTime(ack.acknowledgedAt!)}'
-                    '${ack.note == null ? '' : ' : « ${ack.note} »'}',
+                    l.handlingSince(
+                      ack.acknowledgedBy ?? '',
+                      formatTime(ack.acknowledgedAt!),
+                    ) +
+                    (ack.note == null ? '' : l.noteQuoteSuffix(ack.note!)),
               ),
             ),
           if (todo) ...[
@@ -582,14 +622,14 @@ class _AgentAlertsSheetState extends ConsumerState<_AgentAlertsSheet> {
               minLines: 1,
               maxLines: 3,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Ce que vous avez fait (facultatif)',
-                hintText: 'Ex. Appelé : en rendez-vous client',
+              decoration: InputDecoration(
+                labelText: l.whatYouDidOptional,
+                hintText: l.ackNoteHint,
               ),
             ),
             const SizedBox(height: Space.sm),
             PillButton(
-              label: 'Je m’en occupe',
+              label: l.iHandleIt,
               icon: Icons.pan_tool_alt_outlined,
               loading: _saving,
               onPressed: _saving ? null : _acknowledge,
@@ -599,7 +639,7 @@ class _AgentAlertsSheetState extends ConsumerState<_AgentAlertsSheet> {
             const SizedBox(height: Space.sm),
             if (sos.position case final p?)
               PillButton(
-                label: 'Voir la position',
+                label: l.seePosition,
                 icon: Icons.location_on_outlined,
                 style: PillStyle.tonal,
                 onPressed: () => launchUrl(
@@ -609,7 +649,7 @@ class _AgentAlertsSheetState extends ConsumerState<_AgentAlertsSheet> {
               ),
             const SizedBox(height: Space.sm),
             PillButton(
-              label: 'Clore l’alerte (agent en sécurité)',
+              label: l.closeAlertSafe,
               icon: Icons.verified_user_outlined,
               style: PillStyle.danger,
               loading: _saving,
@@ -623,7 +663,7 @@ class _AgentAlertsSheetState extends ConsumerState<_AgentAlertsSheet> {
                 if (g.dayId != null)
                   Expanded(
                     child: PillButton(
-                      label: 'Carte',
+                      label: l.navMap,
                       icon: Icons.map_outlined,
                       style: PillStyle.tonal,
                       onPressed: () {
@@ -637,7 +677,7 @@ class _AgentAlertsSheetState extends ConsumerState<_AgentAlertsSheet> {
                 if (phone != null)
                   Expanded(
                     child: PillButton(
-                      label: 'Appeler',
+                      label: l.callWord,
                       icon: Icons.call_outlined,
                       style: PillStyle.tonal,
                       onPressed: () => launchUrl(

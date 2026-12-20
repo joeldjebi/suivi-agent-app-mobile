@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Vue d'équipe du chef : agents en journée, agents pas encore partis, noms des zones.
 class TeamOverview {
@@ -24,18 +25,21 @@ class TeamOverview {
   int get active => live.where((a) => a.status == DayStatus.active).length;
   int get paused => live.where((a) => a.status == DayStatus.paused).length;
 
-  String zoneName(String? id) =>
-      zones.where((z) => z.id == id).firstOrNull?.name ?? 'Sans zone';
+  String zoneName(String? id, L l) =>
+      zones.where((z) => z.id == id).firstOrNull?.name ?? l.noZoneWord;
 }
 
 /// « Hors zone · 12 min ».
-String outsideLabel(LiveAgent a) {
+String outsideLabel(LiveAgent a, L l) {
   final since = a.outsideSince;
-  if (since == null) return 'Hors de sa zone';
+  if (since == null) return l.outsideHisZone;
   final minutes = DateTime.now().difference(since).inMinutes.clamp(1, 1 << 20);
   return minutes < 60
-      ? 'Hors zone · $minutes min'
-      : 'Hors zone · ${minutes ~/ 60} h ${(minutes % 60).toString().padLeft(2, '0')}';
+      ? l.outsideZoneMin(minutes)
+      : l.outsideZoneHm(
+          minutes ~/ 60,
+          (minutes % 60).toString().padLeft(2, '0'),
+        );
 }
 
 class TeamController extends AsyncNotifier<TeamOverview> {

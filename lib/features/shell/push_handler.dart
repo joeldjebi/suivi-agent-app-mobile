@@ -10,6 +10,7 @@ import '../../core/providers.dart';
 import '../../core/push.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../profile/notifications_screen.dart';
 import '../team/team_controller.dart';
@@ -59,6 +60,7 @@ class _PushHandlerState extends ConsumerState<PushHandler> {
   }
 
   Future<void> _handle(PushOpen open) async {
+    final l = L.of(context);
     ref.invalidate(notificationsProvider);
     final data = open.data;
     final requestId = data['requestId'];
@@ -66,7 +68,7 @@ class _PushHandlerState extends ConsumerState<PushHandler> {
       if (open.action == zoneApproveAction) return _approve(requestId);
       if (open.action == zoneRejectAction) {
         context.go('/requests');
-        showMessage(context, 'Indiquez le motif du refus.');
+        showMessage(context, l.pushGiveRejectReason);
         return;
       }
     }
@@ -87,12 +89,13 @@ class _PushHandlerState extends ConsumerState<PushHandler> {
   }
 
   Future<void> _approve(String requestId) async {
+    final l = L.of(context);
     context.go('/requests');
     try {
       await ref
           .read(requestsProvider.notifier)
           .decide(requestId, approve: true);
-      if (mounted) showMessage(context, 'Demande de zone approuvée.');
+      if (mounted) showMessage(context, l.pushZoneApproved);
     } catch (error) {
       final e = ApiException.from(error);
       if (mounted) showMessage(context, e.message, error: true);
@@ -122,6 +125,7 @@ Future<bool> _explain(BuildContext context, bool leader) async {
     useSafeArea: true,
     isScrollControlled: true,
     builder: (context) {
+      final l = L.of(context);
       final text = Theme.of(context).textTheme;
       final scheme = Theme.of(context).colorScheme;
       Widget point(IconData icon, String label) => Padding(
@@ -150,40 +154,40 @@ Future<bool> _explain(BuildContext context, bool leader) async {
                 ),
               ),
               const SizedBox(height: Space.lg),
-              Text('Restez informé', style: text.headlineSmall),
+              Text(l.pushStayInformed, style: text.headlineSmall),
               const SizedBox(height: 16),
               if (leader) ...[
                 point(
                   Icons.pending_actions_outlined,
-                  'Les demandes de zone de votre équipe, à approuver directement depuis la notification.',
+                  l.pushPointRequests,
                 ),
                 point(
                   Icons.warning_amber_rounded,
-                  'Les alertes : retard, sortie de zone, GPS coupé.',
+                  l.pushPointAlerts,
                 ),
               ] else ...[
                 point(
                   Icons.check_circle_outline_rounded,
-                  'La réponse à vos demandes de zone.',
+                  l.pushPointAnswers,
                 ),
                 point(
                   Icons.flag_outlined,
-                  'Les nouvelles missions et les formulaires à corriger.',
+                  l.pushPointMissions,
                 ),
               ],
               point(
                 Icons.chat_bubble_outline_rounded,
-                'Les messages et les paiements, même application fermée.',
+                l.pushPointMessages,
               ),
               const SizedBox(height: 8),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Activer les notifications'),
+                child: Text(l.pushEnable),
               ),
               const SizedBox(height: 10),
               OutlinedButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Plus tard'),
+                child: Text(l.later),
               ),
             ],
           ),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
+
 /// Ouvre une photo en plein écran : fond noir, zoom aux doigts (jusqu'à 5 fois), fermeture
 /// par la croix ou le retour. Pour vérifier qu'une photo est nette, ou en lire un détail.
 Future<void> showPhoto(
@@ -28,6 +30,7 @@ class _PhotoViewerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     return Scaffold(
       backgroundColor: Colors.black,
@@ -36,7 +39,7 @@ class _PhotoViewerScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         title: Text(title),
         leading: IconButton(
-          tooltip: 'Fermer',
+          tooltip: l.closeWord,
           icon: const Icon(Icons.close_rounded),
           onPressed: () => Navigator.of(context).pop(),
         ),
@@ -65,7 +68,7 @@ class _PhotoViewerScreen extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: Text(
-                [?caption, 'Écartez deux doigts pour zoomer'].join('\n'),
+                [?caption, l.pinchToZoom].join('\n'),
                 textAlign: TextAlign.center,
                 style: text.bodySmall?.copyWith(color: Colors.white70),
               ),

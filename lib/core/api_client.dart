@@ -149,6 +149,11 @@ class ApiClient {
   final Dio dio;
   void Function()? onSessionExpired;
 
+  /// Langue de l'utilisateur ('fr' ou 'en'), pour le contenu dynamique traduit côté serveur.
+  /// Branché sur la locale de l'app (sélecteur de langue, sinon locale de l'appareil).
+  /// Renvoie null tant qu'elle n'est pas connue : le serveur retombe alors sur le français.
+  String Function()? localeCode;
+
   /// Réponse 402 (fonctionnalité hors formule, abonnement suspendu).
   void Function()? onPlanChanged;
 
@@ -190,10 +195,15 @@ class ApiClient {
   }
 
   /// Lecture : gardée en mémoire ; sans réseau, la dernière version gardée est rendue.
+  /// La langue (`?lang=en`) est ajoutée en anglais : le contenu dynamique saisi par la
+  /// structure revient traduit (repli français côté serveur). La clé de cache l'inclut,
+  /// pour que FR et EN ne partagent pas la même entrée.
   Future<T> get<T>(String path, {Map<String, dynamic>? query}) async {
-    final key = cacheKey(path, query);
+    final lang = localeCode?.call();
+    final q = lang == 'en' ? {...?query, 'lang': 'en'} : query;
+    final key = cacheKey(path, q);
     try {
-      final data = (await dio.get<T>(path, queryParameters: query)).data;
+      final data = (await dio.get<T>(path, queryParameters: q)).data;
       onReachable?.call();
       if (data is Map || data is List) {
         unawaited(

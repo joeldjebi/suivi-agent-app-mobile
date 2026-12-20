@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/branding.dart';
 import '../../core/config.dart';
 import '../../core/providers.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Page de l'onboarding (réglée par l'éditeur depuis sa console).
 class OnboardingSlide {
@@ -21,11 +22,16 @@ class OnboardingSlide {
     this.color,
     this.lottieUrl,
     this.lottie,
+    this.i18nKey,
   });
 
   final String id;
   final String title;
   final String body;
+
+  /// Pages d'origine fournies avec l'app : clé de traduction du titre et du corps
+  /// (location, missions, team). Null pour les pages venues de l'éditeur.
+  final String? i18nKey;
 
   /// Animation fournie avec l'app : location, missions ou team.
   final String animation;
@@ -73,6 +79,7 @@ class OnboardingContent {
     slides: [
       OnboardingSlide(
         id: 'location',
+        i18nKey: 'location',
         title: 'Votre journée, en un geste',
         body:
             'Démarrez votre journée dans votre zone : votre position est partagée avec votre équipe pendant le travail, jamais en dehors.',
@@ -80,6 +87,7 @@ class OnboardingContent {
       ),
       OnboardingSlide(
         id: 'missions',
+        i18nKey: 'missions',
         title: 'Vos missions sur le terrain',
         body:
             'Consultez vos objectifs, remplissez vos formulaires même sans réseau et suivez votre progression en direct.',
@@ -87,6 +95,7 @@ class OnboardingContent {
       ),
       OnboardingSlide(
         id: 'team',
+        i18nKey: 'team',
         title: 'Toute l’équipe, en temps réel',
         body:
             'Votre chef d’équipe vous accompagne : zones, alertes et messages arrivent aussitôt sur votre téléphone.',
@@ -258,3 +267,20 @@ final onboardingProvider =
 /// Couleur d'accent d'une page : celle de l'éditeur, sinon celle de l'app.
 Color accentOf(OnboardingSlide slide, WidgetRef ref) =>
     slide.color ?? ref.watch(brandingProvider).primary;
+
+/// Titre d'une page : traduit pour les pages d'origine fournies avec l'app,
+/// tel quel (langue de l'éditeur) pour celles venues du serveur.
+String onboardTitle(OnboardingSlide s, L l) => switch (s.i18nKey) {
+  'location' => l.onboardLocationTitle,
+  'missions' => l.onboardMissionsTitle,
+  'team' => l.onboardTeamTitle,
+  _ => s.title,
+};
+
+/// Corps d'une page : traduit pour les pages d'origine, tel quel sinon.
+String onboardBody(OnboardingSlide s, L l) => switch (s.i18nKey) {
+  'location' => l.onboardLocationBody,
+  'missions' => l.onboardMissionsBody,
+  'team' => l.onboardTeamBody,
+  _ => s.body,
+};

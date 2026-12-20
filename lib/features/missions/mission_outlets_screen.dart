@@ -9,6 +9,7 @@ import '../../core/format.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../outlets/outlet_models.dart';
 import '../outlets/outlet_widgets.dart';
@@ -40,6 +41,7 @@ class _MissionOutletsScreenState extends ConsumerState<MissionOutletsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final mission = ref.watch(missionProvider(widget.missionId)).value;
     final outlets = ref.watch(missionOutletsProvider(widget.missionId));
     final leader = ref.watch(meProvider).isTeamLead;
@@ -50,7 +52,7 @@ class _MissionOutletsScreenState extends ConsumerState<MissionOutletsScreen> {
     // Ce qui empêche l'agent d'enregistrer une visite (journée, zone, mission close).
     final blocker = leader || mission == null
         ? null
-        : visitBlocker(ref, mission);
+        : visitBlocker(ref, mission, l);
     final free = mission?.visitMode == 'free';
 
     void open(MissionOutlet o) {
@@ -64,13 +66,13 @@ class _MissionOutletsScreenState extends ConsumerState<MissionOutletsScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(mission?.title ?? 'Points de vente')),
+      appBar: AppBar(title: Text(mission?.title ?? l.navOutlets)),
       floatingActionButton: !leader && free && blocker == null
           ? FloatingActionButton.extended(
               heroTag: 'mission-outlet-add',
               onPressed: () => context.push('/outlets/new'),
               icon: const Icon(Icons.add_business_rounded),
-              label: const Text('Nouveau point de vente'),
+              label: Text(l.newOutlet),
             )
           : null,
       body: Column(
@@ -95,7 +97,7 @@ class _MissionOutletsScreenState extends ConsumerState<MissionOutletsScreen> {
                 ],
                 if (!leader && blocker == null && todo.isNotEmpty) ...[
                   PillButton(
-                    label: 'Ma tournée (${todo.length} à visiter)',
+                    label: l.myRoute(todo.length),
                     icon: Icons.route_rounded,
                     style: PillStyle.tonal,
                     onPressed: () =>
@@ -106,15 +108,15 @@ class _MissionOutletsScreenState extends ConsumerState<MissionOutletsScreen> {
                 AppSegmented<_Tab>(
                   segments: {
                     _Tab.todo:
-                        '${free ? 'Pas encore visités' : 'À visiter'} (${todo.length})',
-                    _Tab.done: 'Visités (${done.length})',
+                        '${free ? l.notYetVisited : l.toVisit} (${todo.length})',
+                    _Tab.done: l.visitedCount(done.length),
                   },
                   selected: _tab,
                   onChanged: (t) => setState(() => _tab = t),
                 ),
                 const SizedBox(height: Space.sm),
                 AppSegmented<_View>(
-                  segments: const {_View.list: 'Liste', _View.map: 'Carte'},
+                  segments: {_View.list: l.listView, _View.map: l.mapView},
                   selected: _view,
                   onChanged: (v) => setState(() => _view = v),
                 ),
@@ -145,8 +147,8 @@ class _MissionOutletsScreenState extends ConsumerState<MissionOutletsScreen> {
                             padding: const EdgeInsets.all(Space.xxl),
                             child: Text(
                               _tab == _Tab.done
-                                  ? 'Aucune visite pour le moment.'
-                                  : 'Tous les points de vente ont été visités. Bravo !',
+                                  ? l.noVisitYet
+                                  : l.allVisited,
                               textAlign: TextAlign.center,
                             ),
                           ),
@@ -181,15 +183,16 @@ class _Row extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final o = outlet;
     final status = OutletStatus.from(o.status);
     final details = o.visited
         ? [
-            '${o.visits} visite${o.visits > 1 ? 's' : ''}',
+            l.visitsCount(o.visits),
             if (o.lastVisitAt != null)
-              '${formatShortDate(o.lastVisitAt!)} à ${formatTime(o.lastVisitAt!)}',
+              l.dateAtTime(formatShortDate(o.lastVisitAt!), formatTime(o.lastVisitAt!)),
             ?o.lastVisitBy,
           ]
         : [
@@ -197,7 +200,7 @@ class _Row extends StatelessWidget {
             if (o.distance != null)
               formatDistance(o.distance!)
             else if (o.position == null)
-              'À localiser',
+              l.toLocate,
           ];
     return SurfaceCard(
       padding: EdgeInsets.zero,

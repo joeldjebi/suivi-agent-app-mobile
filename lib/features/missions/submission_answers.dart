@@ -4,6 +4,7 @@ import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../outlets/outlet_widgets.dart' show RemotePhoto;
 import 'field_display.dart';
@@ -29,6 +30,7 @@ class SubmissionAnswers extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final simple = [
@@ -40,7 +42,7 @@ class SubmissionAnswers extends StatelessWidget {
       children: [
         if (simple.isNotEmpty)
           GroupedList(
-            header: 'Réponses',
+            header: l.answers,
             indent: Space.lg,
             children: [
               for (final f in simple)
@@ -48,7 +50,7 @@ class SubmissionAnswers extends StatelessWidget {
                   title: f.label,
                   value: _empty(data[f.key])
                       ? '—'
-                      : fieldDisplay(f, data[f.key]),
+                      : fieldDisplay(f, data[f.key], l),
                 ),
             ],
           ),
@@ -63,7 +65,7 @@ class SubmissionAnswers extends StatelessWidget {
               )
             else
               Text(
-                'Pas de photo.',
+                l.noPhoto,
                 style: text.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -85,9 +87,9 @@ class SubmissionAnswers extends StatelessWidget {
                                 .firstOrNull ??
                             CatalogProduct(
                               id: e.key as String,
-                              name: 'Produit',
+                              name: l.productFallback,
                               own: true,
-                              unit: 'Unité',
+                              unit: l.unitFallback,
                             ),
                         values: (e.value as Map).cast<String, dynamic>(),
                       ),
@@ -97,7 +99,7 @@ class SubmissionAnswers extends StatelessWidget {
               )
             else
               Text(
-                'Aucun produit relevé.',
+                l.noProductRead,
                 style: text.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -120,6 +122,7 @@ class ReadingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final presence = values['presence'] as bool?;
@@ -127,15 +130,16 @@ class ReadingRow extends StatelessWidget {
     final out = presence == false;
     final danger = toneColor(context, Tone.danger);
     final details = [
-      if (out) 'Rupture',
+      if (out) l.outOfStock,
       if (!out && n('stock') != null)
-        'Stock ${formatQuantity(n('stock')!, product)}',
+        '${l.measureStock} ${formatQuantity(n('stock')!, product)}',
       if (n('price') != null) formatMoney(n('price')!),
-      if (n('sold') != null) 'Vendu ${formatQuantity(n('sold')!, product)}',
+      if (n('sold') != null)
+        '${l.measureSold} ${formatQuantity(n('sold')!, product)}',
       if ((n('losses') ?? 0) > 0)
-        'Pertes ${formatQuantity(n('losses')!, product)}',
+        '${l.measureLosses} ${formatQuantity(n('losses')!, product)}',
       if ((n('ordered') ?? 0) > 0)
-        'Commandé ${formatQuantity(n('ordered')!, product)}',
+        '${l.measureOrdered} ${formatQuantity(n('ordered')!, product)}',
     ];
     return ListTile(
       leading: Icon(
@@ -150,9 +154,9 @@ class ReadingRow extends StatelessWidget {
             ? toneColor(context, Tone.success)
             : scheme.onSurfaceVariant,
         semanticLabel: out
-            ? 'En rupture'
+            ? l.outOfStockLong
             : presence == true
-            ? 'Présent'
+            ? l.present
             : null,
       ),
       title: Row(
@@ -167,7 +171,7 @@ class ReadingRow extends StatelessWidget {
           if (!product.own) ...[
             const SizedBox(width: Space.xs),
             Text(
-              'concurrent',
+              l.competitorTag,
               style: text.labelSmall?.copyWith(
                 color: toneColor(context, Tone.warning),
               ),

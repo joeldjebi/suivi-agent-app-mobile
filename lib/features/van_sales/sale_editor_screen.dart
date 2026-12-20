@@ -8,6 +8,7 @@ import '../../core/format.dart';
 import '../../core/sync.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../missions/product_readings_input.dart'
     show UnitQuantityField, formatQuantity;
@@ -71,24 +72,27 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
   }
 
   /// Ce qui empêche la vente, ou null.
-  String? _problem(OrderCatalog c, MyVan van, OutletBalance? balance) {
+  String? _problem(OrderCatalog c, MyVan van, OutletBalance? balance, L l) {
     final total = _total(c);
     if (total == 0) return null;
     for (final p in c.products) {
       final q = _quantities[p.product.id] ?? 0;
       if (q > van.quantityOf(p.product.id)) {
-        return 'Pas assez de « ${p.product.label} » dans le camion : ${formatQuantity(van.quantityOf(p.product.id), p.product)}.';
+        return l.notEnoughInVan(
+          p.product.label,
+          formatQuantity(van.quantityOf(p.product.id), p.product),
+        );
       }
     }
     final paid = _paidAmount;
-    if (paid > total) return 'Le montant payé dépasse le total.';
+    if (paid > total) return l.paidOverTotal;
     final credit = total - paid;
     if (credit > 0 && balance != null) {
       if (!balance.creditAllowed) {
-        return 'Ce client n’a pas droit au crédit : la vente doit être payée en entier.';
+        return l.noCreditFullPay;
       }
       if (credit > balance.available) {
-        return 'Crédit possible pour ce client : ${formatMoney(balance.available, c.currency)} au plus.';
+        return l.creditAtMost(formatMoney(balance.available, c.currency));
       }
     }
     return null;
@@ -100,20 +104,21 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
     OutletBalance? balance,
     String outletName,
   ) async {
+    final l = L.of(context);
     final offered = {for (final p in catalog.products) p.product.id};
     final lines = {
       for (final e in _quantities.entries)
         if (e.value > 0 && offered.contains(e.key)) e.key: e.value,
     };
     if (lines.isEmpty) {
-      setState(() => _error = 'Saisissez la quantité d’au moins un produit.');
+      setState(() => _error = l.atLeastOneQty);
       return;
     }
     if (widget.outOfZone && _reason.text.trim().length < 3) {
-      setState(() => _error = 'Indiquez le motif de cette vente hors zone.');
+      setState(() => _error = l.giveOutOfZoneReason);
       return;
     }
-    final problem = _problem(catalog, van, balance);
+    final problem = _problem(catalog, van, balance, l);
     if (problem != null) {
       setState(() => _error = problem);
       return;
@@ -123,14 +128,18 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
     final credit = total - paid;
     final ok = await confirmSheet(
       context,
-      title: 'Valider la vente ?',
+      title: l.validateSaleQ,
       message: [
-        '${formatMoney(total, catalog.currency)} chez $outletName.',
+        l.saleAtOutlet(formatMoney(total, catalog.currency), outletName),
         if (paid > 0)
-          'Payé : ${formatMoney(paid, catalog.currency)} (${_method.label.toLowerCase()}).',
-        if (credit > 0) 'À crédit : ${formatMoney(credit, catalog.currency)}.',
+          l.paidWithMethod(
+            formatMoney(paid, catalog.currency),
+            paymentMethodLabel(_method, l).toLowerCase(),
+          ),
+        if (credit > 0)
+          l.onCreditSentence(formatMoney(credit, catalog.currency)),
       ].join(' '),
-      confirmLabel: 'Valider la vente',
+      confirmLabel: l.validateSale,
     );
     if (!ok || !mounted) return;
     tapFeedback();
@@ -142,7 +151,7 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
       final (outcome, order) = await sendSale(
         ref,
         outletId: widget.outletId,
-        outletName: outletName,
+        queueLabel: '${l.saleNoun} · $outletName',
         quantities: lines,
         total: total,
         paidAmount: paid,
@@ -152,13 +161,10 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
       if (!mounted) return;
       if (outcome == SubmitOutcome.queued || order == null) {
         context.pop();
-        showMessage(
-          context,
-          'Vente enregistrée sur le téléphone : elle sera envoyée au retour du réseau.',
-        );
+        showMessage(context, l.saleSavedQueued);
       } else {
         context.pushReplacement('/orders/${order.id}');
-        showMessage(context, 'Vente ${order.reference} enregistrée.');
+        showMessage(context, l.saleSavedRef(order.reference));
       }
     } catch (error) {
       HapticFeedback.heavyImpact();
@@ -170,6 +176,7 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     // Hors zone : client, prix et crédit chargés d'un bloc (client hors du secteur).
@@ -200,10 +207,12 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
           p,
     ];
     final total = c == null ? 0 : _total(c);
-    final problem = c == null || van == null ? null : _problem(c, van, balance);
+    final problem = c == null || van == null
+        ? null
+        : _problem(c, van, balance, l);
 
     return Scaffold(
-      appBar: AppBar(title: Text(outletName ?? 'Vente')),
+      appBar: AppBar(title: Text(outletName ?? l.saleNoun)),
       body: switch ((c, van)) {
         _ when error != null && (c == null || van == null) => Padding(
           padding: const EdgeInsets.all(Space.page),
@@ -214,13 +223,12 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
         ),
         (null, _) ||
         (_, null) => const Center(child: CircularProgressIndicator()),
-        (_, final MyVan v) when v.van == null => const Padding(
-          padding: EdgeInsets.all(Space.page),
+        (_, final MyVan v) when v.van == null => Padding(
+          padding: const EdgeInsets.all(Space.page),
           child: InfoBanner(
             icon: Icons.local_shipping_outlined,
             tone: Tone.info,
-            message:
-                'Aucun camion ne vous est affecté : vous ne pouvez pas vendre directement. Demandez à votre responsable.',
+            message: l.noVanAssigned,
           ),
         ),
         (final OrderCatalog cat, _) when cat.products.isEmpty => Padding(
@@ -229,8 +237,8 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
             icon: Icons.sell_outlined,
             tone: Tone.info,
             message: cat.priceList == null
-                ? 'Aucun type de client n’est défini : demandez à votre administrateur de fixer les prix.'
-                : 'Aucun produit n’a de prix pour le type « ${cat.priceList} ».',
+                ? l.noPriceListDefined
+                : l.noPriceForTypeShort(cat.priceList!),
           ),
         ),
         (final OrderCatalog cat, final MyVan v) => ListView(
@@ -253,33 +261,34 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
               InfoBanner(
                 icon: Icons.wrong_location_outlined,
                 tone: Tone.warning,
-                message:
-                    'Client hors de votre secteur${context0?.value?.zoneName == null ? '' : ' (zone ${context0!.value!.zoneName})'} : vente possible seulement sur place, avec un motif. Vos chefs sont prévenus.',
+                message: context0?.value?.zoneName == null
+                    ? l.outOfSectorNoZone
+                    : l.outOfSectorZone(context0!.value!.zoneName!),
               ),
               const SizedBox(height: Space.sm),
               TextField(
                 controller: _reason,
                 maxLength: 300,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Motif de la vente hors zone *',
-                  hintText: 'Ex. : rupture urgente, son commercial est absent',
+                decoration: InputDecoration(
+                  labelText: l.outOfZoneReasonLabel,
+                  hintText: l.outOfZoneReasonHint,
                 ),
                 onChanged: (_) => setState(() => _error = null),
               ),
               const SizedBox(height: Space.sm),
             ],
             Text(
-              'Tarif ${cat.priceList} · ${v.van!.name}. Saisissez les quantités vendues.',
+              l.salePricePrompt(cat.priceList ?? '', v.van!.name),
               style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
             if (shown.length > 6 || needle.isNotEmpty) ...[
               const SizedBox(height: Space.sm),
               TextField(
                 controller: _search,
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search_rounded),
-                  hintText: 'Chercher un produit',
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintText: l.searchProduct,
                   isDense: true,
                 ),
                 onChanged: (_) => setState(() {}),
@@ -287,11 +296,10 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
             ],
             const SizedBox(height: Space.md),
             if (shown.isEmpty)
-              const InfoBanner(
+              InfoBanner(
                 icon: Icons.inventory_2_outlined,
                 tone: Tone.info,
-                message:
-                    'Votre camion ne contient aucun produit proposé à ce client.',
+                message: l.vanNoProductForClient,
               ),
             for (final p in shown) ...[
               _SaleLine(
@@ -352,18 +360,13 @@ class _SaleEditorScreenState extends ConsumerState<SaleEditorScreen> {
                 child: PillButton(
                   // Le crédit est détaillé juste au-dessus (carte « Paiement »).
                   label: total == 0
-                      ? 'Valider la vente'
-                      : 'Valider · ${formatMoney(total, c.currency)}',
+                      ? l.validateSale
+                      : l.validateMoney(formatMoney(total, c.currency)),
                   icon: Icons.point_of_sale_rounded,
                   loading: _saving,
                   onPressed: _saving || problem != null
                       ? null
-                      : () => _submit(
-                          c,
-                          van!,
-                          balance,
-                          outletName ?? 'ce point de vente',
-                        ),
+                      : () => _submit(c, van!, balance, outletName ?? l.thisOutlet),
                 ),
               ),
             ),
@@ -416,7 +419,11 @@ class _SaleLine extends StatelessWidget {
             ],
           ),
           Text(
-            '${formatMoney(item.price, currency)} / ${p.unit.toLowerCase()} · camion : ${formatQuantity(inVan, p)}',
+            L.of(context).pricePerUnitVan(
+              formatMoney(item.price, currency),
+              p.unit.toLowerCase(),
+              formatQuantity(inVan, p),
+            ),
             style: text.bodySmall?.copyWith(
               color: over
                   ? toneColor(context, Tone.danger)
@@ -453,6 +460,7 @@ class _Payment extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final amount =
@@ -464,7 +472,7 @@ class _Payment extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Paiement · total ${formatMoney(total, currency)}',
+            l.paymentTotal(formatMoney(total, currency)),
             style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: Space.sm),
@@ -473,7 +481,7 @@ class _Payment extends StatelessWidget {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(
-              labelText: 'Payé maintenant',
+              labelText: l.paidNow,
               suffixText: currency == 'XOF' ? 'F CFA' : currency,
             ),
             onChanged: (_) => onPaidChanged(),
@@ -481,7 +489,9 @@ class _Payment extends StatelessWidget {
           if (amount > 0) ...[
             const SizedBox(height: Space.sm),
             AppSegmented<PaymentMethod>(
-              segments: {for (final m in PaymentMethod.values) m: m.label},
+              segments: {
+                for (final m in PaymentMethod.values) m: paymentMethodLabel(m, l),
+              },
               selected: method,
               onChanged: onMethod,
             ),
@@ -489,15 +499,18 @@ class _Payment extends StatelessWidget {
           const SizedBox(height: Space.sm),
           Text(
             credit > 0
-                ? 'À crédit : ${formatMoney(credit, currency)}'
-                : 'Payée en entier',
+                ? l.onCreditAmount(formatMoney(credit, currency))
+                : l.paidInFull,
             style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
           ),
           if (b != null)
             Text(
               !b.creditAllowed
-                  ? 'Ce client n’a pas droit au crédit.'
-                  : 'Crédit possible : ${formatMoney(b.available, currency)}${b.outstanding > 0 ? ' · doit déjà ${formatMoney(b.outstanding, currency)}' : ''}',
+                  ? l.noCreditForClient
+                  : l.creditAvailable(formatMoney(b.available, currency)) +
+                        (b.outstanding > 0
+                            ? l.alreadyOwes(formatMoney(b.outstanding, currency))
+                            : ''),
               style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
         ],

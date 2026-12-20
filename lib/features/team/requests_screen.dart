@@ -9,6 +9,7 @@ import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import 'team_controller.dart';
 
@@ -18,6 +19,7 @@ class RequestsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final requests = ref.watch(requestsProvider);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
@@ -27,7 +29,7 @@ class RequestsScreen extends ConsumerWidget {
     final pushed = context.canPop();
 
     return Scaffold(
-      appBar: pushed ? AppBar(title: const Text('Demandes de zone')) : null,
+      appBar: pushed ? AppBar(title: Text(l.zoneRequests)) : null,
       body: RefreshIndicator(
         onRefresh: () => ref.read(requestsProvider.notifier).refresh(),
         child: ListView(
@@ -39,13 +41,11 @@ class RequestsScreen extends ConsumerWidget {
           ),
           children: [
             if (!pushed) ...[
-              Text('Demandes', style: text.headlineMedium),
+              Text(l.requestsTitle, style: text.headlineMedium),
               const SizedBox(height: 2),
             ],
             Text(
-              count == 0
-                  ? 'Aucune demande en attente'
-                  : '$count choix de zone à valider',
+              count == 0 ? l.noRequestWaiting : l.zoneChoicesToApprove(count),
               style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: Space.lg),
@@ -69,7 +69,7 @@ class RequestsScreen extends ConsumerWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: Space.xxxl),
                         child: Text(
-                          'Tout est à jour.\nLes demandes de vos agents apparaîtront ici.',
+                          l.allUpToDate,
                           textAlign: TextAlign.center,
                           style: text.bodyMedium?.copyWith(
                             color: scheme.onSurfaceVariant,
@@ -121,6 +121,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
   }
 
   Future<void> _decide(bool approve) async {
+    final l = L.of(context);
     String? reason;
     if (!approve) {
       reason = await _askReason(context, widget.request.agentName);
@@ -135,8 +136,11 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
         showMessage(
           context,
           approve
-              ? 'Zone ${widget.request.zoneName} validée pour ${widget.request.agentName}'
-              : 'Demande refusée',
+              ? l.zoneApprovedFor(
+                  widget.request.zoneName,
+                  widget.request.agentName,
+                )
+              : l.requestRefused,
         );
       }
     } catch (error) {
@@ -150,6 +154,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final r = widget.request;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
@@ -168,8 +173,8 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
         ? null
         : Text(
             remaining.isNegative
-                ? 'Expire'
-                : 'Expire dans ${remaining.inMinutes + 1} min',
+                ? l.expiredWord
+                : l.expiresInMin(remaining.inMinutes + 1),
             style: text.labelMedium?.copyWith(
               color: urgent ? scheme.error : toneColor(context, Tone.warning),
             ),
@@ -194,7 +199,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
                       style: text.titleSmall?.copyWith(fontSize: 15),
                     ),
                     Text(
-                      '${r.isChange ? 'Changement vers' : 'Zone'} ${r.zoneName} · ${formatAgo(r.createdAt)}',
+                      '${r.isChange ? l.changeToward : l.zoneWord} ${r.zoneName} · ${formatAgo(r.createdAt)}',
                       style: text.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -211,7 +216,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
             children: [
               Expanded(
                 child: PillButton(
-                  label: 'Refuser',
+                  label: l.refuseWord,
                   style: PillStyle.outline,
                   height: 42,
                   onPressed: _busy ? null : () => _decide(false),
@@ -220,7 +225,7 @@ class _RequestCardState extends ConsumerState<_RequestCard> {
               const SizedBox(width: Space.sm),
               Expanded(
                 child: PillButton(
-                  label: 'Valider',
+                  label: l.validateWord,
                   height: 42,
                   loading: _busy,
                   onPressed: () => _decide(true),
@@ -264,6 +269,7 @@ class _ReasonSheetState extends State<_ReasonSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
         Space.xxl,
@@ -276,12 +282,12 @@ class _ReasonSheetState extends State<_ReasonSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Refuser la demande',
+            l.refuseRequest,
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const SizedBox(height: Space.xs),
           Text(
-            '${widget.agentName} sera prévenu et choisira une autre zone.',
+            l.agentWillChooseOther(widget.agentName),
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           const SizedBox(height: Space.lg),
@@ -291,17 +297,17 @@ class _ReasonSheetState extends State<_ReasonSheet> {
             maxLines: 3,
             minLines: 1,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'Motif (facultatif)'),
+            decoration: InputDecoration(hintText: l.reasonOptional),
           ),
           const SizedBox(height: Space.sm),
           PillButton(
-            label: 'Refuser',
+            label: l.refuseWord,
             style: PillStyle.danger,
             onPressed: () => Navigator.pop(context, _reason.text.trim()),
           ),
           const SizedBox(height: Space.sm),
           PillButton(
-            label: 'Annuler',
+            label: l.cancel,
             style: PillStyle.outline,
             onPressed: () => Navigator.pop(context),
           ),

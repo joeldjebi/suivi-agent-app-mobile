@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/app_version.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 
 Future<void> openStore(String url) =>
@@ -26,6 +27,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final update = ref.watch(updateProvider);
     final url = update?.storeUrl;
     final text = Theme.of(context).textTheme;
@@ -47,14 +49,18 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                 ),
                 const SizedBox(height: Space.lg),
                 Text(
-                  'Mise à jour nécessaire',
+                  l.updateRequiredTitle,
                   textAlign: TextAlign.center,
                   style: text.headlineSmall,
                 ),
                 const SizedBox(height: Space.sm),
                 Text(
-                  'Cette version de l’application (${AppVersion.current}) n’est plus prise en charge'
-                  '${update?.version == null ? '' : ' : installez la version ${update!.version} ou plus récente'}.',
+                  update?.version == null
+                      ? l.updateUnsupportedPlain(AppVersion.current)
+                      : l.updateUnsupportedWithVersion(
+                          AppVersion.current,
+                          update!.version!,
+                        ),
                   textAlign: TextAlign.center,
                   style: text.bodyLarge?.copyWith(color: muted),
                 ),
@@ -64,23 +70,22 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                 ],
                 const SizedBox(height: Space.xs),
                 Text(
-                  'Vos journées et formulaires enregistrés sur le téléphone seront envoyés après la mise à jour.',
+                  l.updateOfflineData,
                   textAlign: TextAlign.center,
                   style: text.bodyMedium?.copyWith(color: muted),
                 ),
                 const Spacer(),
                 if (url != null)
                   PillButton(
-                    label: 'Télécharger la mise à jour',
+                    label: l.updateDownload,
                     icon: Icons.download_rounded,
                     onPressed: () => openStore(url),
                   )
                 else
-                  const InfoBanner(
+                  InfoBanner(
                     icon: Icons.info_outline_rounded,
                     tone: Tone.info,
-                    message:
-                        'Demandez le lien de la nouvelle version à votre structure.',
+                    message: l.updateAskLink,
                   ),
                 const SizedBox(height: Space.sm),
                 TextButton(
@@ -91,7 +96,7 @@ class _UpdateScreenState extends ConsumerState<UpdateScreen> {
                           await ref.read(updateProvider.notifier).check();
                           if (mounted) setState(() => _checking = false);
                         },
-                  child: const Text('Réessayer'),
+                  child: Text(l.retry),
                 ),
               ],
             ),
@@ -108,6 +113,7 @@ class UpdateAvailableBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final update = ref.watch(updateProvider);
     final url = update?.storeUrl;
     if (update == null || update.required || url == null) {
@@ -118,10 +124,10 @@ class UpdateAvailableBanner extends ConsumerWidget {
       child: InfoBanner(
         icon: Icons.system_update_rounded,
         tone: Tone.info,
-        message: 'Nouvelle version ${update.version ?? ''} disponible.',
+        message: l.updateAvailableShort(update.version ?? ''),
         action: TextButton(
           onPressed: () => openStore(url),
-          child: const Text('Mettre à jour'),
+          child: Text(l.updateNow),
         ),
       ),
     );
@@ -136,13 +142,14 @@ class _ReleaseNotes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     return SurfaceCard(
       padding: const EdgeInsets.all(Space.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Nouveautés', style: text.titleSmall),
+          Text(l.updateWhatsNew, style: text.titleSmall),
           const SizedBox(height: Space.xs),
           Text(notes, style: text.bodyMedium),
         ],
@@ -255,6 +262,7 @@ class _UpdateSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final muted = Theme.of(context).colorScheme.onSurfaceVariant;
     final url = update.storeUrl;
@@ -270,14 +278,14 @@ class _UpdateSheet extends StatelessWidget {
           ),
           const SizedBox(height: Space.lg),
           Text(
-            'Nouvelle version ${update.version ?? ''}'.trim(),
+            l.updateNewVersion(update.version ?? '').trim(),
             style: text.headlineSmall,
           ),
           const SizedBox(height: Space.sm),
           Text(
             update.importance == UpdateImportance.recommended
-                ? 'Une mise à jour recommandée est disponible. Installez-la dès que possible.'
-                : 'Une nouvelle version de l’application est disponible.',
+                ? l.updateRecommended
+                : l.updateNewAvailable,
             style: text.bodyLarge?.copyWith(color: muted),
           ),
           if (update.releaseNotes case final notes?) ...[
@@ -287,7 +295,7 @@ class _UpdateSheet extends StatelessWidget {
           const SizedBox(height: Space.xxl),
           if (url != null) ...[
             PillButton(
-              label: 'Mettre à jour',
+              label: l.updateNow,
               icon: Icons.download_rounded,
               onPressed: () {
                 Navigator.pop(context);
@@ -297,7 +305,7 @@ class _UpdateSheet extends StatelessWidget {
             const SizedBox(height: Space.md),
           ],
           PillButton(
-            label: 'Plus tard',
+            label: l.later,
             style: PillStyle.outline,
             onPressed: () => Navigator.pop(context),
           ),

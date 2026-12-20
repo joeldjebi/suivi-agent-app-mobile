@@ -7,6 +7,7 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../missions/product_readings_input.dart' show formatQuantity;
 
@@ -73,6 +74,7 @@ class _FormStatsSectionState extends ConsumerState<FormStatsSection> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final usage = ref.watch(formUsageProvider(widget.days));
     final forms = usage.value;
     final leader = ref.watch(meProvider).isTeamLead;
@@ -82,11 +84,11 @@ class _FormStatsSectionState extends ConsumerState<FormStatsSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SectionHeader(leader ? 'Formulaires de l’équipe' : 'Mes formulaires'),
+        SectionHeader(leader ? l.teamForms : l.myForms),
         Padding(
           padding: const EdgeInsets.only(bottom: Space.sm),
           child: Text(
-            'D’après les formulaires remplis (visites et missions), champ par champ.',
+            l.statsFromForms,
             style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
         ),
@@ -101,11 +103,10 @@ class _FormStatsSectionState extends ConsumerState<FormStatsSection> {
             child: Center(child: CircularProgressIndicator()),
           )
         else if (forms.isEmpty)
-          const InfoBanner(
+          InfoBanner(
             icon: Icons.info_outline_rounded,
             tone: Tone.info,
-            message:
-                'Aucun formulaire envoyé sur la période. Les chiffres apparaissent dès les premières visites ou missions.',
+            message: l.noFormInPeriod,
           )
         else ...[
           // Tous les formulaires visibles (pas de défilement caché).
@@ -127,7 +128,7 @@ class _FormStatsSectionState extends ConsumerState<FormStatsSection> {
         ],
         const SizedBox(height: Space.xs),
         Text(
-          'Formulaires acceptés seulement : un formulaire rejeté ne compte pas.',
+          l.acceptedFormsOnly,
           style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
         ),
       ],
@@ -169,6 +170,7 @@ class _FormStatsState extends ConsumerState<_FormStats> {
             );
     }
     final text = Theme.of(context).textTheme;
+    final l = L.of(context);
     final n = (s['submissions'] as num).toInt();
     final outlets = (s['outlets'] as num).toInt();
     return Column(
@@ -176,8 +178,8 @@ class _FormStatsState extends ConsumerState<_FormStats> {
       children: [
         Text(
           [
-            '$n formulaire${n > 1 ? 's' : ''}',
-            if (outlets > 0) '$outlets point${outlets > 1 ? 's' : ''} de vente',
+            l.formsCount(n),
+            if (outlets > 0) l.outletCountSubtitle(outlets),
           ].join(' · '),
           style: text.bodyMedium,
         ),
@@ -192,9 +194,7 @@ class _FormStatsState extends ConsumerState<_FormStats> {
           TextButton(
             onPressed: () => setState(() => _all = !_all),
             child: Text(
-              _all
-                  ? 'Voir moins'
-                  : 'Voir les ${(s['fields'] as List).length} questions',
+              _all ? l.seeLess : l.seeQuestions((s['fields'] as List).length),
             ),
           ),
       ],
@@ -215,11 +215,12 @@ class _FieldCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final s = (field['stats'] as Map).cast<String, dynamic>();
     final answered = (s['answered'] as num).toInt();
     final muted = text.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
     final big = text.headlineSmall?.copyWith(fontWeight: FontWeight.w700);
-    final replies = '$answered réponse${answered > 1 ? 's' : ''} sur $total';
+    final replies = l.repliesOutOf(answered, total);
 
     final List<Widget> body = switch (s['kind']) {
       'number' => [
@@ -228,8 +229,11 @@ class _FieldCard extends StatelessWidget {
           s['avg'] == null
               ? replies
               : [
-                  'moyenne ${formatNumber(s['avg'] as num)}',
-                  'de ${formatNumber(s['min'] as num)} à ${formatNumber(s['max'] as num)}',
+                  l.average(formatNumber(s['avg'] as num)),
+                  l.fromTo(
+                    formatNumber(s['min'] as num),
+                    formatNumber(s['max'] as num),
+                  ),
                   replies,
                 ].join(' · '),
           style: muted,
@@ -237,7 +241,7 @@ class _FieldCard extends StatelessWidget {
       ],
       'boolean' => [
         Text(
-          s['yesRate'] == null ? '—' : '${s['yesRate']} % de Oui',
+          s['yesRate'] == null ? '—' : l.yesRate('${s['yesRate']}'),
           style: big,
         ),
         if (s['yesRate'] != null) ...[
@@ -245,7 +249,7 @@ class _FieldCard extends StatelessWidget {
           ThinProgress(value: (s['yesRate'] as num) / 100),
         ],
         const SizedBox(height: 4),
-        Text('Oui ${s['yes']} · Non ${s['no']}', style: muted),
+        Text(l.yesNoCounts('${s['yes']}', '${s['no']}'), style: muted),
       ],
       'select' => [
         for (final o
@@ -270,24 +274,18 @@ class _FieldCard extends StatelessWidget {
         Text(replies, style: muted),
       ],
       'photo' => [
-        Text('$answered photo${answered > 1 ? 's' : ''}', style: big),
-        Text(
-          'prises sur $total formulaire${total > 1 ? 's' : ''}',
-          style: muted,
-        ),
+        Text(l.photosCount(answered), style: big),
+        Text(l.takenOutOf(total), style: muted),
       ],
       'products' => [
         for (final p in (s['products'] as List).cast<Map<String, dynamic>>())
           _ProductLine(product: p),
         if ((s['products'] as List).isEmpty)
-          Text('Aucun produit relevé.', style: muted),
+          Text(l.noProductRead, style: muted),
       ],
       _ => [
         Text(replies, style: muted),
-        Text(
-          'Réponses libres : à lire dans l’historique des visites.',
-          style: muted,
-        ),
+        Text(l.freeAnswers, style: muted),
       ],
     };
 
@@ -314,6 +312,7 @@ class _ProductLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final p = product;
     final catalog = CatalogProduct.fromJson({
       'id': p['productId'],
@@ -326,13 +325,12 @@ class _ProductLine extends StatelessWidget {
     final checked = (p['checked'] as num).toInt();
     final stockouts = (p['stockouts'] as num).toInt();
     final details = [
-      if (checked > 0) 'rupture $stockouts/$checked',
+      if (checked > 0) l.stockoutRatio(stockouts, checked),
       if (p['avgStock'] != null)
-        'stock moyen ${formatQuantity(p['avgStock'] as num, catalog)}',
-      if (p['avgPrice'] != null)
-        'prix moyen ${formatMoney(p['avgPrice'] as num)}',
+        l.avgStock(formatQuantity(p['avgStock'] as num, catalog)),
+      if (p['avgPrice'] != null) l.avgPrice(formatMoney(p['avgPrice'] as num)),
       if ((p['sold'] as num) > 0)
-        'vendu ${formatQuantity(p['sold'] as num, catalog)}',
+        l.soldQty(formatQuantity(p['sold'] as num, catalog)),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -351,7 +349,7 @@ class _ProductLine extends StatelessWidget {
               if (!catalog.own) ...[
                 const SizedBox(width: Space.xs),
                 Text(
-                  'concurrent',
+                  l.competitorTag,
                   style: text.labelSmall?.copyWith(
                     color: toneColor(context, Tone.warning),
                   ),

@@ -8,6 +8,7 @@ import '../../core/format.dart';
 import '../../core/sync.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/brand_header.dart';
 import '../../widgets/common.dart';
 import '../missions/product_readings_input.dart'
@@ -25,6 +26,7 @@ class VanScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final van = ref.watch(myVanProvider);
     final v = van.value;
     return Scaffold(
@@ -32,7 +34,7 @@ class VanScreen extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            BrandHeader(title: 'Mon camion', subtitle: v?.van?.label),
+            BrandHeader(title: l.myVanTitle, subtitle: v?.van?.label),
             Expanded(
               child: switch (van) {
                 AsyncError(:final error) when v == null => Padding(
@@ -56,12 +58,11 @@ class VanScreen extends ConsumerWidget {
                       Space.xl,
                     ),
                     children: v.van == null
-                        ? const [
+                        ? [
                             InfoBanner(
                               icon: Icons.local_shipping_outlined,
                               tone: Tone.info,
-                              message:
-                                  'Aucun camion ne vous est affecté. Demandez à votre responsable de vous en confier un.',
+                              message: l.noVanHome,
                             ),
                           ]
                         : _content(context, v),
@@ -78,6 +79,7 @@ class VanScreen extends ConsumerWidget {
   /// D'abord ce qui attend l'agent (chargement, retour, dépannages), puis vendre, la
   /// journée, le stock, et enfin les autres déclarations.
   List<Widget> _content(BuildContext context, MyVan v) {
+    final l = L.of(context);
     final loads = v.pending.where((m) => m.isLoad).toList();
     final unloads = v.pending.where((m) => !m.isLoad).toList();
     final hasStock = v.stock.any((s) => s.quantity > 0);
@@ -86,8 +88,7 @@ class VanScreen extends ConsumerWidget {
         InfoBanner(
           icon: Icons.cloud_upload_outlined,
           tone: Tone.info,
-          message:
-              '${v.queued} opération${v.queued > 1 ? 's' : ''} en attente d’envoi : le stock affiché en tient déjà compte.',
+          message: l.queuedOps(v.queued),
         ),
         const SizedBox(height: Space.md),
       ],
@@ -99,8 +100,7 @@ class VanScreen extends ConsumerWidget {
         InfoBanner(
           icon: Icons.hourglass_top_rounded,
           tone: Tone.info,
-          message:
-              'Retour vers ${m.toName ?? 'le dépôt'} déclaré à ${formatTime(m.at)} : en attente de confirmation par votre responsable.',
+          message: l.returnPending(m.toName ?? l.theDepot, formatTime(m.at)),
         ),
         const SizedBox(height: Space.md),
       ],
@@ -108,7 +108,7 @@ class VanScreen extends ConsumerWidget {
       const DayTransfersCard(),
       const SizedBox(height: Space.lg),
       PillButton(
-        label: 'Vendre à un client',
+        label: l.sellToClient,
         icon: Icons.point_of_sale_rounded,
         onPressed: hasStock ? () => context.push('/van/sell') : null,
       ),
@@ -116,7 +116,7 @@ class VanScreen extends ConsumerWidget {
         child: TextButton.icon(
           onPressed: hasStock ? () => context.push('/van/out-of-zone') : null,
           icon: const Icon(Icons.wrong_location_outlined, size: 18),
-          label: const Text('Vente hors zone'),
+          label: Text(l.outOfZoneSale),
         ),
       ),
       const SizedBox(height: Space.sm),
@@ -132,17 +132,17 @@ class VanScreen extends ConsumerWidget {
             size: 28,
             solid: true,
           ),
-          title: 'Historique',
-          subtitle: 'Ventes, approvisionnements, dépannages, casse, retours',
+          title: l.historyWord,
+          subtitle: l.vanHistorySub,
           onTap: () => context.push('/van/history'),
         ),
       ),
       const SizedBox(height: Space.lg),
       _StockSection(stock: v.stock),
       const SizedBox(height: Space.lg),
-      const SectionHeader('Autres actions'),
+      SectionHeader(l.otherActions),
       PillButton(
-        label: 'Demander un dépannage',
+        label: l.requestTransfer,
         icon: Icons.handshake_outlined,
         style: PillStyle.tonal,
         onPressed: () => context.push('/van/transfer/new'),
@@ -152,7 +152,7 @@ class VanScreen extends ConsumerWidget {
         children: [
           Expanded(
             child: PillButton(
-              label: 'Casse ou perte',
+              label: l.vanTabLosses,
               icon: Icons.heart_broken_outlined,
               style: PillStyle.tonal,
               onPressed: hasStock ? () => context.push('/van/loss') : null,
@@ -161,7 +161,7 @@ class VanScreen extends ConsumerWidget {
           const SizedBox(width: Space.sm),
           Expanded(
             child: PillButton(
-              label: 'Retour au dépôt',
+              label: l.returnToDepot,
               icon: Icons.warehouse_outlined,
               style: PillStyle.tonal,
               onPressed: !hasStock || v.depots.isEmpty
@@ -183,6 +183,7 @@ class _LoadCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final m = movement;
@@ -200,7 +201,7 @@ class _LoadCard extends StatelessWidget {
               const SizedBox(width: Space.sm),
               Expanded(
                 child: Text(
-                  'Chargement à confirmer',
+                  l.loadToConfirm,
                   style: text.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
@@ -210,18 +211,22 @@ class _LoadCard extends StatelessWidget {
           ),
           const SizedBox(height: Space.xs),
           Text(
-            'Depuis ${m.fromName ?? 'le dépôt'} · ${formatTime(m.at)}${m.byName == null ? '' : ' · ${m.byName}'}',
+            l.fromAtTime(m.fromName ?? l.theDepot, formatTime(m.at)) +
+                (m.byName == null ? '' : ' · ${m.byName}'),
             style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: Space.sm),
-          for (final l in m.lines)
+          for (final line in m.lines)
             Text(
-              '${l.product.label} : ${formatQuantity(l.quantity, l.product)}',
+              l.productQty(
+                line.product.label,
+                formatQuantity(line.quantity, line.product),
+              ),
               style: text.bodyMedium,
             ),
           const SizedBox(height: Space.md),
           PillButton(
-            label: 'Vérifier et confirmer',
+            label: l.checkAndConfirm,
             icon: Icons.fact_check_outlined,
             onPressed: () => context.push('/van/load/${m.id}'),
           ),
@@ -240,6 +245,7 @@ class _DayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final warning = toneColor(context, Tone.warning);
@@ -259,12 +265,12 @@ class _DayCard extends StatelessWidget {
       ),
     );
     return SurfaceCard(
-      semanticLabel: 'Ma journée',
+      semanticLabel: l.myDay,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Aujourd’hui · ${day.salesCount} vente${day.salesCount > 1 ? 's' : ''}',
+            l.todaySales(day.salesCount),
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
           Text(
@@ -277,9 +283,9 @@ class _DayCard extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               final figures = [
-                ('Espèces', day.cash),
-                ('Mobile money', day.mobileMoney + day.bank),
-                ('À crédit', day.dueOnSales),
+                (l.paymentCash, day.cash),
+                (l.paymentMobileMoney, day.mobileMoney + day.bank),
+                (l.onCredit, day.dueOnSales),
               ];
               final scale = MediaQuery.textScalerOf(context).scale(1);
               if (constraints.maxWidth >= 290 * scale) {
@@ -333,14 +339,14 @@ class _DayCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'À remettre : ${formatMoney(day.cashBalance)}',
+                          l.toHandIn(formatMoney(day.cashBalance)),
                           style: text.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: warning,
                           ),
                         ),
                         Text(
-                          'Remettez l’argent liquide à votre responsable en fin de journée.',
+                          l.handInCashHint,
                           style: text.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
@@ -376,6 +382,7 @@ class _StockSectionState extends State<_StockSection> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final inVan = widget.stock.where((s) => s.quantity != 0).toList();
@@ -395,23 +402,23 @@ class _StockSectionState extends State<_StockSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SectionHeader(
-          'Dans le camion',
+          l.inTheTruck,
           trailing: Text(
-            '${inVan.length} produit${inVan.length > 1 ? 's' : ''}',
+            l.productsCount(inVan.length),
             style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
         ),
         if (inVan.isEmpty && soldOut.isEmpty)
           Text(
-            'Le camion est vide. Votre responsable prépare votre chargement depuis le dépôt.',
+            l.truckEmpty,
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           )
         else ...[
           if (inVan.length + soldOut.length >= _searchFrom) ...[
             TextField(
-              decoration: const InputDecoration(
-                hintText: 'Rechercher un produit',
-                prefixIcon: Icon(Icons.search_rounded),
+              decoration: InputDecoration(
+                hintText: l.searchProduct,
+                prefixIcon: const Icon(Icons.search_rounded),
                 isDense: true,
               ),
               onChanged: (v) => setState(() => _q = v.trim()),
@@ -420,12 +427,12 @@ class _StockSectionState extends State<_StockSection> {
           ],
           if (inVan.isEmpty)
             Text(
-              'Tout est vendu : bravo ! Votre responsable peut recharger le camion.',
+              l.allSold,
               style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             )
           else if (shown.isEmpty)
             Text(
-              'Aucun produit ne correspond.',
+              l.noProductMatch,
               style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             )
           else
@@ -443,7 +450,7 @@ class _StockSectionState extends State<_StockSection> {
           if (inVan.any((s) => s.quantity < 0)) ...[
             const SizedBox(height: Space.sm),
             Text(
-              'En rouge : vendu plus que le stock connu. Votre responsable vérifiera.',
+              l.soldOverStock,
               style: text.bodySmall?.copyWith(
                 color: toneColor(context, Tone.danger),
               ),
@@ -459,7 +466,7 @@ class _StockSectionState extends State<_StockSection> {
                     ? Icons.expand_less_rounded
                     : Icons.expand_more_rounded,
               ),
-              label: Text('Épuisés aujourd’hui (${shownSoldOut.length})'),
+              label: Text(l.soldOutToday(shownSoldOut.length)),
             ),
             if (_showSoldOut)
               SurfaceCard(
@@ -488,6 +495,7 @@ class _StockRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final s = line;
@@ -523,15 +531,15 @@ class _StockRow extends StatelessWidget {
                     color: s.quantity < 0 ? danger : null,
                   ),
                 ),
-                if (s.low) _Tag(label: 'Bientôt vide', color: warning),
+                if (s.low) _Tag(label: l.soonEmpty, color: warning),
                 if (s.soldOut)
-                  _Tag(label: 'Épuisé', color: scheme.onSurfaceVariant),
+                  _Tag(label: l.soldOutWord, color: scheme.onSurfaceVariant),
               ],
             ),
             const SizedBox(height: 2),
             Text(
               s.soldOut
-                  ? 'Tout vendu aujourd’hui'
+                  ? l.allSoldToday
                   : formatQuantity(s.quantity, s.product),
               style: text.bodyMedium?.copyWith(
                 color: s.quantity < 0 ? danger : scheme.onSurfaceVariant,
@@ -547,9 +555,11 @@ class _StockRow extends StatelessWidget {
                   minHeight: 6,
                   color: color,
                   backgroundColor: scheme.surfaceContainerHighest,
-                  semanticsLabel: 'Reste de la journée',
-                  semanticsValue:
-                      'reste ${formatNumber(s.quantity)} sur ${formatNumber(s.available)}',
+                  semanticsLabel: l.dayRemaining,
+                  semanticsValue: l.remainingOf(
+                    formatNumber(s.quantity),
+                    formatNumber(s.available),
+                  ),
                 ),
               ),
             ],
@@ -607,17 +617,19 @@ class _LoadConfirmScreenState extends ConsumerState<LoadConfirmScreen> {
   }
 
   Future<void> _submit(PendingMovement m) async {
+    final l = L.of(context);
     final gaps = [
-      for (final l in m.lines)
-        if ((_received[l.product.id] ?? l.quantity) != l.quantity) l,
+      for (final line in m.lines)
+        if ((_received[line.product.id] ?? line.quantity) != line.quantity)
+          line,
     ];
     final ok = await confirmSheet(
       context,
-      title: 'Confirmer la réception ?',
+      title: l.confirmReceiptQ,
       message: gaps.isEmpty
-          ? 'Tout est arrivé : ${m.lines.length} produit${m.lines.length > 1 ? 's' : ''} entrent dans votre camion.'
-          : '${gaps.length} écart${gaps.length > 1 ? 's' : ''} signalé${gaps.length > 1 ? 's' : ''} à votre responsable.',
-      confirmLabel: 'Confirmer',
+          ? l.allArrived(m.lines.length)
+          : l.gapsReported(gaps.length),
+      confirmLabel: l.confirmWord,
     );
     if (!ok || !mounted) return;
     tapFeedback();
@@ -630,15 +642,14 @@ class _LoadConfirmScreenState extends ConsumerState<LoadConfirmScreen> {
         ref,
         movement: m,
         received: _received,
+        queueLabel: l.loadReceipt,
         note: _note.text.trim(),
       );
       if (!mounted) return;
       context.pop();
       showMessage(
         context,
-        outcome == SubmitOutcome.queued
-            ? 'Réception enregistrée : elle sera envoyée au retour du réseau.'
-            : 'Chargement reçu : votre stock est à jour.',
+        outcome == SubmitOutcome.queued ? l.receiptSavedQueued : l.loadReceived,
       );
     } catch (error) {
       HapticFeedback.heavyImpact();
@@ -650,6 +661,7 @@ class _LoadConfirmScreenState extends ConsumerState<LoadConfirmScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final movement = ref
@@ -659,14 +671,14 @@ class _LoadConfirmScreenState extends ConsumerState<LoadConfirmScreen> {
         .where((m) => m.id == widget.movementId)
         .firstOrNull;
     return Scaffold(
-      appBar: AppBar(title: const Text('Réception du chargement')),
+      appBar: AppBar(title: Text(l.loadReceipt)),
       body: movement == null
-          ? const Padding(
-              padding: EdgeInsets.all(Space.page),
+          ? Padding(
+              padding: const EdgeInsets.all(Space.page),
               child: InfoBanner(
                 icon: Icons.check_circle_outline_rounded,
                 tone: Tone.success,
-                message: 'Ce chargement est déjà traité.',
+                message: l.loadAlreadyDone,
               ),
             )
           : ListView(
@@ -681,35 +693,38 @@ class _LoadConfirmScreenState extends ConsumerState<LoadConfirmScreen> {
                   const SizedBox(height: Space.md),
                 ],
                 Text(
-                  'Depuis ${movement.fromName ?? 'le dépôt'}. Comptez ce qui est arrivé ; corrigez une quantité s’il manque quelque chose.',
+                  l.countArrived(movement.fromName ?? l.theDepot),
                   style: text.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: Space.md),
-                for (final l in movement.lines) ...[
+                for (final line in movement.lines) ...[
                   SurfaceCard(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          l.product.label,
+                          line.product.label,
                           style: text.bodyLarge?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         Text(
-                          'Envoyé : ${formatQuantity(l.quantity, l.product)}',
+                          l.sentQty(
+                            formatQuantity(line.quantity, line.product),
+                          ),
                           style: text.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: Space.sm),
                         UnitQuantityField(
-                          product: l.product,
-                          value: _received[l.product.id] ?? l.quantity,
-                          onChanged: (q) =>
-                              setState(() => _received[l.product.id] = q ?? 0),
+                          product: line.product,
+                          value: _received[line.product.id] ?? line.quantity,
+                          onChanged: (q) => setState(
+                            () => _received[line.product.id] = q ?? 0,
+                          ),
                         ),
                       ],
                     ),
@@ -719,9 +734,9 @@ class _LoadConfirmScreenState extends ConsumerState<LoadConfirmScreen> {
                 TextField(
                   controller: _note,
                   maxLength: 500,
-                  decoration: const InputDecoration(
-                    labelText: 'Note (facultatif)',
-                    hintText: 'Ex. : 2 bouteilles cassées',
+                  decoration: InputDecoration(
+                    labelText: l.noteFieldLabel,
+                    hintText: l.loadNoteHint,
                   ),
                 ),
               ],
@@ -733,7 +748,7 @@ class _LoadConfirmScreenState extends ConsumerState<LoadConfirmScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(Space.page),
                 child: PillButton(
-                  label: 'Confirmer la réception',
+                  label: l.confirmReceipt,
                   icon: Icons.check_rounded,
                   loading: _saving,
                   onPressed: _saving ? null : () => _submit(movement),
@@ -774,18 +789,17 @@ class _VanDeclarationScreenState extends ConsumerState<VanDeclarationScreen> {
   }
 
   Future<void> _submit(MyVan v) async {
+    final l = L.of(context);
     final lines = {
       for (final e in (_quantities ?? const {}).entries)
         if (e.value > 0) e.key: e.value,
     };
     if (lines.isEmpty) {
-      setState(() => _error = 'Saisissez la quantité d’au moins un produit.');
+      setState(() => _error = l.atLeastOneQty);
       return;
     }
     if (_loss && _note.text.trim().isEmpty) {
-      setState(
-        () => _error = 'Indiquez le motif : casse, vol, produit périmé…',
-      );
+      setState(() => _error = l.giveLossReason);
       return;
     }
     final depot = _depotId ?? v.depots.firstOrNull?.id;
@@ -795,18 +809,16 @@ class _VanDeclarationScreenState extends ConsumerState<VanDeclarationScreen> {
         if (e.value > v.quantityOf(e.key)) e.key,
     ];
     if (over.isNotEmpty) {
-      setState(
-        () => _error = 'Vous déclarez plus que le stock du camion : vérifiez.',
-      );
+      setState(() => _error = l.declareOverStock);
       return;
     }
     final ok = await confirmSheet(
       context,
-      title: _loss ? 'Déclarer la casse ?' : 'Déclarer le retour ?',
+      title: _loss ? l.declareBreakageQ : l.declareReturnQ,
       message: _loss
-          ? '${lines.length} produit${lines.length > 1 ? 's' : ''} sortent de votre camion.'
-          : 'Votre responsable confirmera à l’arrivée au dépôt.',
-      confirmLabel: 'Déclarer',
+          ? l.productsLeaveVan(lines.length)
+          : l.managerConfirmsDepot,
+      confirmLabel: l.declareWord,
     );
     if (!ok || !mounted) return;
     tapFeedback();
@@ -816,11 +828,17 @@ class _VanDeclarationScreenState extends ConsumerState<VanDeclarationScreen> {
     });
     try {
       final outcome = _loss
-          ? await sendLoss(ref, quantities: lines, reason: _note.text.trim())
+          ? await sendLoss(
+              ref,
+              quantities: lines,
+              reason: _note.text.trim(),
+              queueLabel: l.vanTabLosses,
+            )
           : await sendUnload(
               ref,
               depotId: depot!,
               quantities: lines,
+              queueLabel: l.returnToDepot,
               note: _note.text.trim(),
             );
       if (!mounted) return;
@@ -828,10 +846,10 @@ class _VanDeclarationScreenState extends ConsumerState<VanDeclarationScreen> {
       showMessage(
         context,
         outcome == SubmitOutcome.queued
-            ? 'Enregistré sur le téléphone : envoyé au retour du réseau.'
+            ? l.savedOnPhoneQueued
             : _loss
-            ? 'Casse déclarée : votre stock est à jour.'
-            : 'Retour déclaré : en attente de confirmation au dépôt.',
+            ? l.breakageDeclared
+            : l.returnDeclared,
       );
     } catch (error) {
       HapticFeedback.heavyImpact();
@@ -843,6 +861,7 @@ class _VanDeclarationScreenState extends ConsumerState<VanDeclarationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final v = ref.watch(myVanProvider).value;
@@ -857,7 +876,9 @@ class _VanDeclarationScreenState extends ConsumerState<VanDeclarationScreen> {
               for (final s in stock) s.product.id: s.quantity,
           };
     return Scaffold(
-      appBar: AppBar(title: Text(_loss ? 'Casse ou perte' : 'Retour au dépôt')),
+      appBar: AppBar(
+        title: Text(_loss ? l.vanTabLosses : l.returnToDepot),
+      ),
       body: v == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -872,9 +893,7 @@ class _VanDeclarationScreenState extends ConsumerState<VanDeclarationScreen> {
                   const SizedBox(height: Space.md),
                 ],
                 Text(
-                  _loss
-                      ? 'Produits cassés, perdus, volés ou périmés : ils sortent de votre stock.'
-                      : 'Ce que vous rapportez au dépôt. Tout le stock restant est proposé : retirez ce que vous gardez.',
+                  _loss ? l.lossIntro : l.unloadIntro,
                   style: text.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -883,7 +902,7 @@ class _VanDeclarationScreenState extends ConsumerState<VanDeclarationScreen> {
                   const SizedBox(height: Space.md),
                   DropdownButtonFormField<String>(
                     initialValue: _depotId ?? v.depots.first.id,
-                    decoration: const InputDecoration(labelText: 'Dépôt'),
+                    decoration: InputDecoration(labelText: l.depotWord),
                     items: [
                       for (final d in v.depots)
                         DropdownMenuItem(value: d.id, child: Text(d.name)),
@@ -904,7 +923,7 @@ class _VanDeclarationScreenState extends ConsumerState<VanDeclarationScreen> {
                           ),
                         ),
                         Text(
-                          'Dans le camion : ${formatQuantity(s.quantity, s.product)}',
+                          l.inTruckQty(formatQuantity(s.quantity, s.product)),
                           style: text.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
@@ -928,10 +947,8 @@ class _VanDeclarationScreenState extends ConsumerState<VanDeclarationScreen> {
                   maxLength: 500,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(
-                    labelText: _loss ? 'Motif' : 'Note (facultatif)',
-                    hintText: _loss
-                        ? 'Ex. : casier tombé du camion'
-                        : 'Ex. : invendus du jour',
+                    labelText: _loss ? l.reason : l.noteFieldLabel,
+                    hintText: _loss ? l.lossNoteHint : l.unloadNoteHint,
                   ),
                 ),
               ],
@@ -943,7 +960,7 @@ class _VanDeclarationScreenState extends ConsumerState<VanDeclarationScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(Space.page),
                 child: PillButton(
-                  label: _loss ? 'Déclarer la casse' : 'Déclarer le retour',
+                  label: _loss ? l.declareBreakage : l.declareReturn,
                   icon: _loss
                       ? Icons.heart_broken_outlined
                       : Icons.warehouse_outlined,

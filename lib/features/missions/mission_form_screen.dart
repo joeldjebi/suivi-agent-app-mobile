@@ -10,6 +10,7 @@ import '../../core/form_drafts.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../design/components.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../../widgets/photo_viewer.dart';
 import '../outlets/outlet_models.dart';
@@ -132,10 +133,7 @@ class _MissionFormScreenState extends ConsumerState<MissionFormScreen> {
     }
     setState(() => _aiGeneration++);
     if (filled > 0 && mounted) {
-      showMessage(
-        context,
-        '$filled produit${filled > 1 ? 's' : ''} pré-rempli${filled > 1 ? 's' : ''} par l’IA : vérifiez le relevé.',
-      );
+      showMessage(context, L.of(context).aiPrefilled(filled));
     }
   }
 
@@ -182,11 +180,12 @@ class _MissionFormScreenState extends ConsumerState<MissionFormScreen> {
   }
 
   Future<void> _discardDraft() async {
+    final l = L.of(context);
     final ok = await confirmSheet(
       context,
-      title: 'Effacer le brouillon ?',
-      message: 'Les valeurs saisies et les photos prises seront perdues.',
-      confirmLabel: 'Effacer',
+      title: l.discardDraftTitle,
+      message: l.discardDraftMsg,
+      confirmLabel: l.discard,
       destructive: true,
     );
     if (!ok || !mounted) return;
@@ -228,11 +227,12 @@ class _MissionFormScreenState extends ConsumerState<MissionFormScreen> {
   }
 
   Future<void> _save(_Source source) async {
+    final l = L.of(context);
     final form = _form.currentState;
     if (form == null) return;
     setState(() => _submitted = true);
     if (!form.validate()) {
-      showMessage(context, 'Complétez les champs signalés.', error: true);
+      showMessage(context, l.completeFlagged, error: true);
       return;
     }
     tapFeedback();
@@ -274,9 +274,7 @@ class _MissionFormScreenState extends ConsumerState<MissionFormScreen> {
       Navigator.pop(context);
       showMessage(
         context,
-        outcome == SubmitOutcome.sent
-            ? 'Formulaire envoyé.'
-            : 'Formulaire enregistré sur le téléphone. Il sera envoyé dès le retour du réseau.',
+        outcome == SubmitOutcome.sent ? l.formSent : l.formSavedOffline,
       );
     } catch (error) {
       final e = ApiException.from(error);
@@ -325,6 +323,7 @@ class _MissionFormScreenState extends ConsumerState<MissionFormScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final mission = _source();
     final text = Theme.of(context).textTheme;
 
@@ -332,10 +331,10 @@ class _MissionFormScreenState extends ConsumerState<MissionFormScreen> {
       appBar: AppBar(
         title: Text(
           widget.retry != null
-              ? 'Corriger le formulaire'
+              ? l.correctForm
               : _outletId != null
-              ? 'Visite'
-              : 'Nouveau formulaire',
+              ? l.visitWord
+              : l.newForm,
         ),
       ),
       body: _loadingRetry
@@ -363,7 +362,7 @@ class _MissionFormScreenState extends ConsumerState<MissionFormScreen> {
                       InfoBanner(
                         icon: Icons.error_outline_rounded,
                         tone: Tone.danger,
-                        message: 'Refusé : $_rejectedReason',
+                        message: l.rejectedReason(_rejectedReason!),
                       ),
                       const SizedBox(height: 12),
                     ],
@@ -371,10 +370,10 @@ class _MissionFormScreenState extends ConsumerState<MissionFormScreen> {
                       InfoBanner(
                         icon: Icons.edit_note_rounded,
                         tone: Tone.info,
-                        message: 'Brouillon repris (${formatAgo(_draftAt!)}).',
+                        message: l.draftResumed(formatAgo(_draftAt!)),
                         action: TextButton(
                           onPressed: _discardDraft,
-                          child: const Text('Effacer'),
+                          child: Text(l.discard),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -387,19 +386,18 @@ class _MissionFormScreenState extends ConsumerState<MissionFormScreen> {
                     const SizedBox(height: 4),
                     Text(
                       widget.retry == null
-                          ? 'Les champs marqués * sont obligatoires. Votre saisie est gardée en brouillon au fur et à mesure.'
-                          : 'Les champs marqués * sont obligatoires.',
+                          ? l.requiredFieldsDraft
+                          : l.requiredFields,
                       style: text.bodyMedium?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 20),
                     if (m.fields.isEmpty)
-                      const InfoBanner(
+                      InfoBanner(
                         icon: Icons.info_outline_rounded,
                         tone: Tone.info,
-                        message:
-                            'Aucun champ à remplir : enregistrez pour valider votre visite.',
+                        message: l.noFieldToFill,
                       ),
                     for (final f in m.fields) ...[
                       FieldInput(
@@ -436,7 +434,7 @@ class _MissionFormScreenState extends ConsumerState<MissionFormScreen> {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 child: PillButton(
-                  label: 'Enregistrer',
+                  label: l.saveLabel,
                   icon: Icons.check_rounded,
                   loading: _saving,
                   onPressed: () => _save(mission.requireValue),
@@ -491,12 +489,12 @@ class FieldInput extends StatelessWidget {
 
   String get _label => '${field.label}${field.required ? ' *' : ''}';
 
-  String? _requiredCheck(Object? v) =>
-      field.required && (v == null || v == '') ? 'Champ obligatoire' : null;
-
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
+    String? requiredCheck(Object? v) =>
+        field.required && (v == null || v == '') ? l.fieldRequired : null;
     final label = Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Text(_label, style: text.titleSmall),
@@ -513,7 +511,7 @@ class FieldInput extends StatelessWidget {
               textCapitalization: TextCapitalization.sentences,
               textInputAction: TextInputAction.next,
               onChanged: (v) => onChanged(v.trim()),
-              validator: (v) => _requiredCheck(v?.trim()),
+              validator: (v) => requiredCheck(v?.trim()),
             ),
           ],
         );
@@ -538,9 +536,9 @@ class FieldInput extends StatelessWidget {
               ),
               validator: (v) {
                 final raw = (v ?? '').replaceAll(RegExp(r'\s'), '');
-                if (raw.isEmpty) return _requiredCheck(null);
+                if (raw.isEmpty) return requiredCheck(null);
                 return num.tryParse(raw.replaceAll(',', '.')) == null
-                    ? 'Saisissez un nombre'
+                    ? l.enterNumber
                     : null;
               },
             ),
@@ -549,7 +547,7 @@ class FieldInput extends StatelessWidget {
       case FieldType.boolean:
         return FormField<bool>(
           initialValue: value as bool?,
-          validator: _requiredCheck,
+          validator: requiredCheck,
           builder: (state) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -560,16 +558,16 @@ class FieldInput extends StatelessWidget {
                 style: SegmentedButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
                 ),
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: true,
-                    label: Text('Oui'),
-                    icon: Icon(Icons.check_rounded),
+                    label: Text(l.fieldYes),
+                    icon: const Icon(Icons.check_rounded),
                   ),
                   ButtonSegment(
                     value: false,
-                    label: Text('Non'),
-                    icon: Icon(Icons.close_rounded),
+                    label: Text(l.fieldNo),
+                    icon: const Icon(Icons.close_rounded),
                   ),
                 ],
                 selected: {if (state.value != null) state.value!},
@@ -586,7 +584,7 @@ class FieldInput extends StatelessWidget {
       case FieldType.select:
         return FormField<String>(
           initialValue: value as String?,
-          validator: _requiredCheck,
+          validator: requiredCheck,
           builder: (state) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -638,12 +636,12 @@ class FieldInput extends StatelessWidget {
           icon: Icons.system_update_outlined,
           tone: Tone.info,
           message:
-              '« ${field.label} » : champ pas encore pris en charge par cette version de l’app. Mettez-la à jour pour le remplir.',
+              l.unsupportedField(field.label),
         );
       case FieldType.date:
         return FormField<String>(
           initialValue: value as String?,
-          validator: _requiredCheck,
+          validator: requiredCheck,
           builder: (state) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -655,7 +653,7 @@ class FieldInput extends StatelessWidget {
                 icon: const Icon(Icons.event_outlined),
                 label: Text(
                   state.value == null
-                      ? 'Choisir une date'
+                      ? l.chooseDate
                       : formatDay(DateTime.parse(state.value!)),
                 ),
                 onPressed: () async {
@@ -746,6 +744,7 @@ class PhotoInputState extends ConsumerState<PhotoInput> {
   /// Envoie la photo tout de suite (marquée « rayon ») puis attend le résultat de l'IA.
   /// L'envoi du formulaire réutilisera la même photo (même identifiant d'envoi).
   Future<void> _analyze(FieldPhoto photo) async {
+    final l = L.of(context);
     setState(() {
       _analyzing = true;
       _analysis = null;
@@ -772,16 +771,13 @@ class PhotoInputState extends ConsumerState<PhotoInput> {
       }
       if (mounted) {
         setState(
-          () => _analysisError =
-              'L’analyse prend du temps : la photo sera analysée après l’envoi de la visite.',
+          () => _analysisError = l.analysisSlow,
         );
       }
     } on ApiException catch (e) {
       if (mounted) {
         setState(
-          () => _analysisError = e.isNetwork
-              ? 'Pas de réseau : la photo sera analysée après l’envoi de la visite.'
-              : e.message,
+          () => _analysisError = e.isNetwork ? l.analysisOffline : e.message,
         );
       }
     } finally {
@@ -790,6 +786,7 @@ class PhotoInputState extends ConsumerState<PhotoInput> {
   }
 
   Future<void> _take(FormFieldState<Object?> state) async {
+    final l = L.of(context);
     setState(() => _busy = true);
     try {
       final photo = await ref.read(photoCaptureProvider).take();
@@ -808,7 +805,7 @@ class PhotoInputState extends ConsumerState<PhotoInput> {
       if (mounted) {
         showMessage(
           context,
-          'Appareil photo indisponible : autorisez-le dans les réglages du téléphone.',
+          l.cameraUnavailable,
           error: true,
         );
       }
@@ -830,12 +827,12 @@ class PhotoInputState extends ConsumerState<PhotoInput> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return FormField<Object?>(
       initialValue: widget.value,
-      validator: (v) =>
-          widget.required && v == null ? 'Photo obligatoire' : null,
+      validator: (v) => widget.required && v == null ? l.photoRequired : null,
       builder: (state) {
         final photo = FieldPhoto.tryParse(state.value);
         return Column(
@@ -847,14 +844,14 @@ class PhotoInputState extends ConsumerState<PhotoInput> {
               Semantics(
                 container: true,
                 button: true,
-                label: 'Photo prise, ouvrir en grand',
+                label: l.photoTakenOpen,
                 excludeSemantics: true,
                 child: GestureDetector(
                   onTap: () => showPhoto(
                     context,
                     image: photo.image,
-                    title: 'Photo prise',
-                    caption: 'Prise à ${formatTime(photo.takenAt)}',
+                    title: l.photoTaken,
+                    caption: l.takenAt(formatTime(photo.takenAt)),
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(14),
@@ -885,8 +882,11 @@ class PhotoInputState extends ConsumerState<PhotoInput> {
                   Expanded(
                     child: Text(
                       photo.located
-                          ? 'Prise à ${formatTime(photo.takenAt)}${photo.accuracy != null ? ', position à ${photo.accuracy!.round()} m près' : ''}'
-                          : 'Prise à ${formatTime(photo.takenAt)}, sans position (GPS indisponible)',
+                          ? l.takenAt(formatTime(photo.takenAt)) +
+                                (photo.accuracy != null
+                                    ? l.accuracySuffix(photo.accuracy!.round())
+                                    : '')
+                          : l.takenAtNoGps(formatTime(photo.takenAt)),
                       style: text.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -901,12 +901,12 @@ class PhotoInputState extends ConsumerState<PhotoInput> {
                   TextButton.icon(
                     onPressed: _busy ? null : () => _take(state),
                     icon: const Icon(Icons.photo_camera_outlined),
-                    label: const Text('Reprendre'),
+                    label: Text(l.retake),
                   ),
                   TextButton.icon(
                     onPressed: _busy ? null : () => _remove(state),
                     icon: const Icon(Icons.delete_outline_rounded),
-                    label: const Text('Retirer'),
+                    label: Text(l.removeLabel),
                   ),
                 ],
               ),
@@ -929,7 +929,7 @@ class PhotoInputState extends ConsumerState<PhotoInput> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Icons.photo_camera_outlined),
-                label: Text(_busy ? 'Position en cours…' : 'Prendre la photo'),
+                label: Text(_busy ? l.locating : l.takePhoto),
               ),
             if (state.hasError) _ErrorText(state.errorText!),
           ],
@@ -974,6 +974,7 @@ class _VisitHeaderState extends ConsumerState<VisitHeader> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final detail = ref.watch(outletProvider(widget.outletId)).value;
@@ -989,32 +990,32 @@ class _VisitHeaderState extends ConsumerState<VisitHeader> {
         ? (
             Icons.gps_not_fixed_rounded,
             scheme.onSurfaceVariant,
-            'Mesure de votre position…',
+            l.measuringPosition,
           )
         : o == null
-        ? (Icons.storefront_rounded, scheme.onSurfaceVariant, 'Point de vente')
+        ? (Icons.storefront_rounded, scheme.onSurfaceVariant, l.outletWord)
         : o.position == null
         ? (
             Icons.add_location_alt_outlined,
             scheme.primary,
-            'Sa position sera enregistrée avec votre visite.',
+            l.positionWillSave,
           )
         : distance == null
         ? (
             Icons.location_off_outlined,
             scheme.error,
-            'Position introuvable : activez la localisation.',
+            l.positionNotFound,
           )
         : tooFar
         ? (
             Icons.wrong_location_outlined,
             scheme.error,
-            'Vous êtes à ${formatDistance(distance)} : rapprochez-vous ($radius m au plus).',
+            l.tooFarMsg(formatDistance(distance), radius),
           )
         : (
             Icons.where_to_vote_rounded,
             toneColor(context, Tone.success),
-            'Vous êtes sur place (à ${formatDistance(distance)}).',
+            l.onSiteMsg(formatDistance(distance)),
           );
     return SurfaceCard(
       child: Column(
@@ -1056,7 +1057,7 @@ class _VisitHeaderState extends ConsumerState<VisitHeader> {
                 ),
               ),
               if (!_locating)
-                TextButton(onPressed: _locate, child: const Text('Actualiser')),
+                TextButton(onPressed: _locate, child: Text(l.refresh)),
             ],
           ),
         ],
@@ -1081,16 +1082,17 @@ class _OutletStatusField extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final current = ref.watch(outletProvider(outletId)).value?.outlet.status;
     final shown = selected ?? current;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Statut du point de vente', style: text.titleSmall),
+        Text(l.outletStatusTitle, style: text.titleSmall),
         const SizedBox(height: 4),
         Text(
-          'Changez-le si la situation a évolué (ex. première commande : client actif).',
+          l.outletStatusHint,
           style: text.bodySmall,
         ),
         const SizedBox(height: 8),
@@ -1102,7 +1104,7 @@ class _OutletStatusField extends ConsumerWidget {
               ChoiceChip(
                 showCheckmark: false,
                 avatar: LucideIcon(s.icon, size: 16, color: s.color),
-                label: Text(s.label),
+                label: Text(outletStatusLabel(s, l)),
                 selected: shown == s,
                 onSelected: (_) => onChanged(s == current ? null : s),
               ),
@@ -1111,8 +1113,8 @@ class _OutletStatusField extends ConsumerWidget {
         const SizedBox(height: 8),
         TextField(
           controller: comment,
-          decoration: const InputDecoration(
-            labelText: 'Commentaire sur le point de vente (facultatif)',
+          decoration: InputDecoration(
+            labelText: l.outletComment,
           ),
         ),
       ],
@@ -1137,6 +1139,7 @@ class _ShelfAnalysisPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final a = analysis;
@@ -1154,7 +1157,7 @@ class _ShelfAnalysisPanel extends StatelessWidget {
               const SizedBox(width: Space.md),
               Expanded(
                 child: Text(
-                  'L’IA analyse le rayon… Vous pouvez continuer à remplir la visite.',
+                  l.aiAnalyzing,
                   style: text.bodyMedium,
                 ),
               ),
@@ -1186,7 +1189,7 @@ class _ShelfAnalysisPanel extends StatelessWidget {
                   const SizedBox(width: Space.sm),
                   Expanded(
                     child: Text(
-                      'Score du rayon : $score / 100',
+                      l.shelfScore(score),
                       style: text.titleSmall?.copyWith(
                         color: toneColor(context, tone),
                       ),
@@ -1200,7 +1203,7 @@ class _ShelfAnalysisPanel extends StatelessWidget {
               ],
               const SizedBox(height: Space.xs),
               Text(
-                'Relevé des produits pré-rempli par l’IA : vérifiez-le avant d’enregistrer.',
+                l.aiReadingPrefilled,
                 style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
             ],
@@ -1213,8 +1216,8 @@ class _ShelfAnalysisPanel extends StatelessWidget {
         (a == null
             ? null
             : a.status == 'skipped'
-            ? 'Pas d’analyse : ${a.skipLabel ?? 'IA indisponible'}.'
-            : 'L’analyse a échoué : remplissez le relevé vous-même.');
+            ? l.noAnalysis(a.skipLabel ?? l.aiUnavailable)
+            : l.analysisFailed);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1231,13 +1234,13 @@ class _ShelfAnalysisPanel extends StatelessWidget {
           icon: const Icon(Icons.auto_awesome_rounded),
           label: Text(
             a == null && error == null
-                ? 'Analyser le rayon avec l’IA'
-                : 'Relancer l’analyse',
+                ? l.analyzeShelf
+                : l.rerunAnalysis,
           ),
         ),
         const SizedBox(height: Space.xs),
         Text(
-          'L’IA repère les produits, compte les faces et lit les prix : le relevé est pré-rempli.',
+          l.aiExplain,
           style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
         ),
       ],

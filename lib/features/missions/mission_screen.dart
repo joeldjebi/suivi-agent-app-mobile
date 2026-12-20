@@ -13,6 +13,7 @@ import '../../design/components.dart';
 import '../../design/tokens.dart';
 import '../../widgets/common.dart';
 import 'missions_controller.dart';
+import '../../l10n/app_localizations.dart';
 import 'field_display.dart';
 import 'submission_answers.dart';
 import 'missions_screen.dart';
@@ -53,6 +54,7 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
 
   /// Actions du chef : modifier, déclarer le résultat, désactiver, supprimer.
   Future<void> _manage(Mission m) async {
+    final l = L.of(context);
     final action = await showModalBottomSheet<String>(
       context: context,
       useSafeArea: true,
@@ -60,6 +62,7 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       builder: (context) {
         final scheme = Theme.of(context).colorScheme;
+        final l = L.of(context);
         Widget row(
           String key,
           IconData icon,
@@ -100,20 +103,20 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
                     row(
                       'edit',
                       Icons.edit_rounded,
-                      'Modifier',
-                      subtitle: 'Titre, consignes, cible, échéance',
+                      l.editLabel,
+                      subtitle: l.editSubtitle,
                     ),
                     if (manualOpen) ...[
                       row(
                         'achieved',
                         Icons.check_rounded,
-                        'Déclarer atteinte',
+                        l.declareReached,
                         color: const Color(0xFF34A853),
                       ),
                       row(
                         'failed',
                         Icons.close_rounded,
-                        'Déclarer échouée',
+                        l.declareFailed,
                         color: const Color(0xFFE5484D),
                       ),
                     ],
@@ -122,10 +125,8 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
                       m.isActive
                           ? Icons.pause_circle_rounded
                           : Icons.play_circle_rounded,
-                      m.isActive ? 'Désactiver' : 'Réactiver',
-                      subtitle: m.isActive
-                          ? 'Les agents ne la voient plus ; rien n’est perdu'
-                          : 'Les agents la voient à nouveau',
+                      m.isActive ? l.deactivate : l.reactivate,
+                      subtitle: m.isActive ? l.deactivateSub : l.reactivateSub,
                       color: const Color(0xFF6B7280),
                     ),
                   ],
@@ -133,7 +134,7 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
                 GroupedList(
                   children: [
                     ListRow(
-                      title: 'Supprimer la mission',
+                      title: l.deleteMission,
                       titleColor: scheme.error,
                       centered: true,
                       onTap: () => Navigator.pop(context, 'delete'),
@@ -158,11 +159,9 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
           final achieved = action == 'achieved';
           final ok = await confirmSheet(
             context,
-            title: achieved ? 'Mission atteinte ?' : 'Mission échouée ?',
-            message: achieved
-                ? 'L’équipe sera prévenue et la mission passera dans « Terminées ».'
-                : 'La mission sera close comme non atteinte.',
-            confirmLabel: achieved ? 'Déclarer atteinte' : 'Déclarer échouée',
+            title: achieved ? l.missionReachedQ : l.missionFailedQ,
+            message: achieved ? l.reachedMsg : l.failedMsg,
+            confirmLabel: achieved ? l.declareReached : l.declareFailed,
             destructive: !achieved,
           );
           if (!ok) return;
@@ -173,17 +172,16 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
           if (!mounted) return;
           final ok = await confirmSheet(
             context,
-            title: 'Supprimer la mission ?',
-            message:
-                'La suppression est définitive. Si des formulaires ont déjà été envoyés, désactivez-la plutôt.',
-            confirmLabel: 'Supprimer',
+            title: l.deleteMissionQ,
+            message: l.deleteMissionMsg,
+            confirmLabel: l.deleteLabel,
             destructive: true,
           );
           if (!ok) return;
           await repo.deleteMission(m.id);
           ref.invalidate(missionsProvider);
           if (!mounted) return;
-          showMessage(context, 'Mission supprimée');
+          showMessage(context, l.missionDeleted);
           context.pop();
           return;
       }
@@ -191,10 +189,10 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
       ref.invalidate(missionsProvider);
       if (mounted) {
         showMessage(context, switch (action) {
-          'achieved' => 'Mission déclarée atteinte',
-          'failed' => 'Mission déclarée échouée',
-          'deactivate' => 'Mission désactivée',
-          _ => 'Mission réactivée',
+          'achieved' => l.missionMarkedReached,
+          'failed' => l.missionMarkedFailed,
+          'deactivate' => l.missionDeactivated,
+          _ => l.missionReactivated,
         });
       }
     } catch (error) {
@@ -202,9 +200,7 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
       if (!mounted) return;
       showMessage(
         context,
-        e.code == 'HAS_DEPENDENCIES'
-            ? 'Des formulaires ont déjà été reçus : désactivez la mission plutôt que de la supprimer.'
-            : e.message,
+        e.code == 'HAS_DEPENDENCIES' ? l.hasDependencies : e.message,
         error: true,
       );
     }
@@ -218,6 +214,7 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
     final scheme = Theme.of(context).colorScheme;
     // Le chef d'équipe suit la mission ; seuls les agents remplissent des formulaires.
     final leader = ref.watch(meProvider).isTeamLead;
+    final l = L.of(context);
     // Les filtres vivent tant que la mission est ouverte, quel que soit l'onglet.
     ref.watch(submissionFilterProvider(id));
 
@@ -226,7 +223,7 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
         actions: [
           if (leader && mission.hasValue)
             IconButton(
-              tooltip: 'Gérer la mission',
+              tooltip: l.manageMission,
               icon: const Icon(Icons.more_horiz_rounded),
               onPressed: () => _manage(mission.value!),
             ),
@@ -247,9 +244,9 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
           final hasTeam = leader && m.contributions.isNotEmpty;
           final tab = !hasTeam && _tab == _Tab.team ? _Tab.overview : _tab;
           final overline = [
-            if (!m.isActive) 'Désactivée',
+            if (!m.isActive) l.deactivated,
             if (m.typeName != null) m.typeName!,
-            if (m.forGroup) 'Objectif d’équipe',
+            if (m.forGroup) l.teamGoal,
           ].join(' · ');
 
           return Column(
@@ -296,9 +293,9 @@ class _MissionScreenState extends ConsumerState<MissionScreen> {
                 ),
                 child: AppSegmented<_Tab>(
                   segments: {
-                    _Tab.overview: 'Aperçu',
-                    if (hasTeam) _Tab.team: 'Équipe',
-                    _Tab.forms: leader ? 'Formulaires' : 'Mes formulaires',
+                    _Tab.overview: l.overview,
+                    if (hasTeam) _Tab.team: l.navTeam,
+                    _Tab.forms: leader ? l.formsLabel : l.myForms,
                   },
                   selected: tab,
                   onChanged: (t) => setState(() => _tab = t),
@@ -350,16 +347,15 @@ ListView _tabList(List<Widget> children) => ListView(
   children: children,
 );
 
-String _methodLabel(Mission m) => switch (m.progressMethod) {
-  'count' => 'Chaque formulaire envoyé compte pour 1.',
-  'field_sum' => 'Les montants saisis sont additionnés.',
-  'outlets' =>
-    'Chaque point de vente visité compte une fois, sur place uniquement.',
-  _ => 'Votre responsable valide l’atteinte de l’objectif.',
+String _methodLabel(Mission m, L l) => switch (m.progressMethod) {
+  'count' => l.methodFooterCount,
+  'field_sum' => l.methodFooterSum,
+  'outlets' => l.methodFooterOutlets,
+  _ => l.methodFooterManual,
 };
 
 Color _missionColor(BuildContext context, Mission m) {
-  final (_, _, tone) = missionStatus(m.status);
+  final (_, _, tone) = missionStatus(m.status, L.of(context));
   return toneColor(context, tone == Tone.neutral ? Tone.info : tone);
 }
 
@@ -375,7 +371,8 @@ class _Overview extends StatelessWidget {
     final m = mission;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final (label, _, tone) = missionStatus(m.status);
+    final l = L.of(context);
+    final (label, _, tone) = missionStatus(m.status, l);
     final color = _missionColor(context, m);
 
     return _tabList([
@@ -384,7 +381,7 @@ class _Overview extends StatelessWidget {
         child: Column(
           children: [
             Semantics(
-              label: 'Progression : ${m.progress.percent} %',
+              label: l.progressSemantics('${m.progress.percent}'),
               excludeSemantics: true,
               child: ProgressRing(
                 value: m.progress.percent / 100,
@@ -408,8 +405,8 @@ class _Overview extends StatelessWidget {
                     ),
                     Text(
                       m.progressMethod == 'manual'
-                          ? 'manuel'
-                          : '${formatNumber(m.progress.current)} sur ${formatNumber(m.progress.target)}',
+                          ? l.manualLabel
+                          : l.xOfY(formatNumber(m.progress.current), formatNumber(m.progress.target)),
                       style: text.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -431,44 +428,48 @@ class _Overview extends StatelessWidget {
           child: ListRow(
             leading: const Icon(Icons.storefront_rounded),
             title: m.visitMode == 'list'
-                ? 'Points de vente à visiter'
-                : 'Points de vente de la mission',
-            subtitle:
-                '${formatNumber(m.progress.current)} visité${m.progress.current > 1 ? 's' : ''} sur ${formatNumber(m.progress.target)}',
+                ? l.outletsToVisit
+                : l.outletsOfMission,
+            subtitle: l.visitedOfTotal(
+              m.progress.current.toInt(),
+              formatNumber(m.progress.target),
+            ),
             onTap: () => context.push('/missions/${m.id}/outlets'),
           ),
         ),
       GroupedList(
-        header: 'Détails',
+        header: l.details,
         indent: Space.lg,
-        footer: _methodLabel(m),
+        footer: _methodLabel(m, l),
         children: [
           ListRow(
-            title: 'Objectif',
+            title: l.objective,
             value: m.progressMethod == 'manual'
-                ? 'Validation'
+                ? l.validation
                 : formatNumber(m.progress.target),
           ),
           if (m.dueDate != null)
             ListRow(
-              title: 'Échéance',
-              value:
-                  '${formatShortDate(m.dueDate!)} à ${formatTime(m.dueDate!)}',
+              title: l.dueDate,
+              value: l.dateAtTime(
+                formatShortDate(m.dueDate!),
+                formatTime(m.dueDate!),
+              ),
             ),
-          if (m.typeName != null) ListRow(title: 'Type', value: m.typeName),
+          if (m.typeName != null) ListRow(title: l.typeLabel, value: m.typeName),
           if (m.zones.isNotEmpty)
             ListRow(
-              title: m.zones.length > 1 ? 'Zones' : 'Zone',
+              title: m.zones.length > 1 ? l.zonesLabel : l.zoneWord,
               value: m.zones.map((z) => z.name).join(', '),
             ),
           if (leader && m.hasOwnPay)
-            const ListRow(title: 'Rémunération', value: 'Propre à la mission'),
+            ListRow(title: l.remuneration, value: l.ownToMission),
         ],
       ),
       if (!leader && m.earnings != null && !m.earnings!.isEmpty)
         MissionEarningsCard(earnings: m.earnings!),
       if (m.description != null) ...[
-        const SectionHeader('Consignes'),
+        SectionHeader(l.instructions),
         SurfaceCard(child: Text(m.description!, style: text.bodyLarge)),
       ],
     ]);
@@ -483,18 +484,16 @@ class MissionEarningsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final e = earnings;
     final money = toneColor(context, Tone.success);
     return GroupedList(
-      header: 'Ce que rapporte cette mission',
+      header: l.earningsHeader,
       indent: Space.lg,
       footer: switch (e.source) {
-        'mission' =>
-          'Conditions propres à cette mission. Vos gains de la période sont dans « Mes gains ».',
-        'type' =>
-          'Conditions du type de mission. Vos gains de la période sont dans « Mes gains ».',
-        _ =>
-          'Selon votre grille de rémunération. Vos gains de la période sont dans « Mes gains ».',
+        'mission' => l.earningsFooterMission,
+        'type' => l.earningsFooterType,
+        _ => l.earningsFooterGrid,
       },
       children: [
         if ((e.perForm ?? 0) > 0)
@@ -505,7 +504,7 @@ class MissionEarningsCard extends StatelessWidget {
               size: 28,
               solid: true,
             ),
-            title: 'Par formulaire accepté',
+            title: l.perAcceptedForm,
             value: formatMoney(e.perForm!),
           ),
         if ((e.commissionPercent ?? 0) > 0)
@@ -516,8 +515,8 @@ class MissionEarningsCard extends StatelessWidget {
               size: 28,
               solid: true,
             ),
-            title: 'Commission',
-            value: '${formatNumber(e.commissionPercent!)} % des montants',
+            title: l.commission,
+            value: l.commissionValue(formatNumber(e.commissionPercent!)),
           ),
         for (final t in e.tiers)
           ListRow(
@@ -527,7 +526,7 @@ class MissionEarningsCard extends StatelessWidget {
               size: 28,
               solid: true,
             ),
-            title: 'Prime à ${t.threshold} % de l’objectif',
+            title: l.bonusAt('${t.threshold}'),
             value: formatMoney(t.amount),
           ),
       ],
@@ -547,17 +546,16 @@ class _MyContribution extends StatelessWidget {
     final m = mission;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final mine = m.myContribution!;
     final team = m.progress.current;
     final share = team <= 0 ? 0 : (mine / team * 100).round();
-    final unit = m.progressMethod == 'count'
-        ? (mine == 1 ? 'formulaire' : 'formulaires')
-        : '';
+    final unit = m.progressMethod == 'count' ? l.formsUnit(mine.toInt()) : '';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader('Ma contribution'),
+        SectionHeader(l.myContribution),
         SurfaceCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -589,8 +587,8 @@ class _MyContribution extends StatelessWidget {
               const SizedBox(height: Space.sm),
               Text(
                 mine <= 0
-                    ? 'Vos formulaires validés compteront ici.'
-                    : '$share % de la progression de l’équipe',
+                    ? l.contributionEmpty
+                    : l.shareOfTeam('$share'),
                 style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
             ],
@@ -618,15 +616,16 @@ class _TeamTab extends StatelessWidget {
     final m = mission;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final color = _missionColor(context, m);
     final sorted = [...m.contributions]
       ..sort((a, b) => b.value.compareTo(a.value));
 
     return _tabList([
       GroupedList(
-        header: 'Contributions',
+        header: l.contributions,
         indent: Space.lg,
-        footer: leader ? 'Touchez un agent pour voir ses formulaires.' : null,
+        footer: leader ? l.tapAgentToSee : null,
         children: [
           for (final c in sorted)
             InkWell(
@@ -708,6 +707,7 @@ class _FormsTabState extends ConsumerState<_FormsTab> {
   Mission get mission => widget.mission;
 
   Future<void> _reject(Submission s) async {
+    final l = L.of(context);
     final reason = await showModalBottomSheet<String>(
       context: context,
       useSafeArea: true,
@@ -720,7 +720,7 @@ class _FormsTabState extends ConsumerState<_FormsTab> {
       ref.invalidate(submissionsProvider);
       ref.invalidate(missionProvider(mission.id));
       if (mounted) {
-        showMessage(context, 'Formulaire rejeté, l’agent a été prévenu');
+        showMessage(context, l.formRejected);
       }
     } catch (error) {
       final e = ApiException.from(error);
@@ -746,6 +746,7 @@ class _FormsTabState extends ConsumerState<_FormsTab> {
     );
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
 
     // Titre : la première valeur saisie ; détail : le champ suivant.
     List<MissionField> filled(Map<String, dynamic> data) => mission.fields
@@ -753,12 +754,12 @@ class _FormsTabState extends ConsumerState<_FormsTab> {
         .toList();
     String summary(Map<String, dynamic> data) {
       final f = filled(data).firstOrNull;
-      return f == null ? '' : fieldDisplay(f, data[f.key]);
+      return f == null ? '' : fieldDisplay(f, data[f.key], l);
     }
 
     String? detail(Map<String, dynamic> data) {
       final f = filled(data).skip(1).firstOrNull;
-      return f == null ? null : '${f.label} : ${fieldDisplay(f, data[f.key])}';
+      return f == null ? null : '${f.label} : ${fieldDisplay(f, data[f.key], l)}';
     }
 
     final sent = remote.value ?? const <Submission>[];
@@ -785,7 +786,7 @@ class _FormsTabState extends ConsumerState<_FormsTab> {
             children: [
               Expanded(
                 child: Text(
-                  '${sent.length} formulaire${sent.length > 1 ? 's' : ''}',
+                  l.formsPlural(sent.length),
                   style: text.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -797,29 +798,29 @@ class _FormsTabState extends ConsumerState<_FormsTab> {
                     _open[day] = !allOpen;
                   }
                 }),
-                child: Text(allOpen ? 'Tout fermer' : 'Tout ouvrir'),
+                child: Text(allOpen ? l.closeAll : l.openAll),
               ),
             ],
           ),
         ),
       if (local.isNotEmpty) ...[
         GroupedList(
-          header: 'En attente d’envoi',
+          header: l.pendingToSend,
           indent: Space.lg,
           children: [
             for (final s in local)
               _SubmissionRow(
                 title: summary(jsonDecode(s.dataJson) as Map<String, dynamic>),
                 subtitle:
-                    s.error ?? 'Saisi à ${formatTime(s.submittedAt.toLocal())}',
+                    s.error ?? l.enteredAt(formatTime(s.submittedAt.toLocal())),
                 chip: s.error != null
-                    ? const StatusChip(
-                        label: 'Refusé',
+                    ? StatusChip(
+                        label: l.rejectedWord,
                         icon: Icons.error_outline_rounded,
                         tone: Tone.danger,
                       )
-                    : const StatusChip(
-                        label: 'En attente',
+                    : StatusChip(
+                        label: l.pending,
                         icon: Icons.cloud_upload_outlined,
                         tone: Tone.warning,
                       ),
@@ -842,12 +843,12 @@ class _FormsTabState extends ConsumerState<_FormsTab> {
             children: [
               Text(
                 remote.isLoading
-                    ? 'Chargement…'
+                    ? l.loadingShort
                     : remote.hasError
                     ? ApiException.from(remote.error!).message
                     : filter.isActive
-                    ? 'Aucun formulaire pour ces filtres.'
-                    : 'Aucun formulaire pour le moment.',
+                    ? l.noFormForFilters
+                    : l.noFormYet,
                 textAlign: TextAlign.center,
                 style: text.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
@@ -858,14 +859,14 @@ class _FormsTabState extends ConsumerState<_FormsTab> {
                   onPressed: () => ref
                       .read(submissionFilterProvider(mission.id).notifier)
                       .set(const SubmissionFilter()),
-                  child: const Text('Effacer les filtres'),
+                  child: Text(l.clearFilters),
                 ),
             ],
           ),
         ),
       for (final entry in byDay.entries) ...[
         _DayAccordion(
-          label: _dayLabel(entry.key),
+          label: _dayLabel(entry.key, l),
           submissions: entry.value,
           open: isOpen(entry.key),
           onToggle: () => setState(() => _open[entry.key] = !isOpen(entry.key)),
@@ -877,13 +878,13 @@ class _FormsTabState extends ConsumerState<_FormsTab> {
                   if (leader && s.agentName != null) s.agentName!,
                   formatTime(s.submittedAt),
                   if (s.rejected)
-                    'Rejeté : ${s.rejectedReason ?? ''}'
+                    l.rejectedReason(s.rejectedReason ?? '')
                   else if (detail(s.data) case final d?)
                     d,
                 ].join(' · '),
                 chip: s.rejected
-                    ? const StatusChip(
-                        label: 'Rejeté',
+                    ? StatusChip(
+                        label: l.rejectedWord,
                         icon: Icons.block_rounded,
                         tone: Tone.danger,
                       )
@@ -923,11 +924,12 @@ class _DayAccordion extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final rejected = submissions.where((s) => s.rejected).length;
     final count = submissions.length;
     final summary = [
-      '$count formulaire${count > 1 ? 's' : ''}',
-      if (rejected > 0) '$rejected rejeté${rejected > 1 ? 's' : ''}',
+      l.formsPlural(count),
+      if (rejected > 0) l.rejectedPlural(rejected),
     ].join(' · ');
 
     return SurfaceCard(
@@ -958,12 +960,11 @@ class _DayAccordion extends StatelessWidget {
                           const SizedBox(height: 1),
                           Text.rich(
                             TextSpan(
-                              text: '$count formulaire${count > 1 ? 's' : ''}',
+                              text: l.formsPlural(count),
                               children: [
                                 if (rejected > 0)
                                   TextSpan(
-                                    text:
-                                        ' · $rejected rejeté${rejected > 1 ? 's' : ''}',
+                                    text: ' · ${l.rejectedPlural(rejected)}',
                                     style: TextStyle(
                                       color: toneColor(context, Tone.danger),
                                     ),
@@ -1019,12 +1020,12 @@ class _DayAccordion extends StatelessWidget {
 }
 
 /// « Aujourd'hui », « Hier », puis la date.
-String _dayLabel(DateTime day) {
+String _dayLabel(DateTime day, L l) {
   final now = DateTime.now();
   final today = DateTime(now.year, now.month, now.day);
   final diff = today.difference(day).inDays;
-  if (diff == 0) return 'Aujourd’hui';
-  if (diff == 1) return 'Hier';
+  if (diff == 0) return l.today;
+  if (diff == 1) return l.yesterday;
   return formatDay(day);
 }
 
@@ -1037,6 +1038,7 @@ class _FilterBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final controller = ref.read(submissionFilterProvider(mission.id).notifier);
     final agents = mission.contributions.where((c) => c.agentId != null);
 
@@ -1052,15 +1054,15 @@ class _FilterBar extends ConsumerWidget {
             if (agents.isNotEmpty) ...[
               FilterPill(
                 icon: Icons.person_outline_rounded,
-                label: filter.agentName ?? 'Tous les agents',
+                label: filter.agentName ?? l.allAgents,
                 active: filter.agentId != null,
                 onTap: () async {
                   final picked = await pickOption<String?>(
                     context,
-                    title: 'Agent',
+                    title: l.agentLabel,
                     selected: filter.agentId,
                     options: {
-                      null: 'Tous les agents',
+                      null: l.allAgents,
                       for (final c in agents) c.agentId: c.name,
                     },
                   );
@@ -1083,7 +1085,7 @@ class _FilterBar extends ConsumerWidget {
               onTap: () async {
                 final picked = await pickOption<SubmissionPeriod>(
                   context,
-                  title: 'Période',
+                  title: l.period,
                   selected: filter.period,
                   options: {
                     for (final p in SubmissionPeriod.values) p: p.label,
@@ -1098,20 +1100,20 @@ class _FilterBar extends ConsumerWidget {
             FilterPill(
               icon: Icons.task_alt_rounded,
               label: switch (filter.rejected) {
-                null => 'Tous les statuts',
-                false => 'Valides',
-                true => 'Rejetés',
+                null => l.allStatuses,
+                false => l.statusValid,
+                true => l.statusRejected,
               },
               active: filter.rejected != null,
               onTap: () async {
                 final picked = await pickOption<bool?>(
                   context,
-                  title: 'Statut',
+                  title: l.statusLabel,
                   selected: filter.rejected,
-                  options: const {
-                    null: 'Tous les statuts',
-                    false: 'Valides',
-                    true: 'Rejetés',
+                  options: {
+                    null: l.allStatuses,
+                    false: l.statusValid,
+                    true: l.statusRejected,
                   },
                 );
                 if (picked != null) {
@@ -1123,7 +1125,7 @@ class _FilterBar extends ConsumerWidget {
               const SizedBox(width: Space.xs),
               TextButton(
                 onPressed: () => controller.set(const SubmissionFilter()),
-                child: const Text('Effacer'),
+                child: Text(l.discard),
               ),
             ],
           ],
@@ -1145,6 +1147,7 @@ Future<void> _showSubmission(
   isScrollControlled: true,
   backgroundColor: Theme.of(context).colorScheme.surface,
   builder: (context) {
+    final l = L.of(context);
     final s = submission;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
@@ -1158,12 +1161,12 @@ Future<void> _showSubmission(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Formulaire', style: text.headlineSmall),
+                Text(l.formSingular, style: text.headlineSmall),
                 const SizedBox(height: 2),
                 Text(
                   [
                     if (s.agentName != null) s.agentName!,
-                    '${formatShortDate(s.submittedAt)} à ${formatTime(s.submittedAt)}',
+                    l.dateAtTime(formatShortDate(s.submittedAt), formatTime(s.submittedAt)),
                   ].join(' · '),
                   style: text.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
@@ -1176,7 +1179,7 @@ Future<void> _showSubmission(
             const SizedBox(height: Space.md),
             InfoBanner(
               icon: Icons.block_rounded,
-              message: 'Rejeté : ${s.rejectedReason ?? ''}',
+              message: l.rejectedReason(s.rejectedReason ?? ''),
               tone: Tone.danger,
             ),
           ],
@@ -1188,7 +1191,7 @@ Future<void> _showSubmission(
           if (onReject != null) ...[
             const SizedBox(height: Space.xl),
             PillButton(
-              label: 'Rejeter ce formulaire',
+              label: l.rejectThisForm,
               icon: Icons.block_rounded,
               style: PillStyle.outline,
               onPressed: () {
@@ -1223,6 +1226,7 @@ class _RejectSheetState extends State<_RejectSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     return SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -1235,10 +1239,10 @@ class _RejectSheetState extends State<_RejectSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Rejeter le formulaire', style: text.headlineSmall),
+          Text(l.rejectForm, style: text.headlineSmall),
           const SizedBox(height: Space.sm),
           Text(
-            'Il ne comptera plus dans la progression. L’agent verra le motif.',
+            l.rejectFormMsg,
             style: text.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -1249,20 +1253,20 @@ class _RejectSheetState extends State<_RejectSheet> {
             autofocus: true,
             maxLength: 500,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Motif',
-              hintText: 'Ex. : visite en double',
+            decoration: InputDecoration(
+              labelText: l.reason,
+              hintText: l.reasonHint,
             ),
           ),
           const SizedBox(height: Space.sm),
           PillButton(
-            label: 'Rejeter',
+            label: l.reject,
             style: PillStyle.danger,
             onPressed: () => Navigator.pop(context, _reason.text.trim()),
           ),
           const SizedBox(height: Space.sm),
           PillButton(
-            label: 'Annuler',
+            label: l.cancel,
             style: PillStyle.outline,
             onPressed: () => Navigator.pop(context),
           ),
@@ -1293,6 +1297,7 @@ class _SubmissionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     return InkWell(
       onTap: onTap,
@@ -1305,7 +1310,7 @@ class _SubmissionRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    title.isEmpty ? 'Formulaire' : title,
+                    title.isEmpty ? l.formSingular : title,
                     style: text.bodyLarge?.medium,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -1324,13 +1329,13 @@ class _SubmissionRow extends StatelessWidget {
             ?chip,
             if (onRetry != null)
               IconButton(
-                tooltip: 'Corriger et renvoyer',
+                tooltip: l.fixAndResend,
                 onPressed: onRetry,
                 icon: const Icon(Icons.edit_note_rounded),
               ),
             if (onDiscard != null)
               IconButton(
-                tooltip: 'Supprimer ce formulaire',
+                tooltip: l.deleteThisForm,
                 onPressed: onDiscard,
                 icon: const Icon(Icons.delete_outline_rounded),
               ),
@@ -1353,11 +1358,11 @@ class _SubmissionRow extends StatelessWidget {
 /// l'exige). Sinon, ce qu'il manque et le chemin pour y remédier.
 /// Ce qui empêche l'agent d'envoyer un formulaire ou une visite maintenant (mission close,
 /// journée non démarrée, autre zone) ; null s'il peut le faire.
-String? visitBlocker(WidgetRef ref, Mission mission) {
+String? visitBlocker(WidgetRef ref, Mission mission, L l) {
   if (!mission.isOpen) {
     return mission.status == MissionStatus.failed
-        ? 'Cette mission est clôturée : elle ne reçoit plus de formulaires.'
-        : 'L’échéance de cette mission est dépassée : elle ne reçoit plus de formulaires.';
+        ? l.missionClosed
+        : l.missionExpired;
   }
   final me = ref.watch(meProvider);
   final day = ref.watch(dayProvider).value;
@@ -1368,8 +1373,10 @@ String? visitBlocker(WidgetRef ref, Mission mission) {
   if (!me.submissionRequiresDay || (working && inZone)) return null;
   final zones = mission.zones.map((z) => z.name).join(', ');
   return working
-      ? 'Cette mission se fait à : $zones. Vous travaillez aujourd’hui dans une autre zone.'
-      : 'Démarrez votre journée${zones.isEmpty ? '' : ' à $zones'} pour envoyer un formulaire.';
+      ? l.missionOtherZone(zones)
+      : zones.isEmpty
+      ? l.startDayToSend
+      : l.startDayToSendIn(zones);
 }
 
 class _SubmitAction extends ConsumerWidget {
@@ -1379,13 +1386,14 @@ class _SubmitAction extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     if (!mission.isOpen) {
       return InfoBanner(
         icon: Icons.event_busy_rounded,
         tone: Tone.info,
         message: mission.status == MissionStatus.failed
-            ? 'Cette mission est clôturée : elle ne reçoit plus de formulaires.'
-            : 'L’échéance de cette mission est dépassée : elle ne reçoit plus de formulaires.',
+            ? l.missionClosed
+            : l.missionExpired,
       );
     }
     final me = ref.watch(meProvider);
@@ -1398,14 +1406,14 @@ class _SubmitAction extends ConsumerWidget {
       // Mission de visites : on choisit d'abord le point de vente.
       if (mission.isVisits) {
         return PillButton(
-          label: 'Visiter un point de vente',
+          label: l.visitOutlet,
           icon: Icons.storefront_rounded,
           onPressed: () => context.push('/missions/${mission.id}/outlets'),
         );
       }
       final draft = ref.watch(draftProvider(mission.id)).value;
       final button = PillButton(
-        label: draft == null ? 'Nouveau formulaire' : 'Reprendre mon brouillon',
+        label: draft == null ? l.newForm : l.resumeDraft,
         icon: draft == null ? Icons.add_rounded : Icons.edit_note_rounded,
         onPressed: () async {
           await context.push('/missions/${mission.id}/new');
@@ -1420,7 +1428,7 @@ class _SubmitAction extends ConsumerWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Text(
-              'Brouillon commencé ${formatAgo(draft.updatedAt)} · ${draft.filled} champ${draft.filled > 1 ? 's' : ''} rempli${draft.filled > 1 ? 's' : ''}',
+              l.draftStarted(formatAgo(draft.updatedAt), draft.filled),
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1438,13 +1446,15 @@ class _SubmitAction extends ConsumerWidget {
           : Icons.play_circle_outline_rounded,
       tone: Tone.info,
       message: working
-          ? 'Cette mission se fait à : $zones. Vous travaillez aujourd’hui dans une autre zone.'
-          : 'Démarrez votre journée${zones.isEmpty ? '' : ' à $zones'} pour envoyer un formulaire.',
+          ? l.missionOtherZone(zones)
+          : zones.isEmpty
+          ? l.startDayToSend
+          : l.startDayToSendIn(zones),
       action: working
           ? null
           : TextButton(
               onPressed: () => context.go('/day'),
-              child: const Text('Ma journée'),
+              child: Text(l.myDay),
             ),
     );
   }

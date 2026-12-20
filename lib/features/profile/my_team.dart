@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/contact.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/app_localizations.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
 import '../../widgets/common.dart';
@@ -17,14 +18,14 @@ final myTeamProvider = FutureProvider<AgentTeam>(
 );
 
 /// Pourquoi l'agent n'a pas de zone à choisir, s'il n'en a pas.
-String? teamWarning(AgentTeam team) {
+String? teamWarning(AgentTeam team, L l) {
   if (team.groupMissing) {
-    return 'Vous n’êtes rattaché à aucun groupe : vos zones et les missions de votre groupe apparaîtront dès que votre structure vous y aura ajouté.';
+    return l.teamWarnNoGroup;
   }
   if (team.zones.isEmpty) {
     return team.usesGroups
-        ? 'Votre groupe n’a pas encore de zone. Contactez votre chef d’équipe.'
-        : 'Aucune zone ne vous est encore ouverte. Contactez votre chef d’équipe.';
+        ? l.teamWarnGroupNoZone
+        : l.teamWarnNoZone;
   }
   return null;
 }
@@ -37,13 +38,14 @@ class _ContactButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final phone = lead.phone;
     if (phone == null || phone.isEmpty) return const SizedBox.shrink();
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
-          tooltip: 'Appeler ${lead.fullName}',
+          tooltip: l.callContact(lead.fullName),
           icon: const Icon(Icons.call_rounded, color: Color(0xFF34A853)),
           onPressed: () {
             HapticFeedback.selectionClick();
@@ -51,7 +53,7 @@ class _ContactButtons extends StatelessWidget {
           },
         ),
         IconButton(
-          tooltip: 'WhatsApp ${lead.fullName}',
+          tooltip: l.whatsappContact(lead.fullName),
           icon: const Icon(Icons.chat_rounded, color: Color(0xFF25D366)),
           onPressed: () {
             HapticFeedback.selectionClick();
@@ -88,26 +90,27 @@ class MyTeamSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final team = ref.watch(myTeamProvider);
     final scheme = Theme.of(context).colorScheme;
     return team.when(
-      loading: () => const GroupedList(
-        header: 'Mon équipe',
-        children: [ListRow(title: 'Chargement…')],
+      loading: () => GroupedList(
+        header: l.myTeam,
+        children: [ListRow(title: l.loadingShort)],
       ),
       error: (_, _) => GroupedList(
-        header: 'Mon équipe',
+        header: l.myTeam,
         children: [
           ListRow(
-            title: 'Équipe indisponible hors connexion',
+            title: l.teamOffline,
             titleColor: scheme.onSurfaceVariant,
             onTap: () => ref.invalidate(myTeamProvider),
           ),
         ],
       ),
       data: (t) => GroupedList(
-        header: 'Mon équipe',
-        footer: teamWarning(t),
+        header: l.myTeam,
+        footer: teamWarning(t, l),
         children: [
           if (t.usesGroups)
             ListRow(
@@ -117,17 +120,17 @@ class MyTeamSection extends ConsumerWidget {
                 size: 28,
                 solid: true,
               ),
-              title: 'Groupe',
-              value: t.groupName ?? 'Aucun',
+              title: l.groupLabel,
+              value: t.groupName ?? l.noneMasc,
               subtitle: t.groupName == null
                   ? null
-                  : '${t.members} agent${t.members > 1 ? 's' : ''}',
+                  : l.membersCount(t.members),
             ),
           for (final lead in t.leads)
             ListRow(
               leading: _initials(context, lead, size: 34),
               title: lead.fullName,
-              subtitle: 'Chef d’équipe',
+              subtitle: l.roleTeamLead,
               trailing: _ContactButtons(lead: lead),
               chevron: false,
             ),
@@ -139,8 +142,8 @@ class MyTeamSection extends ConsumerWidget {
                 size: 28,
                 solid: true,
               ),
-              title: 'Chef d’équipe',
-              value: 'Non désigné',
+              title: l.roleTeamLead,
+              value: l.notAssigned,
             ),
           ListRow(
             leading: const IconSquircle(
@@ -149,8 +152,8 @@ class MyTeamSection extends ConsumerWidget {
               size: 28,
               solid: true,
             ),
-            title: t.zones.length > 1 ? 'Mes zones' : 'Ma zone',
-            value: t.zones.isEmpty ? 'Aucune' : '${t.zones.length}',
+            title: t.zones.length > 1 ? l.myZones : l.myZone,
+            value: t.zones.isEmpty ? l.noneFem : '${t.zones.length}',
             subtitle: t.zones.isEmpty
                 ? null
                 : t.zones.map((z) => z.name).join(', '),
@@ -167,11 +170,12 @@ class MyTeamCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final team = ref.watch(myTeamProvider).value;
     if (team == null) return const SizedBox.shrink();
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final warning = teamWarning(team);
+    final warning = teamWarning(team, l);
     final lead = team.leads.firstOrNull;
     return Padding(
       padding: const EdgeInsets.only(top: Space.xl),
@@ -201,12 +205,12 @@ class MyTeamCard extends ConsumerWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          lead == null ? 'Mon groupe' : lead.fullName,
+                          lead == null ? l.myGroup : lead.fullName,
                           style: text.titleSmall?.semibold,
                         ),
                         Text(
                           [
-                            if (lead != null) 'Mon chef d’équipe',
+                            if (lead != null) l.myLead,
                             if (team.groupName != null) team.groupName!,
                           ].join(' · '),
                           style: text.bodySmall?.copyWith(

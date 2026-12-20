@@ -11,6 +11,7 @@ import '../../core/sync.dart';
 import '../../design/components.dart';
 import '../../design/lucide.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../../core/field_photo.dart';
 import '../missions/mission_form_screen.dart' show FieldInput;
@@ -100,16 +101,14 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
   };
 
   Future<void> _save({bool force = false}) async {
+    final l = L.of(context);
     setState(() => _submitted = true);
     if (!(_form.currentState?.validate() ?? false)) {
-      showMessage(context, 'Complétez les champs signalés.', error: true);
+      showMessage(context, l.completeMarkedFields, error: true);
       return;
     }
     if (!_editing && _position == null) {
-      setState(
-        () => _error =
-            'Position introuvable : activez la localisation puis touchez « Actualiser ».',
-      );
+      setState(() => _error = l.positionNotFoundRefresh);
       return;
     }
     tapFeedback();
@@ -128,16 +127,13 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
       if (!mounted) return;
       if (saved.outcome == SubmitOutcome.queued) {
         context.pop();
-        showMessage(
-          context,
-          'Enregistré sur le téléphone : il sera envoyé au retour du réseau.',
-        );
+        showMessage(context, l.savedOnPhoneWillSend);
       } else if (_editing || saved.outlet == null) {
         context.pop();
-        showMessage(context, 'Point de vente enregistré.');
+        showMessage(context, l.outletSaved);
       } else {
         context.pushReplacement('/outlets/${saved.outlet!.id}?added=1');
-        showMessage(context, 'Point de vente ajouté.');
+        showMessage(context, l.outletAdded);
       }
     } catch (error) {
       final e = ApiException.from(error);
@@ -155,6 +151,7 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
 
   /// Un commerce semblable existe tout près : est-ce le même ?
   Future<void> _askDuplicate(ApiException e) async {
+    final l = L.of(context);
     final candidates = [
       for (final c in (e.details?['candidates'] as List? ?? const []))
         OutletCandidate.fromJson((c as Map).cast<String, dynamic>()),
@@ -177,12 +174,9 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Est-ce l’un de ceux-ci ?', style: text.titleLarge),
+                Text(l.isItOneOfThese, style: text.titleLarge),
                 const SizedBox(height: Space.xs),
-                Text(
-                  'Un point de vente semblable existe déjà tout près.',
-                  style: text.bodyMedium,
-                ),
+                Text(l.similarOutletNearby, style: text.bodyMedium),
                 const SizedBox(height: Space.md),
                 for (final c in candidates)
                   ListTile(
@@ -190,14 +184,14 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
                     leading: OutletAvatar(category: null, status: c.status),
                     title: Text(c.name),
                     subtitle: Text(
-                      '${c.status.label} · à ${formatDistance(c.distance)}',
+                      '${outletStatusLabel(c.status, l)} · ${l.atDistance(formatDistance(c.distance))}',
                     ),
-                    trailing: const Text('C’est lui'),
+                    trailing: Text(l.thatsIt),
                     onTap: () => Navigator.pop(context, c.id),
                   ),
                 const SizedBox(height: Space.md),
                 PillButton(
-                  label: 'Non, c’est un autre commerce',
+                  label: l.noAnotherShop,
                   style: PillStyle.tonal,
                   onPressed: () => Navigator.pop(context, ''),
                 ),
@@ -216,6 +210,7 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final form = ref.watch(outletFormProvider).value;
     final fields = form?.fields ?? const <MissionField>[];
     final categories = form?.categories ?? const <String>[];
@@ -224,9 +219,7 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
     final optional = fields.where((f) => !f.required).toList();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_editing ? 'Modifier' : 'Nouveau point de vente'),
-      ),
+      appBar: AppBar(title: Text(_editing ? l.editLabel : l.newOutlet)),
       body: Form(
         key: _form,
         autovalidateMode: _submitted
@@ -268,18 +261,18 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
                   child: TextFormField(
                     controller: _name,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                      labelText: 'Nom du point de vente *',
-                      hintText: 'Ex. : Boutique Awa',
+                    decoration: InputDecoration(
+                      labelText: l.outletNameLabel,
+                      hintText: l.outletNameHint,
                     ),
                     validator: (v) =>
-                        (v ?? '').trim().isEmpty ? 'Nom obligatoire' : null,
+                        (v ?? '').trim().isEmpty ? l.nameRequired : null,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: Space.lg),
-            Text('Type de commerce', style: text.titleSmall),
+            Text(l.shopType, style: text.titleSmall),
             const SizedBox(height: Space.sm),
             _CategoryGrid(
               categories: categories.where((c) => c != 'Autre').toList(),
@@ -302,9 +295,9 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
                 controller: _category,
                 autofocus: _otherCategory,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Quel type de commerce ?',
-                  hintText: 'Ex. : Quincaillerie',
+                decoration: InputDecoration(
+                  labelText: l.whichShopType,
+                  hintText: l.shopTypeHint,
                 ),
                 onChanged: (_) => setState(() {}),
               ),
@@ -323,33 +316,33 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
               // En modification, on voit tout de suite ce qui est déjà rempli.
               initiallyExpanded: _editing,
               summary: [
-                'Gérant',
-                'téléphone',
-                'repère',
-                if (optional.isNotEmpty) 'fiche',
-                if (!_editing) 'statut',
+                l.managerWord,
+                l.summaryPhone,
+                l.summaryLandmark,
+                if (optional.isNotEmpty) l.summarySheet,
+                if (!_editing) l.summaryStatus,
               ].join(', '),
               children: [
                 TextFormField(
                   controller: _manager,
                   textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(labelText: 'Nom du gérant'),
+                  decoration: InputDecoration(labelText: l.managerNameLabel),
                 ),
                 const SizedBox(height: Space.md),
                 TextFormField(
                   controller: _phone,
                   keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(
-                    labelText: 'Téléphone du gérant',
+                  decoration: InputDecoration(
+                    labelText: l.managerPhoneLabel,
                     hintText: '07 07 07 07 07',
                   ),
                 ),
                 const SizedBox(height: Space.md),
                 TextFormField(
                   controller: _landmark,
-                  decoration: const InputDecoration(
-                    labelText: 'Repère',
-                    hintText: 'Ex. : en face de la pharmacie du marché',
+                  decoration: InputDecoration(
+                    labelText: l.landmarkWord,
+                    hintText: l.landmarkHint,
                   ),
                 ),
                 for (final f in optional) ...[
@@ -363,7 +356,7 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
                 ],
                 if (!_editing) ...[
                   const SizedBox(height: Space.lg),
-                  Text('Statut', style: text.titleSmall),
+                  Text(l.statusLabel, style: text.titleSmall),
                   const SizedBox(height: Space.sm),
                   Wrap(
                     spacing: 6,
@@ -373,7 +366,7 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
                         ChoiceChip(
                           showCheckmark: false,
                           avatar: LucideIcon(s.icon, size: 16, color: s.color),
-                          label: Text(s.label),
+                          label: Text(outletStatusLabel(s, l)),
                           selected: _status == s,
                           onSelected: (_) => setState(() => _status = s),
                         ),
@@ -382,9 +375,7 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
                   const SizedBox(height: Space.md),
                   TextFormField(
                     controller: _comment,
-                    decoration: const InputDecoration(
-                      labelText: 'Commentaire (facultatif)',
-                    ),
+                    decoration: InputDecoration(labelText: l.commentOptional),
                   ),
                 ],
               ],
@@ -407,7 +398,7 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               PillButton(
-                label: 'Enregistrer',
+                label: l.saveWord,
                 icon: Icons.check_rounded,
                 loading: _saving,
                 onPressed: _saving || (!_editing && _locating) ? null : _save,
@@ -416,7 +407,7 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: Space.xs),
                   child: Text(
-                    'Enregistrez devant le commerce : sa position est celle du téléphone.',
+                    l.saveInFrontHint,
                     textAlign: TextAlign.center,
                     style: text.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
@@ -465,7 +456,7 @@ class _MoreDetails extends StatelessWidget {
           ),
           expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
           leading: Icon(Icons.tune_rounded, color: scheme.primary),
-          title: const Text('Plus de détails (facultatif)'),
+          title: Text(L.of(context).moreDetailsOptional),
           subtitle: Text(summary, maxLines: 1, overflow: TextOverflow.ellipsis),
           children: children,
         ),
@@ -502,11 +493,7 @@ class _PhotoTileState extends ConsumerState<_PhotoTile> {
       if (mounted) showMessage(context, e.message, error: true);
     } on PlatformException {
       if (mounted) {
-        showMessage(
-          context,
-          'Appareil photo indisponible : autorisez-le dans les réglages du téléphone.',
-          error: true,
-        );
+        showMessage(context, L.of(context).cameraUnavailable, error: true);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -517,6 +504,7 @@ class _PhotoTileState extends ConsumerState<_PhotoTile> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
+    final l = L.of(context);
     final taken = FieldPhoto.tryParse(widget.value);
     final sent = widget.value is String ? widget.value as String : null;
     const size = 76.0;
@@ -530,7 +518,7 @@ class _PhotoTileState extends ConsumerState<_PhotoTile> {
         : taken != null && taken.exists
         ? Image(image: taken.image, fit: BoxFit.cover)
         : sent != null
-        ? RemotePhoto(id: sent, label: 'Devanture', height: size)
+        ? RemotePhoto(id: sent, label: l.storefront, height: size)
         // Case de 76 points : le libellé reste lisible, plafonné à ×1,3 comme les sélecteurs.
         : MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.3,
@@ -540,7 +528,7 @@ class _PhotoTileState extends ConsumerState<_PhotoTile> {
                 Icon(Icons.photo_camera_outlined, color: scheme.primary),
                 const SizedBox(height: 2),
                 Text(
-                  'Photo',
+                  l.photoWord,
                   style: text.labelSmall?.copyWith(color: scheme.primary),
                 ),
               ],
@@ -550,9 +538,7 @@ class _PhotoTileState extends ConsumerState<_PhotoTile> {
     return Semantics(
       container: true,
       button: true,
-      label: has
-          ? 'Reprendre la photo de la devanture'
-          : 'Prendre la photo de la devanture',
+      label: has ? l.retakeStorefront : l.takeStorefront,
       excludeSemantics: true,
       child: SizedBox.square(
         dimension: size,
@@ -611,6 +597,7 @@ class _PositionLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final accuracy = position?.accuracy.round();
     final good = accuracy != null && accuracy <= 30;
     final color = position == null
@@ -639,18 +626,18 @@ class _PositionLine extends StatelessWidget {
           Expanded(
             child: Text(
               locating
-                  ? 'Mesure de la position…'
+                  ? l.measuringPosition
                   : position == null
-                  ? 'Position introuvable'
+                  ? l.positionNotFoundBare
                   : good
-                  ? 'Position enregistrée (à $accuracy m près)'
-                  : 'Position approximative (à $accuracy m près) : sortez à découvert',
+                  ? l.positionSavedAccuracy(accuracy)
+                  : l.positionApproxAccuracy(accuracy!),
               style: text.bodySmall?.copyWith(fontWeight: FontWeight.w600),
             ),
           ),
           TextButton(
             onPressed: locating ? null : onRefresh,
-            child: const Text('Actualiser'),
+            child: Text(l.refreshWord),
           ),
         ],
       ),
@@ -671,7 +658,7 @@ class OutletEditLoader extends ConsumerWidget {
     return switch (ref.watch(outletProvider(id))) {
       AsyncData(:final value) => OutletEditorScreen(outlet: value.outlet),
       AsyncError(:final error) => Scaffold(
-        appBar: AppBar(title: const Text('Modifier')),
+        appBar: AppBar(title: Text(L.of(context).editLabel)),
         body: Padding(
           padding: const EdgeInsets.all(Space.page),
           child: InfoBanner(
@@ -726,7 +713,7 @@ class _CategoryGrid extends StatelessWidget {
             onTap: () => onSelect(c),
           ),
         _CategoryTile(
-          label: 'Autre…',
+          label: L.of(context).otherEllipsis,
           icon: null,
           selected: custom,
           onTap: onOther,

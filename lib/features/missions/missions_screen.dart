@@ -9,6 +9,7 @@ import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
 import '../../widgets/brand_header.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../profile/my_team.dart';
 import 'missions_controller.dart';
@@ -39,6 +40,7 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final missions = ref.watch(missionsProvider);
     final leader = ref.watch(meProvider).isTeamLead;
     final text = Theme.of(context).textTheme;
@@ -49,7 +51,7 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
           ? FloatingActionButton.extended(
               onPressed: () => context.push('/missions/create'),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Nouvelle mission'),
+              label: Text(l.newMission),
             )
           : null,
       body: RefreshIndicator(
@@ -95,8 +97,8 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
               padding: EdgeInsets.only(bottom: leader ? 96 : Space.xxl),
               children: [
                 BrandHeader(
-                  title: 'Missions',
-                  subtitle: '${open.length} en cours',
+                  title: l.navMissions,
+                  subtitle: l.missionsInProgress(open.length),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -110,8 +112,8 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
                     children: [
                       AppSegmented<bool>(
                         segments: {
-                          false: 'En cours (${open.length})',
-                          true: 'Terminées (${done.length})',
+                          false: l.segmentOpen(open.length),
+                          true: l.segmentDone(done.length),
                         },
                         selected: _done,
                         onChanged: (v) => setState(() => _done = v),
@@ -133,10 +135,10 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
                           padding: const EdgeInsets.only(top: Space.xxxl),
                           child: Text(
                             _scope != _Scope.all
-                                ? 'Aucune mission dans ce filtre.'
+                                ? l.noMissionInFilter
                                 : _done
-                                ? 'Aucune mission terminée.'
-                                : 'Aucune mission en cours.\nVos missions apparaîtront ici.',
+                                ? l.noMissionDone
+                                : l.noMissionOpen,
                             textAlign: TextAlign.center,
                             style: text.bodyMedium?.copyWith(
                               color: scheme.onSurfaceVariant,
@@ -148,6 +150,7 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
                           shown,
                           dayZone: _done ? null : dayZone,
                           groupName: groupName,
+                          l: l,
                         ),
                     ],
                   ),
@@ -161,23 +164,23 @@ class _MissionsScreenState extends ConsumerState<MissionsScreen> {
   }
 }
 
-(String, IconData, Tone) missionStatus(MissionStatus s) => switch (s) {
+(String, IconData, Tone) missionStatus(MissionStatus s, L l) => switch (s) {
   MissionStatus.todo => (
-    'À faire',
+    l.statusTodo,
     Icons.radio_button_unchecked_rounded,
     Tone.neutral,
   ),
   MissionStatus.inProgress => (
-    'En cours',
+    l.statusInProgress,
     Icons.trending_up_rounded,
     Tone.info,
   ),
   MissionStatus.achieved => (
-    'Atteint',
+    l.statusAchieved,
     Icons.check_circle_outline_rounded,
     Tone.success,
   ),
-  MissionStatus.failed => ('Échouée', Icons.cancel_outlined, Tone.danger),
+  MissionStatus.failed => (l.statusFailed, Icons.cancel_outlined, Tone.danger),
 };
 
 /// Ligne de mission : petit anneau de progression, titre, avancement, pourcentage.
@@ -187,6 +190,7 @@ List<Widget> _sections(
   List<Mission> missions, {
   required String? dayZone,
   required String? groupName,
+  required L l,
 }) {
   if (dayZone == null) {
     return [
@@ -209,24 +213,24 @@ List<Widget> _sections(
       ?.name;
   return [
     GroupedList(
-      header: zoneName == null ? 'Dans ma zone' : 'À faire à $zoneName',
+      header: zoneName == null ? l.inMyZone : l.toDoIn(zoneName),
       indent: 62,
       children: [
         for (final m in mine) MissionCard(mission: m, groupName: groupName),
         if (mine.isEmpty)
-          const ListRow(title: 'Aucune mission dans votre zone aujourd’hui'),
+          ListRow(title: l.noMissionInZoneToday),
       ],
     ),
     if (others.isNotEmpty)
       GroupedList(
-        header: 'Autres zones',
+        header: l.otherZones,
         indent: 62,
         children: [
           for (final m in others)
             MissionCard(
               mission: m,
               groupName: groupName,
-              where: 'à faire à ${m.zones.map((z) => z.name).join(', ')}',
+              where: l.toDoInLow(m.zones.map((z) => z.name).join(', ')),
             ),
         ],
       ),
@@ -251,32 +255,32 @@ class MissionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final (label, _, tone) = missionStatus(mission.status);
+    final (label, _, tone) = missionStatus(mission.status, l);
     final p = mission.progress;
     final color = toneColor(context, tone == Tone.neutral ? Tone.info : tone);
     // Agent (la liste porte ses formulaires envoyés) : affectation et participation.
     final agentView = mission.myForms != null;
     final forms = mission.myForms ?? 0;
     final details = [
-      if (!mission.isActive) 'Désactivée',
+      if (!mission.isActive) l.deactivated,
       if (agentView)
-        mission.forGroup ? (groupName ?? 'Mon groupe') : 'Personnelle'
+        mission.forGroup ? (groupName ?? l.myGroup) : l.personal
       else if (mission.forGroup)
-        'Équipe',
-      if (forms > 0)
-        '$forms formulaire${forms > 1 ? 's' : ''} envoyé${forms > 1 ? 's' : ''}',
+        l.navTeam,
+      if (forms > 0) l.formsSentPlural(forms),
       ?where,
       mission.progressMethod == 'manual'
-          ? 'Validation du responsable'
-          : '${formatNumber(p.current)} sur ${formatNumber(p.target)}',
+          ? l.managerApproval
+          : l.xOfY(formatNumber(p.current), formatNumber(p.target)),
       if (mission.dueDate != null && mission.isOpen)
-        'avant le ${formatShortDate(mission.dueDate!)}',
+        l.beforeDate(formatShortDate(mission.dueDate!)),
     ].join(' · ');
 
     return Semantics(
-      label: '${mission.title}, $label, ${p.percent} %',
+      label: l.missionSemantics(mission.title, label, '${p.percent}'),
       child: ListRow(
         onTap: () => context.push('/missions/${mission.id}'),
         leading: ProgressRing(
@@ -314,15 +318,16 @@ class _ScopeChips extends StatelessWidget {
   final _Scope selected;
   final ValueChanged<_Scope> onChanged;
 
-  static const _labels = {
-    _Scope.all: 'Toutes',
-    _Scope.mine: 'À moi',
-    _Scope.group: 'Mon groupe',
-    _Scope.contributed: 'Mes participations',
+  static String _label(_Scope s, L l) => switch (s) {
+    _Scope.all => l.scopeAll,
+    _Scope.mine => l.scopeMine,
+    _Scope.group => l.myGroup,
+    _Scope.contributed => l.scopeContributed,
   };
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -330,7 +335,7 @@ class _ScopeChips extends StatelessWidget {
           for (final scope in _Scope.values) ...[
             ChoiceChip(
               label: Text(
-                '${_labels[scope]} (${all.where((m) => _inScope(m, scope)).length})',
+                '${_label(scope, l)} (${all.where((m) => _inScope(m, scope)).length})',
               ),
               selected: selected == scope,
               showCheckmark: false,

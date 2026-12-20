@@ -11,6 +11,7 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../../widgets/user_avatar.dart';
 import 'alerts_screen.dart' show alertLabelOf;
@@ -43,17 +44,17 @@ Color agentColor(BuildContext context, LiveAgent a) => a.hasAlert
     ? toneColor(context, Tone.warning)
     : toneColor(context, Tone.success);
 
-String agentAlert(LiveAgent a) => a.isMocked
-    ? 'Position simulée'
+String agentAlert(LiveAgent a, L l) => a.isMocked
+    ? l.simulatedPosition
     : a.signalLost
-    ? 'Signal perdu'
+    ? l.signalLost
     : a.outsideZone
-    ? outsideLabel(a)
+    ? outsideLabel(a, l)
     : a.alerts.isNotEmpty
-    ? alertLabelOf(a.alerts.first)
+    ? alertLabelOf(a.alerts.first, l)
     : a.status == DayStatus.paused
-    ? 'En pause'
-    : 'En journée';
+    ? l.dayPaused
+    : l.onDuty;
 
 String _initials(String name) => name
     .split(' ')
@@ -203,7 +204,7 @@ class _TeamMapScreenState extends ConsumerState<TeamMapScreen> {
                 message: ApiException.from(e).message,
                 action: TextButton(
                   onPressed: () => ref.invalidate(teamProvider),
-                  child: const Text('Réessayer'),
+                  child: Text(L.of(context).retry),
                 ),
               ),
             ),
@@ -415,6 +416,7 @@ class _TopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final alerts = team.alerts.length;
@@ -442,7 +444,7 @@ class _TopBar extends StatelessWidget {
                         Flexible(
                           child: Text.rich(
                             TextSpan(
-                              text: '${team.live.length} en journée',
+                              text: l.onDutyCount(team.live.length),
                               children: [
                                 if (alerts > 0) ...[
                                   TextSpan(
@@ -452,8 +454,7 @@ class _TopBar extends StatelessWidget {
                                     ),
                                   ),
                                   TextSpan(
-                                    text:
-                                        '$alerts alerte${alerts > 1 ? 's' : ''}',
+                                    text: l.alertsPlural(alerts),
                                     style: TextStyle(
                                       color: toneColor(context, Tone.danger),
                                     ),
@@ -488,7 +489,7 @@ class _TopBar extends StatelessWidget {
               children: [
                 MapRoundButton(
                   icon: Icons.zoom_out_map_rounded,
-                  label: 'Voir toute l’équipe',
+                  label: l.seeWholeTeam,
                   onTap: onRecenter,
                 ),
                 const SizedBox(height: Space.sm),
@@ -496,7 +497,7 @@ class _TopBar extends StatelessWidget {
                 const SizedBox(height: Space.sm),
                 MapRoundButton(
                   icon: Icons.layers_outlined,
-                  label: 'Style et options de la carte',
+                  label: l.mapStyleOptions,
                   onTap: onOptions,
                 ),
               ],
@@ -564,6 +565,7 @@ class _AgentList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final agents = [...team.alerts, if (!alertsOnly) ...team.working];
@@ -573,7 +575,7 @@ class _AgentList extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.xs),
           child: Text(
-            alertsOnly ? 'Alertes' : 'Agents en journée',
+            alertsOnly ? l.alertsWord : l.agentsOnDuty,
             style: text.titleLarge,
           ),
         ),
@@ -582,9 +584,7 @@ class _AgentList extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: Space.xl),
             child: Text(
-              alertsOnly
-                  ? 'Aucune alerte : tout va bien.'
-                  : 'Aucun agent en journée pour le moment.',
+              alertsOnly ? l.noAlertAllGood : l.noAgentOnDuty,
               textAlign: TextAlign.center,
               style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
@@ -602,12 +602,12 @@ class _AgentList extends StatelessWidget {
                   ),
                   title: a.name,
                   subtitle: [
-                    team.zoneName(a.zoneId),
+                    team.zoneName(a.zoneId, l),
                     if (a.lastPositionAt != null) formatAgo(a.lastPositionAt!),
                   ].join(' · '),
                   trailing: a.hasAlert
                       ? Text(
-                          agentAlert(a),
+                          agentAlert(a, l),
                           style: text.labelMedium?.copyWith(
                             color: toneColor(context, Tone.danger),
                           ),
@@ -641,6 +641,7 @@ class _AgentDetail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final color = agentColor(context, agent);
@@ -666,7 +667,7 @@ class _AgentDetail extends ConsumerWidget {
                 children: [
                   Text(agent.name, style: text.titleLarge),
                   Text(
-                    team.zoneName(agent.zoneId),
+                    team.zoneName(agent.zoneId, l),
                     style: text.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -676,7 +677,7 @@ class _AgentDetail extends ConsumerWidget {
             ),
             Semantics(
               button: true,
-              label: 'Fermer',
+              label: l.closeWord,
               excludeSemantics: true,
               child: Material(
                 color: scheme.onSurface.withValues(alpha: 0.07),
@@ -700,14 +701,14 @@ class _AgentDetail extends ConsumerWidget {
         const SizedBox(height: Space.md),
         Align(
           alignment: Alignment.centerLeft,
-          child: StatusPill(label: agentAlert(agent), color: color),
+          child: StatusPill(label: agentAlert(agent, l), color: color),
         ),
         const SizedBox(height: Space.md),
         Row(
           children: [
             Expanded(
               child: PillButton(
-                label: showRoute ? 'Masquer le trajet' : 'Itinéraire du jour',
+                label: showRoute ? l.hideRoute : l.dayRoute,
                 icon: Icons.route_rounded,
                 style: PillStyle.tonal,
                 loading: showRoute && (track?.isLoading ?? false),
@@ -718,7 +719,7 @@ class _AgentDetail extends ConsumerWidget {
               const SizedBox(width: Space.sm),
               Expanded(
                 child: PillButton(
-                  label: 'Appeler',
+                  label: l.callWord,
                   icon: Icons.call_rounded,
                   style: PillStyle.outline,
                   onPressed: () => launchUrl(
@@ -733,28 +734,28 @@ class _AgentDetail extends ConsumerWidget {
           ],
         ),
         GroupedList(
-          header: 'Aujourd’hui',
+          header: l.today,
           indent: Space.lg,
           children: [
-            ListRow(title: 'Début', value: formatTime(agent.startedAt)),
+            ListRow(title: l.startWord, value: formatTime(agent.startedAt)),
             ListRow(
-              title: 'Dernière position',
+              title: l.lastPosition,
               value: agent.lastPositionAt == null
-                  ? 'Aucune'
+                  ? l.noneWord
                   : formatAgo(agent.lastPositionAt!),
             ),
             if (agent.batteryLevel != null)
               ListRow(
-                title: 'Batterie',
+                title: l.batteryWord,
                 value: '${(agent.batteryLevel! * 100).round()} %',
               ),
             if (showRoute && points != null) ...[
               ListRow(
-                title: 'Distance parcourue',
+                title: l.distanceTravelled,
                 value:
                     '${distance!.toStringAsFixed(1).replaceAll('.', ',')} km',
               ),
-              ListRow(title: 'Points enregistrés', value: '${points.length}'),
+              ListRow(title: l.pointsRecorded, value: '${points.length}'),
             ],
           ],
         ),
@@ -802,7 +803,10 @@ class _AgentPin extends StatelessWidget {
     final hasPhoto = agent.avatarVersion != null;
     return Semantics(
       button: true,
-      label: '${agent.name}, ${agentAlert(agent)}',
+      label: L.of(context).agentWithAlert(
+        agent.name,
+        agentAlert(agent, L.of(context)),
+      ),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,
@@ -851,6 +855,7 @@ class MapZoomControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final scheme = Theme.of(context).colorScheme;
     Widget button(IconData icon, String label, double delta) => Semantics(
       button: true,
@@ -872,9 +877,9 @@ class MapZoomControls extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          button(Icons.add_rounded, 'Zoomer', 1),
+          button(Icons.add_rounded, l.zoomIn, 1),
           Container(width: 26, height: 0.5, color: scheme.outlineVariant),
-          button(Icons.remove_rounded, 'Dézoomer', -1),
+          button(Icons.remove_rounded, l.zoomOut, -1),
         ],
       ),
     );

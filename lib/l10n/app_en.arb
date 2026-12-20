@@ -1,0 +1,3640 @@
+{
+  "@@locale": "en",
+  "language": "Language",
+  "languageSubtitle": "French or English",
+  "languageFrench": "French",
+  "languageEnglish": "English",
+  "appearance": "Appearance",
+  "navDay": "Day",
+  "navMissions": "Missions",
+  "navOutlets": "Points of sale",
+  "navVan": "Van",
+  "navProfile": "Profile",
+  "navTeam": "Team",
+  "navMap": "Map",
+  "navRequests": "Requests",
+  "retry": "Try again",
+  "logout": "Sign out",
+  "offlineSaved": "Offline · Data saved on your phone",
+  "offlineSince": "Offline · Data from your last connection ({when})",
+  "whenYesterday": "yesterday at {time}",
+  "whenDate": "on {date} at {time}",
+  "suspendedTitle": "Access suspended",
+  "suspendedBody": "{org}’s subscription is suspended. Your location is no longer shared. Contact your manager.",
+  "pendingTitle": "Account pending",
+  "pendingTitleRejected": "Registration not accepted",
+  "pendingBody": "{org}’s registration is being reviewed by the publisher. You’ll get access as soon as it’s approved.",
+  "pendingBodyRejected": "{org}’s registration was not accepted by the publisher.",
+  "logoutConfirmTitle": "Sign out?",
+  "logoutPendingWarning": "{count, plural, one{Warning: one item hasn’t been sent yet and will be lost. Reconnect to the network before signing out.} other{Warning: {count} items haven’t been sent yet and will be lost. Reconnect to the network before signing out.}}",
+  "logoutNormal": "You’ll need to enter your number and password again.",
+  "photoTitle": "Profile photo",
+  "photoTake": "Take a photo",
+  "photoGallery": "Choose from gallery",
+  "photoRemove": "Remove photo",
+  "photoRemoved": "Photo removed",
+  "photoUpdated": "Photo updated",
+  "photoDenied": "Access to the camera or photos was denied. Allow it in your phone settings.",
+  "changePhoto": "Change profile photo",
+  "roleTeamLead": "Team lead",
+  "roleAgent": "Field agent",
+  "myActivity": "My activity",
+  "myWeek": "My week",
+  "myWeekSub": "Hours, goal and forms",
+  "myStats": "My statistics",
+  "myStatsSub": "My forms, sales, stockouts and prices",
+  "myEarnings": "My earnings",
+  "teamEarnings": "Team earnings",
+  "security": "Safety",
+  "settingsHeader": "Settings",
+  "myAccount": "My account",
+  "myAccountSub": "Details, password, lock",
+  "notifications": "Notifications",
+  "help": "Help",
+  "helpSub": "Discover the app, contact {org}",
+  "themeAuto": "Automatic",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "myTeam": "My team",
+  "teamNoLead": "No lead assigned",
+  "teamLead": "Lead: {name}",
+  "myInfo": "My details",
+  "phoneFooter": "Your number is used to sign in: only your organization can change it.",
+  "personalInfo": "Personal details",
+  "phoneLabel": "Phone",
+  "passwordLabel": "Password",
+  "privacy": "Privacy",
+  "pauseIncluded": ", breaks included",
+  "pauseExcluded": ", excluding breaks",
+  "privacyFooter": "Your location is shared with {org} only during your workday{pause}. Tracking stops as soon as you end the day.",
+  "locationSharing": "Location sharing",
+  "onDuty": "On duty",
+  "discoverApp": "Discover the app",
+  "discoverAppSub": "The main screens in a few pages",
+  "myOrg": "My organization",
+  "callOrg": "Call the organization",
+  "notificationsTitle": "Notifications",
+  "noNotifications": "No notifications",
+  "fieldRequired": "Required field",
+  "accountInfoTitle": "Information",
+  "identity": "Identity",
+  "accountNameFooter": "Your name is shown to your manager and your organization.",
+  "firstName": "First name",
+  "lastName": "Last name",
+  "contactHeader": "Contact",
+  "emailLabel": "Email",
+  "emailInvalid": "Invalid email",
+  "profileUpdated": "Profile updated",
+  "passwordChanged": "Password changed. Your other devices have been signed out.",
+  "currentPasswordWrong": "Current password is incorrect",
+  "currentPasswordHeader": "Current password",
+  "currentLabel": "Current",
+  "enterCurrentPassword": "Enter your current password",
+  "newPasswordHeader": "New password",
+  "newLabel": "New",
+  "passwordMinChars": "{count} characters minimum",
+  "@passwordMinChars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordChooseDifferent": "Choose a different password",
+  "confirmLabel": "Confirm",
+  "passwordMismatch": "The two entries do not match",
+  "ruleDifferent": "Different from current password",
+  "ruleMatch": "The two entries match",
+  "passwordLogoutNote": "Your other devices will be signed out. You stay signed in on this one.",
+  "teamWarnNoGroup": "You are not attached to any group: your zones and your group's missions will appear as soon as your organization adds you.",
+  "teamWarnGroupNoZone": "Your group has no zone yet. Contact your team lead.",
+  "teamWarnNoZone": "No zone is open to you yet. Contact your team lead.",
+  "callContact": "Call {name}",
+  "@callContact": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsappContact": "WhatsApp {name}",
+  "@whatsappContact": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loadingShort": "Loading…",
+  "teamOffline": "Team unavailable offline",
+  "groupLabel": "Group",
+  "noneMasc": "None",
+  "membersCount": "{count,plural, one{{count} agent} other{{count} agents}}",
+  "@membersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notAssigned": "Not assigned",
+  "myZones": "My zones",
+  "myZone": "My zone",
+  "noneFem": "None",
+  "myGroup": "My group",
+  "myLead": "My team lead",
+  "updateRequiredTitle": "Update required",
+  "updateUnsupportedPlain": "This version of the app ({current}) is no longer supported.",
+  "@updateUnsupportedPlain": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "updateUnsupportedWithVersion": "This version of the app ({current}) is no longer supported: install version {version} or newer.",
+  "@updateUnsupportedWithVersion": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateOfflineData": "Your days and forms saved on the phone will be sent after the update.",
+  "updateDownload": "Download the update",
+  "updateAskLink": "Ask your organization for the link to the new version.",
+  "updateAvailableShort": "Version {version} available.",
+  "@updateAvailableShort": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Update",
+  "updateWhatsNew": "What’s new",
+  "updateNewVersion": "Version {version}",
+  "@updateNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateRecommended": "A recommended update is available. Install it as soon as possible.",
+  "updateNewAvailable": "A new version of the app is available.",
+  "later": "Later",
+  "pushGiveRejectReason": "Give the reason for the refusal.",
+  "pushZoneApproved": "Zone request approved.",
+  "pushStayInformed": "Stay informed",
+  "pushPointRequests": "Your team's zone requests, to approve directly from the notification.",
+  "pushPointAlerts": "Alerts: lateness, leaving the zone, GPS turned off.",
+  "pushPointAnswers": "The answer to your zone requests.",
+  "pushPointMissions": "New missions and forms to correct.",
+  "pushPointMessages": "Messages and payments, even when the app is closed.",
+  "pushEnable": "Enable notifications",
+  "openSettings": "Open settings",
+  "understood": "Got it",
+  "see": "View",
+  "daysPlural": "{count,plural, one{{count} day} other{{count} days}}",
+  "@daysPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formsPlural": "{count,plural, one{{count} form} other{{count} forms}}",
+  "@formsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formsSentPlural": "{count,plural, one{{count} form sent} other{{count} forms sent}}",
+  "@formsSentPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rejectedPlural": "{count,plural, one{{count} rejected} other{{count} rejected}}",
+  "@rejectedPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locBlockedTitle": "Location blocked by the browser",
+  "locBlockedWebMsg": "Allow location for this site: tap the padlock to the left of the address, then “Location” → Allow. Then reload the page.",
+  "locEnableTitle": "Turn on location",
+  "locServiceDisabledMsg": "The phone’s location is turned off. Turn it on to start your day.",
+  "locDeniedTitle": "Permission denied",
+  "locDeniedMsg": "Allow location access in the app settings to start your day.",
+  "locShareTitle": "Sharing your location",
+  "locShareWithPause": "Your location is shared with {structure} only during your day, breaks included.",
+  "@locShareWithPause": {
+    "placeholders": {
+      "structure": {
+        "type": "String"
+      }
+    }
+  },
+  "locShareNoPause": "Your location is shared with {structure} only during your day, outside breaks.",
+  "@locShareNoPause": {
+    "placeholders": {
+      "structure": {
+        "type": "String"
+      }
+    }
+  },
+  "locTrackingStops": "Tracking stops as soon as you end your day.",
+  "locWebNote": "Web version: location is only shared while this page stays open and the screen is on. For tracking with the screen off, use the mobile app.",
+  "locNotifNote": "A notification stays visible while tracking is active.",
+  "locAllowContinue": "Allow and continue",
+  "zoneConfirmed": "Zone {name} confirmed",
+  "@zoneConfirmed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "zoneRequestSent": "Request sent: your manager must approve zone {name}",
+  "@zoneRequestSent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "zoneWhereToday": "Where are you working today?",
+  "zoneChooseWithPlaces": "Choose a zone that still has places.",
+  "zoneNoGroup": "You are not attached to any group. Contact your manager to get zones.",
+  "zoneNoneAssigned": "No zone is assigned to you right now.",
+  "zonePlacesUnlimited": "Unlimited places",
+  "zoneFull": "Full",
+  "zonePlacesLeft": "{count,plural, one{{count} place left of {capacity}} other{{count} places left of {capacity}}}",
+  "@zonePlacesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "zoneSemCurrent": ", your current zone",
+  "zoneValidationPossible": " · approval possible",
+  "zoneNoMission": "No mission in this zone",
+  "goalManual": "Approval by your lead",
+  "goalTotal": "{value} in total",
+  "@goalTotal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "goalForms": "{value} forms",
+  "@goalForms": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "objective": "Objective",
+  "toReach": "To reach",
+  "progress": "Progress",
+  "progressValue": "{current} of {target} · {percent}%",
+  "@progressValue": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "dueDate": "Due date",
+  "formToFill": "Form to fill in",
+  "zoneStartHint": "Choose this zone then start your day to send your forms.",
+  "outsideZoneSince": "Outside {zone} for {since}",
+  "@outsideZoneSince": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      },
+      "since": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideZoneDistance": ", {meters} away",
+  "@outsideZoneDistance": {
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "leadWarnedYes": "Your manager has been notified.",
+  "leadWarnedNo": "Your manager will be notified after {minutes} min.",
+  "@leadWarnedNo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "positionWaiting": "Waiting for location",
+  "outsideSince": "Outside the zone for {since}",
+  "@outsideSince": {
+    "placeholders": {
+      "since": {
+        "type": "String"
+      }
+    }
+  },
+  "inYourZone": "Inside your zone",
+  "zoneCardSemantics": "My zone, {zone}: {label}. Open the map",
+  "@zoneCardSemantics": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "noZoneToday": "No zone for today",
+  "recenter": "Recenter",
+  "mapStyle": "Map style",
+  "weekShortcutSummary": "{hours} · {days} · {forms}",
+  "@weekShortcutSummary": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      },
+      "forms": {
+        "type": "String"
+      }
+    }
+  },
+  "weekPrevious": "Previous week",
+  "weekNext": "Next week",
+  "thisWeek": "This week",
+  "weekWorkedTime": "TIME WORKED",
+  "weekNoDay": "no day",
+  "weekOfTarget": "of {hours} target",
+  "@weekOfTarget": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "weekObjectivePct": "{days,plural, one{{percent}% of the target for your {days} day worked ({perDay} per day)} other{{percent}% of the target for your {days} days worked ({perDay} per day)}}",
+  "@weekObjectivePct": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "perDay": {
+        "type": "String"
+      }
+    }
+  },
+  "daysLabel": "Days",
+  "workedHint": "worked",
+  "formsLabel": "Forms",
+  "sentHint": "sent",
+  "averageLabel": "Average",
+  "perDayHint": "per day",
+  "weekMissionsHeader": "My missions this week",
+  "dayByDay": "Day by day",
+  "weekSameAsPrevious": "Same as the previous week",
+  "weekVsPrevious": "{delta} compared with the previous week",
+  "@weekVsPrevious": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "weekHoursSemantics": "Hours per day: {list}",
+  "@weekHoursSemantics": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursPerDay": "Hours per day",
+  "objectiveHours": "Target {hours}",
+  "@objectiveHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "myDay": "My day",
+  "trackingInterrupted": "Tracking interrupted for {duration} (page left or screen off). It has resumed.",
+  "@trackingInterrupted": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "startNeedLocation": "Location access is required to start the day.",
+  "dayResumed": "Day resumed: your time continues.",
+  "dayStarted": "Day started. Good luck!",
+  "endDayTitle": "End the day?",
+  "endDayMessage": "Sharing your location stops and your place in the zone is freed.",
+  "endDayConfirm": "End my day",
+  "dayEnded": "Day ended. Thank you!",
+  "pauseStarted": "Break started",
+  "resumeGood": "Welcome back!",
+  "dayActive": "Day in progress",
+  "dayPaused": "Paused",
+  "dayInterrupted": "Day interrupted",
+  "dayNotStarted": "Day not started",
+  "dayReadyToStart": "Ready to start",
+  "workedSemantics": "Time worked: {worked} of {target}",
+  "@workedSemantics": {
+    "placeholders": {
+      "worked": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "ofTarget": "of {target}",
+  "@ofTarget": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyWorkedToday": "Already worked today",
+  "endedAtResumeZone": "Ended at {time}. Choose your zone to resume it.",
+  "@endedAtResumeZone": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "endedAtNoCount": "Ended at {time}. The break does not count.",
+  "@endedAtNoCount": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayObjective": "Day’s goal",
+  "fieldTime": "{target} in the field",
+  "@fieldTime": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseZoneToStart": "Choose your zone to begin.",
+  "startWhenInZone": "Start when you reach your zone.",
+  "metricStart": "Start",
+  "metricPauses": "Breaks",
+  "metricRemaining": "Remaining",
+  "gpsOffTitle": "Location not shared",
+  "gpsUnavailable": "GPS unavailable",
+  "toCheck": "To check",
+  "batterySaver": "Battery saver",
+  "trackingLight": "Reduced tracking · {pct}%",
+  "@trackingLight": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "positionShared": "Location shared",
+  "searching": "Searching…",
+  "offline": "Offline",
+  "pendingWaiting": "{count} pending",
+  "@pendingWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataKept": "Data saved",
+  "sending": "Sending",
+  "dataSent": "Data sent",
+  "upToDate": "Up to date",
+  "trackingHeader": "Tracking",
+  "webTrackingFooter": "Web version: keep this page open and the screen on during your day. For tracking with the screen off, use the mobile app.",
+  "zoneOfDay": "Today’s zone",
+  "yourZone": "your zone",
+  "keepZonePending": "You keep {zone} while waiting for your manager’s reply.",
+  "@keepZonePending": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "managerNotifiedDecision": "Your manager has been notified. The decision will appear here.",
+  "zoneRequested": "Zone requested",
+  "zoneWord": "Zone",
+  "awaitingApproval": "Awaiting approval",
+  "change": "Change",
+  "cancelRequest": "Cancel the request",
+  "messageLabel": "Message",
+  "closeMessage": "Close the message",
+  "pause": "Pause",
+  "endLabel": "End",
+  "resumeLabel": "Resume",
+  "approvalPending": "Approval pending",
+  "chooseMyZone": "Choose my zone",
+  "mobileOnlyNote": "Your organization requires continuous tracking, even with the screen off: start your day from the PerformX mobile app.",
+  "startOnMobile": "Day to start on the mobile app",
+  "resumeMyDay": "Resume my day",
+  "startMyDay": "Start my day",
+  "measureStock": "Stock",
+  "measurePrice": "Sale price",
+  "measureSold": "Sold",
+  "measureLosses": "Losses",
+  "measureOrdered": "Ordered",
+  "fieldYes": "Yes",
+  "fieldNo": "No",
+  "photoAttached": "Photo attached",
+  "productsReadCount": "{n,plural, one{{n} product recorded} other{{n} products recorded}}",
+  "@productsReadCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rupturesSuffix": " · {n,plural, one{{n} out of stock} other{{n} out of stock}}",
+  "@rupturesSuffix": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "readingsDone": "{done,plural, one{{done}/{total} recorded} other{{done}/{total} recorded}}",
+  "@readingsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "readAtLeastOne": "Record at least one product",
+  "noProductToRead": "No product to record: the catalog is empty.",
+  "searchProduct": "Search a product",
+  "competitor": "Competitor",
+  "competitorTag": "competitor",
+  "aiSuggested": "Suggested by AI, to check",
+  "present": "In stock",
+  "outOfStock": "Out of stock",
+  "outOfStockLong": "Out of stock",
+  "byPackaging": "By {name}",
+  "@byPackaging": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneUnitLess": "One {unit} less",
+  "@oneUnitLess": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "oneUnitMore": "One {unit} more",
+  "@oneUnitMore": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "answers": "Answers",
+  "noPhoto": "No photo.",
+  "productFallback": "Product",
+  "unitFallback": "Unit",
+  "noProductRead": "No product recorded.",
+  "newMission": "New mission",
+  "missionsInProgress": "{count} in progress",
+  "@missionsInProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "segmentOpen": "In progress ({count})",
+  "@segmentOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "segmentDone": "Completed ({count})",
+  "@segmentDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMissionInFilter": "No mission in this filter.",
+  "noMissionDone": "No completed mission.",
+  "noMissionOpen": "No mission in progress.\nYour missions will appear here.",
+  "statusTodo": "To do",
+  "statusInProgress": "In progress",
+  "statusAchieved": "Reached",
+  "statusFailed": "Failed",
+  "inMyZone": "In my zone",
+  "toDoIn": "To do in {zone}",
+  "@toDoIn": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "noMissionInZoneToday": "No mission in your zone today",
+  "otherZones": "Other zones",
+  "toDoInLow": "to do in {zones}",
+  "@toDoInLow": {
+    "placeholders": {
+      "zones": {
+        "type": "String"
+      }
+    }
+  },
+  "deactivated": "Deactivated",
+  "personal": "Personal",
+  "managerApproval": "Manager approval",
+  "xOfY": "{current} of {target}",
+  "@xOfY": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "beforeDate": "before {date}",
+  "@beforeDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "missionSemantics": "{title}, {status}, {percent}%",
+  "@missionSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "scopeAll": "All",
+  "scopeMine": "Mine",
+  "scopeContributed": "My contributions",
+  "rejectionDayRequired": "Start your day in the mission's zone, then resend it.",
+  "rejectionWrongZone": "Resend it during a day in one of the mission's zones.",
+  "rejectionInvalidForm": "Fix the flagged fields then resend it.",
+  "rejectionMissionClosed": "The mission is closed: it can no longer be sent. Delete it.",
+  "rejectionNotFound": "The mission is no longer available to you. Delete it.",
+  "rejectionVisitFormNotAllowed": "This form is no longer offered for visits. Delete it.",
+  "rejectionTooFar": "Go back to the outlet, then resend it.",
+  "rejectionDefault": "Fix it then resend it, or delete it.",
+  "rejectedFormsBanner": "{n,plural, one{{n} rejected form: fix or delete.} other{{n} rejected forms: fix or delete.}}",
+  "@rejectedFormsBanner": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noRejectedForm": "No rejected form.",
+  "rejectedFormsTitle": "Rejected forms",
+  "rejectedFormsIntro": "The server did not accept them. They are kept on your phone until you fix or delete them.",
+  "submittedAtOn": "Entered on {date} at {time}",
+  "@submittedAtOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectedWord": "Rejected",
+  "deleteLabel": "Delete",
+  "correctLabel": "Fix",
+  "newOutlet": "New point of sale",
+  "myRoute": "My route ({count} to visit)",
+  "@myRoute": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notYetVisited": "Not yet visited",
+  "toVisit": "To visit",
+  "visitedCount": "Visited ({count})",
+  "@visitedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listView": "List",
+  "mapView": "Map",
+  "noVisitYet": "No visit yet: tap \"Visit\" at the top of the sheet.",
+  "allVisited": "All outlets have been visited. Well done!",
+  "visitsCount": "{n,plural, one{{n} visit} other{{n} visits}}",
+  "@visitsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dateAtTime": "{date} at {time}",
+  "@dateAtTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "toLocate": "To locate",
+  "saveLabel": "Save",
+  "createLabel": "Create",
+  "choose": "Choose",
+  "editMission": "Edit mission",
+  "chooseAtLeastOneZone": "Choose at least one zone where the mission takes place",
+  "chooseFormType": "Choose the form type",
+  "chooseGroup": "Choose the group",
+  "chooseAgent": "Choose the agent",
+  "chooseSumField": "Choose the field to sum",
+  "missionCreated": "Mission created: the team sees it right away",
+  "missionUpdated": "Mission updated",
+  "dueHelp": "Mission due date",
+  "missionWord": "Mission",
+  "titleLabel": "Title",
+  "giveTitle": "Give a title",
+  "instructions": "Instructions",
+  "formWord": "Form",
+  "formFooter": "Agents fill in this form at each visit or action.",
+  "typeLabel": "Type",
+  "formTypeTitle": "Form type",
+  "forWhom": "For whom",
+  "footerGroup": "Team goal: all agents in the group contribute to it.",
+  "footerOpen": "Any agent who chooses one of its zones can contribute.",
+  "footerAgent": "Only this agent sees the mission.",
+  "assignGroup": "A group",
+  "assignAgent": "An agent",
+  "assignOpen": "Open",
+  "agentLabel": "Agent",
+  "whereLabel": "Where",
+  "whereFooter": "The agent sees the mission by choosing one of these zones and sends forms there.",
+  "zonesOffline": "Zones unavailable offline",
+  "noZoneForChoice": "No zone available for this choice",
+  "methodFixedFooter": "The calculation method cannot change once the mission is created.",
+  "manualFooter": "You declare the mission reached or failed yourself.",
+  "autoFooter": "Progress is computed automatically from accepted forms.",
+  "measure": "Measure",
+  "measureTitle": "Progress measure",
+  "sumField": "Summed field",
+  "sumFieldTitle": "Field to sum",
+  "totalTarget": "Target total",
+  "positiveTarget": "Enter a positive target",
+  "removeDueDate": "Remove the due date",
+  "noFormType": "No form type: ask the administrator to create one.",
+  "methodCount": "Number of forms",
+  "methodFieldSum": "Sum of a field",
+  "methodManual": "Approval by the lead",
+  "aiPrefilled": "{count,plural, one{{count} product pre-filled by AI: check the reading.} other{{count} products pre-filled by AI: check the reading.}}",
+  "@aiPrefilled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "discardDraftTitle": "Clear the draft?",
+  "discardDraftMsg": "The entered values and photos taken will be lost.",
+  "discard": "Clear",
+  "completeFlagged": "Complete the flagged fields.",
+  "formSent": "Form sent.",
+  "formSavedOffline": "Form saved on the phone. It will be sent as soon as the network returns.",
+  "correctForm": "Fix the form",
+  "visitWord": "Visit",
+  "newForm": "New form",
+  "rejectedReason": "Rejected: {reason}",
+  "@rejectedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "draftResumed": "Draft resumed ({ago}).",
+  "@draftResumed": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "requiredFieldsDraft": "Fields marked * are required. Your input is saved as a draft as you go.",
+  "requiredFields": "Fields marked * are required.",
+  "noFieldToFill": "No field to fill in: save to confirm your visit.",
+  "enterNumber": "Enter a number",
+  "unsupportedField": "\"{label}\": field not yet supported by this version of the app. Update it to fill it in.",
+  "@unsupportedField": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseDate": "Choose a date",
+  "analysisSlow": "The analysis is taking time: the photo will be analyzed after the visit is sent.",
+  "analysisOffline": "No network: the photo will be analyzed after the visit is sent.",
+  "cameraUnavailable": "Camera unavailable: allow it in the phone settings.",
+  "photoRequired": "Photo required",
+  "photoTakenOpen": "Photo taken, open full size",
+  "photoTaken": "Photo taken",
+  "takenAt": "Taken at {time}",
+  "@takenAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "accuracySuffix": ", location within {meters} m",
+  "@accuracySuffix": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "takenAtNoGps": "Taken at {time}, without location (GPS unavailable)",
+  "@takenAtNoGps": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "retake": "Retake",
+  "removeLabel": "Remove",
+  "locating": "Locating…",
+  "takePhoto": "Take the photo",
+  "measuringPosition": "Measuring position…",
+  "outletWord": "Outlet",
+  "positionWillSave": "Its location will be saved with your visit.",
+  "positionNotFound": "Location not found: turn on location to compute the route.",
+  "tooFarMsg": "You are {distance} away: get closer ({radius} m at most).",
+  "@tooFarMsg": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "radius": {
+        "type": "int"
+      }
+    }
+  },
+  "onSiteMsg": "You are on site ({distance} away).",
+  "@onSiteMsg": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "refresh": "Refresh",
+  "outletStatusTitle": "Outlet status",
+  "outletStatusHint": "Change it if the situation has evolved (e.g. first order: active customer).",
+  "outletComment": "Comment about the outlet (optional)",
+  "aiAnalyzing": "AI is analyzing the shelf… You can keep filling in the visit.",
+  "shelfScore": "Shelf score: {score} / 100",
+  "@shelfScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "aiReadingPrefilled": "Product reading pre-filled by AI: check it before saving.",
+  "aiUnavailable": "AI unavailable",
+  "noAnalysis": "No analysis: {reason}.",
+  "@noAnalysis": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisFailed": "The analysis failed: fill in the reading yourself.",
+  "analyzeShelf": "Analyze the shelf with AI",
+  "rerunAnalysis": "Rerun the analysis",
+  "aiExplain": "AI spots products, counts facings and reads prices: the reading is pre-filled.",
+  "editLabel": "Edit",
+  "editSubtitle": "Title, instructions, target, due date",
+  "declareReached": "Mark reached",
+  "declareFailed": "Mark failed",
+  "deactivate": "Deactivate",
+  "reactivate": "Reactivate",
+  "deactivateSub": "Agents no longer see it; nothing is lost",
+  "reactivateSub": "Agents see it again",
+  "deleteMission": "Delete the mission",
+  "missionReachedQ": "Mission reached?",
+  "missionFailedQ": "Mission failed?",
+  "reachedMsg": "The team will be notified and the mission will move to \"Completed\".",
+  "failedMsg": "The mission will be closed as not reached.",
+  "deleteMissionQ": "Delete the mission?",
+  "deleteMissionMsg": "Deletion is permanent. If forms have already been sent, deactivate it instead.",
+  "missionDeleted": "Mission deleted",
+  "missionMarkedReached": "Mission marked reached",
+  "missionMarkedFailed": "Mission marked failed",
+  "missionDeactivated": "Mission deactivated",
+  "missionReactivated": "Mission reactivated",
+  "hasDependencies": "Forms have already been received: deactivate the mission instead of deleting it.",
+  "manageMission": "Manage the mission",
+  "teamGoal": "Team goal",
+  "overview": "Overview",
+  "myForms": "My forms",
+  "methodFooterCount": "Each form sent counts as 1.",
+  "methodFooterSum": "The entered amounts are added up.",
+  "methodFooterOutlets": "Each outlet visited counts once, on site only.",
+  "methodFooterManual": "Your manager confirms the goal is reached.",
+  "progressSemantics": "Progress: {percent}%",
+  "@progressSemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "manualLabel": "manual",
+  "outletsToVisit": "Outlets to visit",
+  "outletsOfMission": "Outlets of the mission",
+  "visitedOfTotal": "{current,plural, one{{current} visited of {target}} other{{current} visited of {target}}}",
+  "@visitedOfTotal": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "details": "Details",
+  "validation": "Validation",
+  "zonesLabel": "Zones",
+  "remuneration": "Pay",
+  "ownToMission": "Specific to the mission",
+  "earningsHeader": "What this mission pays",
+  "earningsFooterMission": "Terms specific to this mission. Your earnings for the period are in \"My earnings\".",
+  "earningsFooterType": "Terms of the mission type. Your earnings for the period are in \"My earnings\".",
+  "earningsFooterGrid": "According to your pay grid. Your earnings for the period are in \"My earnings\".",
+  "perAcceptedForm": "Per accepted form",
+  "commission": "Commission",
+  "commissionValue": "{pct}% of amounts",
+  "@commissionValue": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "bonusAt": "Bonus at {threshold}% of the goal",
+  "@bonusAt": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "formsUnit": "{count,plural, one{form} other{forms}}",
+  "@formsUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myContribution": "My contribution",
+  "contributionEmpty": "Your approved forms will count here.",
+  "shareOfTeam": "{share}% of the team's progress",
+  "@shareOfTeam": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "contributions": "Contributions",
+  "tapAgentToSee": "Tap an agent to see their forms.",
+  "formRejected": "Form rejected, the agent has been notified",
+  "closeAll": "Collapse all",
+  "openAll": "Expand all",
+  "pendingToSend": "Waiting to send",
+  "enteredAt": "Entered at {time}",
+  "@enteredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pending": "Pending",
+  "noFormForFilters": "No form for these filters.",
+  "noFormYet": "No form yet.",
+  "clearFilters": "Clear filters",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "allAgents": "All agents",
+  "period": "Period",
+  "allStatuses": "All statuses",
+  "statusValid": "Valid",
+  "statusRejected": "Rejected",
+  "statusLabel": "Status",
+  "formSingular": "Form",
+  "rejectThisForm": "Reject this form",
+  "rejectForm": "Reject the form",
+  "rejectFormMsg": "It will no longer count toward progress. The agent will see the reason.",
+  "reason": "Reason",
+  "reasonHint": "e.g. duplicate visit",
+  "reject": "Reject",
+  "cancel": "Cancel",
+  "fixAndResend": "Fix and resend",
+  "deleteThisForm": "Delete this form",
+  "missionClosed": "This mission is closed: it no longer accepts forms.",
+  "missionExpired": "This mission's deadline has passed: it no longer accepts forms.",
+  "missionOtherZone": "This mission takes place in: {zones}. Today you are working in another zone.",
+  "@missionOtherZone": {
+    "placeholders": {
+      "zones": {
+        "type": "String"
+      }
+    }
+  },
+  "startDayToSend": "Start your day to send a form.",
+  "startDayToSendIn": "Start your day in {zones} to send a form.",
+  "@startDayToSendIn": {
+    "placeholders": {
+      "zones": {
+        "type": "String"
+      }
+    }
+  },
+  "visitOutlet": "Visit an outlet",
+  "resumeDraft": "Resume my draft",
+  "draftStarted": "Draft started {ago} · {filled,plural, one{{filled} field filled} other{{filled} fields filled}}",
+  "@draftStarted": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      },
+      "filled": {
+        "type": "int"
+      }
+    }
+  },
+  "outletStatusNew": "New",
+  "outletStatusProspect": "Prospect",
+  "outletStatusActive": "Active client",
+  "outletStatusInactive": "Inactive",
+  "outletStatusClosed": "Closed",
+  "neverVisited": "Never visited",
+  "visitedToday": "Visited today",
+  "openLarge": "open large",
+  "photoNotLoaded": "Photo not loaded, tap to retry",
+  "tapToRetry": "Tap to retry",
+  "overdue": "Overdue",
+  "nothingYet": "Nothing yet.",
+  "seeAll": "See all",
+  "noVisitFormYet": "No visit form has been set up yet. Ask your administrator to choose them (website: Points of sale → ⋯ → Visit forms).",
+  "whichFormToFill": "Which form to fill in?",
+  "visitedDaysAgo": "Visited {days}d ago",
+  "@visitedDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "addWord": "Add",
+  "clearWord": "Clear",
+  "allWord": "All",
+  "outletSearchHint": "Name, manager, phone, landmark",
+  "teamStats": "Team statistics",
+  "teamStatsSub": "Team forms, sales, stockouts and prices",
+  "competitorProductsReported": "Reported competitor products",
+  "competitorAbsentHint": "A competitor missing from the catalogue? Report it",
+  "noOutletMatch": "No point of sale matches",
+  "noOutlet": "No point of sale",
+  "changeSearchOrFilter": "Change the search or filter.",
+  "addOutletHint": "Tap “Add” in front of a shop to register it with its location.",
+  "outletNotSaved": "“{name}” could not be saved",
+  "@outletNotSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "anotherOutletSend": "It’s another shop: send",
+  "outletCountSubtitle": "{count,plural, one{{count} point of sale} other{{count} points of sale}}",
+  "@outletCountSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outletsOverdueSub": "{count,plural, one{{count} point of sale overdue for a visit} other{{count} points of sale overdue for a visit}}",
+  "@outletsOverdueSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingOutletsWaiting": "{count,plural, one{{count} record waiting to be sent: it will go out when the network returns.} other{{count} records waiting to be sent: they will go out when the network returns.}}",
+  "@pendingOutletsWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myRouteTitle": "My route",
+  "noOverdueOutlet": "None of your points of sale are overdue for a visit. Well done!",
+  "allMissionOutletsVisited": "All the points of sale for this mission have been visited.",
+  "stopsCount": "{count,plural, one{{count} stop} other{{count} stops}}",
+  "@stopsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routeWalkVisit": "About {travel} of walking and {visit} of visits",
+  "@routeWalkVisit": {
+    "placeholders": {
+      "travel": {
+        "type": "String"
+      },
+      "visit": {
+        "type": "String"
+      }
+    }
+  },
+  "routeClosest": "The {shown} closest of {total} to visit.",
+  "@routeClosest": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "openInGoogleMaps": "Open the route in Google Maps",
+  "googleMapsFirst10": "Google Maps shows the first 10 stops.",
+  "atDistance": "at {d}",
+  "@atDistance": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "visitVerb": "Visit",
+  "distancesAsCrow": "Straight-line distances: the actual route is a little longer.",
+  "stopSemantics": "Stop {order}: {name}",
+  "@stopSemantics": {
+    "placeholders": {
+      "order": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storefrontOf": "Storefront of {name}",
+  "@storefrontOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "outOfZoneWord": "Out of zone",
+  "sinceDate": "since {date}",
+  "@sinceDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sellWord": "Sell",
+  "orderWord": "Order",
+  "callWord": "Call",
+  "competitorWord": "Competitor",
+  "directionsWord": "Directions",
+  "locateWord": "Locate",
+  "locateHint": "To locate: in front of the shop, tap \"Locate\" to save its position.",
+  "informationWord": "Information",
+  "managerPhoneLandmark": "Manager, phone, landmark…",
+  "managerWord": "Manager",
+  "phoneWord": "Phone",
+  "landmarkWord": "Landmark",
+  "followedBy": "Followed by",
+  "noManagerZone": "No manager (zone agents)",
+  "addedBy": "Added by",
+  "statusHistory": "Status history",
+  "seeAllHistory": "See all history ({count})",
+  "@seeAllHistory": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commentAdded": "Comment added.",
+  "statusSet": "Status: {label}.",
+  "@statusSet": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "locateFailed": "Location not found: turn on location.",
+  "positionSaved": "Location saved.",
+  "savedOnPhoneQueued": "Saved on the phone: sent when the network returns.",
+  "changeStatusTitle": "Change the status",
+  "currentTag": "(current)",
+  "commentOptional": "Comment (optional)",
+  "commentHintStatus": "E.g. first order placed",
+  "saveWord": "Save",
+  "visitThisOutlet": "Visit this point of sale",
+  "defaultFrequency": "Organisation default frequency",
+  "everyNDays": "Every {days} days",
+  "@everyNDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "visitFrequencySaved": "Visit frequency saved.",
+  "overdueBy": "{late,plural, one{{late} day overdue (every {freq}d)} other{{late} days overdue (every {freq}d)}}",
+  "@overdueBy": {
+    "placeholders": {
+      "late": {
+        "type": "int"
+      },
+      "freq": {
+        "type": "int"
+      }
+    }
+  },
+  "nextVisitBefore": "Next visit before {date} (every {freq}d)",
+  "@nextVisitBefore": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "freq": {
+        "type": "int"
+      }
+    }
+  },
+  "visitFrequency": "Visit frequency",
+  "addedWord": "Added",
+  "noteWord": "Note",
+  "completeMarkedFields": "Complete the marked fields.",
+  "positionNotFoundRefresh": "Location not found: turn on location then tap \"Refresh\".",
+  "savedOnPhoneWillSend": "Saved on the phone: it will be sent when the network returns.",
+  "outletSaved": "Point of sale saved.",
+  "outletAdded": "Point of sale added.",
+  "isItOneOfThese": "Is it one of these?",
+  "similarOutletNearby": "A similar point of sale already exists nearby.",
+  "thatsIt": "That’s the one",
+  "noAnotherShop": "No, it’s another shop",
+  "outletNameLabel": "Point of sale name *",
+  "outletNameHint": "E.g. Awa Shop",
+  "nameRequired": "Name required",
+  "shopType": "Shop type",
+  "whichShopType": "Which shop type?",
+  "shopTypeHint": "E.g. Hardware store",
+  "summaryPhone": "phone",
+  "summaryLandmark": "landmark",
+  "summarySheet": "sheet",
+  "summaryStatus": "status",
+  "managerNameLabel": "Manager name",
+  "managerPhoneLabel": "Manager phone",
+  "landmarkHint": "E.g. opposite the market pharmacy",
+  "saveInFrontHint": "Save in front of the shop: its position is the phone’s.",
+  "moreDetailsOptional": "More details (optional)",
+  "storefront": "Storefront",
+  "photoWord": "Photo",
+  "retakeStorefront": "Retake the storefront photo",
+  "takeStorefront": "Take the storefront photo",
+  "positionNotFoundBare": "Location not found",
+  "positionSavedAccuracy": "Location saved (within {accuracy} m)",
+  "@positionSavedAccuracy": {
+    "placeholders": {
+      "accuracy": {
+        "type": "int"
+      }
+    }
+  },
+  "positionApproxAccuracy": "Approximate location (within {accuracy} m): move to an open area",
+  "@positionApproxAccuracy": {
+    "placeholders": {
+      "accuracy": {
+        "type": "int"
+      }
+    }
+  },
+  "refreshWord": "Refresh",
+  "otherEllipsis": "Other…",
+  "productsCount": "{count,plural, one{{count} product} other{{count} products}}",
+  "@productsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outOfStockCount": "{count} out of stock",
+  "@outOfStockCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noStockout": "no stockout",
+  "readOnDate": "read on {date}",
+  "@readOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "productsRead": "Products read",
+  "readingsOffline": "Readings unavailable offline.",
+  "noReadingYet": "No reading yet: make a visit with a reading form to note product presence, stock and price.",
+  "seeAllProducts": "See the {count} products",
+  "@seeAllProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allCount": "All ({count})",
+  "@allCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outOfStockParen": "Out of stock ({count})",
+  "@outOfStockParen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ourProductsCount": "Our products ({count})",
+  "@ourProductsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "competitorsCount": "Competitors ({count})",
+  "@competitorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noProductHere": "No product here.",
+  "lastVisits": "Last visits",
+  "visitsPlus30": "30+ visits",
+  "lastVisitOn": "last on {date}",
+  "@lastVisitOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "visitPhoto": "Visit photo",
+  "rejectedLower": "rejected",
+  "seeAllVisits": "See all visits",
+  "firstVisitNow": "Make the first visit now?",
+  "firstVisitMessage": "You’re in front of the shop: note the products, stock and prices right now.",
+  "freeVisitForm": "Free visit · {name}",
+  "@freeVisitForm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "visitsHistory": "Visits history",
+  "myVisits": "My visits",
+  "wholeTeam": "The whole team",
+  "youHaventVisited": "You haven’t visited this point of sale yet.",
+  "noVisitYetShort": "No visit yet.",
+  "seeMore": "See more",
+  "readingsCount": "{count,plural, one{{count} product read} other{{count} products read}}",
+  "@readingsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitRejected": "Visit rejected: {reason}",
+  "@visitRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "teamForms": "Team forms",
+  "statsFromForms": "Based on completed forms (visits and missions), field by field.",
+  "noFormInPeriod": "No form sent in the period. Figures appear as soon as the first visits or missions come in.",
+  "acceptedFormsOnly": "Accepted forms only: a rejected form doesn’t count.",
+  "formsCount": "{count,plural, one{{count} form} other{{count} forms}}",
+  "@formsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seeQuestions": "See the {count} questions",
+  "@seeQuestions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seeLess": "See less",
+  "repliesOutOf": "{answered,plural, one{{answered} reply of {total}} other{{answered} replies of {total}}}",
+  "@repliesOutOf": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "average": "average {n}",
+  "@average": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "fromTo": "from {min} to {max}",
+  "@fromTo": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "yesRate": "{rate}% Yes",
+  "@yesRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "yesNoCounts": "Yes {yes} · No {no}",
+  "@yesNoCounts": {
+    "placeholders": {
+      "yes": {
+        "type": "String"
+      },
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "photosCount": "{count,plural, one{{count} photo} other{{count} photos}}",
+  "@photosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "takenOutOf": "{total,plural, one{taken on {total} form} other{taken on {total} forms}}",
+  "@takenOutOf": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "freeAnswers": "Free answers: read them in the visits history.",
+  "stockoutRatio": "stockout {out}/{checked}",
+  "@stockoutRatio": {
+    "placeholders": {
+      "out": {
+        "type": "int"
+      },
+      "checked": {
+        "type": "int"
+      }
+    }
+  },
+  "avgStock": "average stock {q}",
+  "@avgStock": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "avgPrice": "average price {p}",
+  "@avgPrice": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "soldQty": "sold {q}",
+  "@soldQty": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "last7Days": "Last 7 days",
+  "last30Days": "Last 30 days",
+  "salesWord": "Sales",
+  "visitsWord": "Visits",
+  "productsWord": "Products",
+  "fromDeliveredPaid": "Based on delivered or paid orders.",
+  "ourProductsSold": "Our products sold",
+  "fromVisitReadings": "Based on visit readings: what the agent sees in shops, for our products and competitors’.",
+  "noProductReadingPeriod": "No product reading in the period. To track stockouts and prices, make a visit with a form containing a “Per-product reading”.",
+  "resoldByShops": "Resold by shops",
+  "ourProductsShort": "Our products",
+  "competitorsShort": "Competitors",
+  "fromResaleVisit": "Based on resale observed on visits (readings’ “Sold” measure).",
+  "noOrderDeliveredPeriod": "No order delivered or paid in the period: an order counts as a sale once delivered.",
+  "competitorSalesHint": "Competitor sales are tracked with product readings on visits.",
+  "noOwnResale": "No resale of our products recorded in the period.",
+  "noCompetitorResale": "No competitor resale recorded in the period (readings’ “Sold” measure).",
+  "mostOrdered": "Most ordered",
+  "mostSold": "Most sold",
+  "leastOrdered": "Least ordered",
+  "leastSold": "Least sold",
+  "soldWord": "Sold",
+  "deliveredOrPaid": "{count,plural, one{{count} delivered or paid} other{{count} delivered or paid}}",
+  "@deliveredOrPaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectedWord": "Collected",
+  "toCollectAmount": "To collect: {amount}",
+  "@toCollectAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "toDeliverWord": "To deliver",
+  "cancelledWord": "Cancelled",
+  "stockoutRateLabel": "Stockout rate",
+  "percentValue": "{rate}%",
+  "@percentValue": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "outOfReadings": "{a} of {b} readings",
+  "@outOfReadings": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "visitsWithReading": "{n} visits with a reading",
+  "@visitsWithReading": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "resoldOurs": "Resold (our products)",
+  "competitionValue": "Competition: {v}",
+  "@competitionValue": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "lossesWord": "Losses",
+  "unitsOurs": "units (our products)",
+  "currentStockouts": "Current stockouts",
+  "noCurrentStockout": "No current stockout in the period.",
+  "seeStockouts": "See the {count} stockouts",
+  "@seeStockouts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mostOftenOut": "Products most often out of stock",
+  "rateRatio": "{rate}% ({out}/{checked})",
+  "@rateRatio": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "out": {
+        "type": "String"
+      },
+      "checked": {
+        "type": "String"
+      }
+    }
+  },
+  "priceVsCompetition": "Price vs. competition",
+  "usPrice": "Us: {v} FCFA",
+  "@usPrice": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "competitionPrice": "Competition: {v} FCFA",
+  "@competitionPrice": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "samePrice": "Same average price",
+  "wePricier": "We are {pct}% more expensive",
+  "@wePricier": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "weCheaper": "We are {pct}% cheaper",
+  "@weCheaper": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "ourProduct": "Our product",
+  "noSaleDeliveredPaid": "No sale delivered or paid",
+  "soldOfWhichCollected": "{sold} sold, of which {paid} collected",
+  "@soldOfWhichCollected": {
+    "placeholders": {
+      "sold": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "noFormSent": "No form sent",
+  "noStockoutSpotted": "No stockout spotted",
+  "stockoutsSpotted": "{count,plural, one{{count} stockout spotted on shelves} other{{count} stockouts spotted on shelves}}",
+  "@stockoutsSpotted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inBriefDays": "In brief, over {days} days",
+  "@inBriefDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reportProduct": "Report a product",
+  "reportIntro": "A competitor product you see in a shop isn’t in the catalogue? Report it: the administrator adds it, then you can record it during your visits.",
+  "nothingReportedYet": "You haven’t reported anything yet.",
+  "addedToCatalogue": "Added to the catalogue",
+  "notRetained": "Not retained: {reason}",
+  "@notRetained": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "awaitingAdmin": "Awaiting the administrator",
+  "notRetainedShort": "Not retained",
+  "awaitingShort": "Pending",
+  "reportPrefix": "Report · {name}",
+  "@reportPrefix": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportSavedQueued": "Report saved on the phone: sent when the network returns.",
+  "thanksAdminReview": "Thank you! The administrator will review it.",
+  "alreadyInCatalogue": "{label} is already in the catalogue: no need to report it. Record it during your visits (presence, stock, price).",
+  "@alreadyInCatalogue": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "gotItWord": "Got it",
+  "describeCompetitor": "A competitor product missing from the catalogue: describe it, the administrator will add it.",
+  "seenAtShop": "Seen at {name}. Describe it, the administrator will add it to the catalogue.",
+  "@seenAtShop": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productNameLabel": "Product name *",
+  "productNameHint": "E.g. Youzou Cola",
+  "newFormatOf": "New format of {name}",
+  "@newFormatOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notNewFormat": "It’s not a new format",
+  "formatLabel": "Format",
+  "brandLabel": "Brand",
+  "categoryLabel": "Category",
+  "categoryHint": "E.g. Drinks",
+  "productPhoto": "Product photo",
+  "noteOptional": "Note (optional)",
+  "noteHint": "E.g. sold at 250 FCFA, in high demand",
+  "sendReport": "Send the report",
+  "alreadyInCatalogueQ": "Already in the catalogue: is it one of these?",
+  "otherFormat": "Other format",
+  "noneMatchesNew": "None matches? Continue: it’s a new product.",
+  "signInTitle": "Sign in",
+  "signInSubtitle": "With the phone number and password provided by your organization.",
+  "phoneNumberLabel": "Phone number",
+  "enterYourPhone": "Enter your phone number",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "enterYourPassword": "Enter your password",
+  "signInButton": "Sign in",
+  "forgotPasswordNote": "Forgot your password or no account yet? Your organization creates and resets access.",
+  "appInstalledHome": "PerformX is installed on your home screen.",
+  "installPerformx": "Install PerformX",
+  "installAppIntro": "PerformX will open from your home screen, full screen, like an app.",
+  "installIosStep1": "In Safari, tap Share (the square with an arrow).",
+  "installIosStep2": "Choose “Add to Home Screen”, then “Add”.",
+  "installAndroidStep1": "Open the browser menu (⋮ or ⋯).",
+  "installAndroidStep2": "Choose “Install app” or “Add to Home screen”.",
+  "installCardSub": "On your home screen, like an app",
+  "installLinkLabel": "Install the app on this device",
+  "onboardSkip": "Skip",
+  "onboardNext": "Next",
+  "onboardStart": "Get started",
+  "onboardPageOf": "Page {current} of {total}",
+  "@onboardPageOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardLocationTitle": "Your day, in one tap",
+  "onboardLocationBody": "Start your day in your zone: your location is shared with your team while you work, never outside it.",
+  "onboardMissionsTitle": "Your missions in the field",
+  "onboardMissionsBody": "Check your targets, fill in your forms even without a network, and follow your progress live.",
+  "onboardTeamTitle": "The whole team, in real time",
+  "onboardTeamBody": "Your team lead supports you: zones, alerts and messages reach your phone right away.",
+  "orderStatusTaken": "Taken",
+  "orderStatusDelivered": "Delivered",
+  "orderStatusPaid": "Paid",
+  "orderStatusCancelled": "Cancelled",
+  "orderNoun": "Order",
+  "ordersWord": "Orders",
+  "totalWord": "Total",
+  "alreadyPaid": "Already paid",
+  "remainingToPay": "Still to pay",
+  "markDelivered": "Mark delivered",
+  "deliveredAndPaid": "Delivered and paid",
+  "markPaid": "Mark paid",
+  "cancelOrder": "Cancel the order",
+  "shareReceiptLabel": "Share the receipt",
+  "reorderLabel": "Order again",
+  "historyWord": "History",
+  "reasonHintOrder": "E.g. the customer changed their mind",
+  "theTruck": "the truck",
+  "atLeastOneQty": "Enter the quantity for at least one product.",
+  "validateOrderQ": "Confirm the order?",
+  "validateWord": "Confirm",
+  "validateOrder": "Confirm the order",
+  "orderSavedQueued": "Order saved on the phone: it will be sent when the network is back.",
+  "noPriceListDefined": "No customer type is defined: ask your administrator to set the prices.",
+  "orderNoteHint": "E.g. deliver before noon",
+  "thisOutlet": "this outlet",
+  "noOrderYet": "No order yet.",
+  "noOrderYetHint": "No order yet: tap “Order” at the top of the sheet.",
+  "orderNowStatus": "Order {status}.",
+  "@orderNowStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelledReason": "Cancelled: {reason}",
+  "@cancelledReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "directSaleFrom": "Direct sale from {van}: delivered on the spot.",
+  "@directSaleFrom": {
+    "placeholders": {
+      "van": {
+        "type": "String"
+      }
+    }
+  },
+  "saleRef": "Sale {reference}",
+  "@saleRef": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "quotedComment": "“{comment}”",
+  "@quotedComment": {
+    "placeholders": {
+      "comment": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersWithName": "Orders · {name}",
+  "@ordersWithName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderSavedRef": "Order {reference} saved.",
+  "@orderSavedRef": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "noPriceForType": "No product has a price for the “{type}” type. Ask your administrator to set them.",
+  "@noPriceForType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "reorderIntro": "Reusing {reference}: check the quantities. Prices are today’s.",
+  "@reorderIntro": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "priceListPrompt": "Pricing {type} · enter the quantities to order.",
+  "@priceListPrompt": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "validateMoney": "Confirm · {amount}",
+  "@validateMoney": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "toDeliverN": "{open} to deliver",
+  "@toDeliverN": {
+    "placeholders": {
+      "open": {
+        "type": "int"
+      }
+    }
+  },
+  "lastOnDate": "last on {date}",
+  "@lastOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seeAllOrders": "See all {count} orders",
+  "@seeAllOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderConfirmMsg": "{count, plural, one{{count} product for {money} at {outlet}.} other{{count} products for {money} at {outlet}.}}",
+  "@orderConfirmMsg": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "money": {
+        "type": "String"
+      },
+      "outlet": {
+        "type": "String"
+      }
+    }
+  },
+  "orderGoneRemoved": "{count, plural, one{No longer offered at this outlet, removed: {list}.} other{No longer offered at this outlet, removed: {list}.}}",
+  "@orderGoneRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersCountLabel": "{count, plural, one{{count} order} other{{count} orders}}",
+  "@ordersCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "priceLabel": "Pricing {name}",
+  "@priceLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentCash": "Cash",
+  "paymentMobileMoney": "Mobile money",
+  "paymentBank": "Bank transfer",
+  "vanTabLoads": "Restocks",
+  "vanTabTransfers": "Transfers",
+  "vanTabLosses": "Breakage or loss",
+  "vanTabUnloads": "Returns to depot",
+  "scanColleagueCode": "Scan the colleague’s code",
+  "aimAtCode": "Point at the code shown on the colleague’s phone.",
+  "saleNoun": "Sale",
+  "paymentNoun": "Payment",
+  "returnToDepot": "Return to depot",
+  "loadReceipt": "Load received",
+  "receiptShareText": "Receipt {reference} · {outlet}",
+  "@receiptShareText": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      },
+      "outlet": {
+        "type": "String"
+      }
+    }
+  },
+  "notEnoughInVan": "Not enough “{product}” in the truck: {qty}.",
+  "@notEnoughInVan": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "paidOverTotal": "The amount paid exceeds the total.",
+  "noCreditFullPay": "This customer is not entitled to credit: the sale must be paid in full.",
+  "creditAtMost": "Credit available for this customer: {amount} at most.",
+  "@creditAtMost": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "giveOutOfZoneReason": "Give the reason for this out-of-zone sale.",
+  "validateSaleQ": "Confirm the sale?",
+  "saleAtOutlet": "{money} at {outlet}.",
+  "@saleAtOutlet": {
+    "placeholders": {
+      "money": {
+        "type": "String"
+      },
+      "outlet": {
+        "type": "String"
+      }
+    }
+  },
+  "paidWithMethod": "Paid: {money} ({method}).",
+  "@paidWithMethod": {
+    "placeholders": {
+      "money": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "onCreditSentence": "On credit: {amount}.",
+  "@onCreditSentence": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "validateSale": "Confirm the sale",
+  "saleSavedQueued": "Sale saved on the phone: it will be sent when the network is back.",
+  "saleSavedRef": "Sale {reference} saved.",
+  "@saleSavedRef": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "noVanAssigned": "No truck is assigned to you: you cannot sell directly. Ask your manager.",
+  "noPriceForTypeShort": "No product has a price for the “{type}” type.",
+  "@noPriceForTypeShort": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "outOfSectorNoZone": "Customer outside your area: sale only on the spot, with a reason. Your managers are notified.",
+  "outOfSectorZone": "Customer outside your area (zone {zone}): sale only on the spot, with a reason. Your managers are notified.",
+  "@outOfSectorZone": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "outOfZoneReasonLabel": "Reason for the out-of-zone sale *",
+  "outOfZoneReasonHint": "E.g. urgent stockout, their rep is away",
+  "salePricePrompt": "Pricing {type} · {van}. Enter the quantities sold.",
+  "@salePricePrompt": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "van": {
+        "type": "String"
+      }
+    }
+  },
+  "vanNoProductForClient": "Your truck has no product offered to this customer.",
+  "pricePerUnitVan": "{price} / {unit} · truck: {qty}",
+  "@pricePerUnitVan": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentTotal": "Payment · total {amount}",
+  "@paymentTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidNow": "Paid now",
+  "onCreditAmount": "On credit: {amount}",
+  "@onCreditAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidInFull": "Paid in full",
+  "noCreditForClient": "This customer is not entitled to credit.",
+  "creditAvailable": "Credit available: {amount}",
+  "@creditAvailable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyOwes": " · already owes {amount}",
+  "@alreadyOwes": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sellToClient": "Sell to a customer",
+  "clientName": "Customer name",
+  "theClosest": "Closest",
+  "resultsWord": "Results",
+  "noClientNearby": "None of your customers is nearby. Search by name.",
+  "noClientMatch": "None of your customers matches.",
+  "outOfSectorSale": "Customer from another area? Out-of-zone sale",
+  "creditAndPayments": "Credit and payments",
+  "owesWord": "Owes",
+  "creditPossible": "Credit available",
+  "noCredit": "No credit",
+  "creditLimitLabel": "Limit: {amount}",
+  "@creditLimitLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "collectPayment": "Collect a payment",
+  "enterAmountReceived": "Enter the amount received.",
+  "clientOwesOnly": "The customer only owes {amount}: check the amount.",
+  "@clientOwesOnly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentSavedQueued": "Payment saved on the phone: sent when the network is back.",
+  "paymentSavedAmount": "Payment of {amount} saved.",
+  "@paymentSavedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentOf": "Payment from {name}",
+  "@paymentOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "owesSettleOldest": "Owes {amount}: the payment settles their sales, oldest first.",
+  "@owesSettleOldest": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountReceived": "Amount received",
+  "savePayment": "Save the payment",
+  "myVanTitle": "My truck",
+  "noVanHome": "No truck is assigned to you. Ask your manager to assign you one.",
+  "theDepot": "the depot",
+  "outOfZoneSale": "Out-of-zone sale",
+  "vanHistorySub": "Sales, restocks, transfers, breakage, returns",
+  "otherActions": "Other actions",
+  "requestTransfer": "Request a transfer",
+  "loadToConfirm": "Load to confirm",
+  "checkAndConfirm": "Check and confirm",
+  "onCredit": "On credit",
+  "handInCashHint": "Hand the cash to your manager at the end of the day.",
+  "inTheTruck": "In the truck",
+  "truckEmpty": "The truck is empty. Your manager is preparing your load from the depot.",
+  "allSold": "Everything is sold: well done! Your manager can restock the truck.",
+  "noProductMatch": "No product matches.",
+  "soldOverStock": "In red: sold more than the known stock. Your manager will check.",
+  "soonEmpty": "Almost empty",
+  "soldOutWord": "Sold out",
+  "allSoldToday": "All sold today",
+  "dayRemaining": "Remaining for the day",
+  "confirmReceiptQ": "Confirm receipt?",
+  "confirmWord": "Confirm",
+  "receiptSavedQueued": "Receipt saved: it will be sent when the network is back.",
+  "loadReceived": "Load received: your stock is up to date.",
+  "loadAlreadyDone": "This load is already processed.",
+  "loadNoteHint": "E.g. 2 broken bottles",
+  "confirmReceipt": "Confirm receipt",
+  "giveLossReason": "Give the reason: breakage, theft, expired product…",
+  "declareOverStock": "You are declaring more than the truck stock: check.",
+  "declareBreakageQ": "Declare the breakage?",
+  "declareReturnQ": "Declare the return?",
+  "managerConfirmsDepot": "Your manager will confirm on arrival at the depot.",
+  "breakageDeclared": "Breakage declared: your stock is up to date.",
+  "returnDeclared": "Return declared: awaiting confirmation at the depot.",
+  "lossIntro": "Broken, lost, stolen or expired products: they leave your stock.",
+  "unloadIntro": "What you return to the depot. All remaining stock is offered: remove what you keep.",
+  "depotWord": "Depot",
+  "lossNoteHint": "E.g. crate fell off the truck",
+  "unloadNoteHint": "E.g. unsold items of the day",
+  "declareBreakage": "Declare the breakage",
+  "declareReturn": "Declare the return",
+  "declareWord": "Declare",
+  "returnPending": "Return to {depot} declared at {time}: awaiting confirmation by your manager.",
+  "@returnPending": {
+    "placeholders": {
+      "depot": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "toHandIn": "To hand in: {amount}",
+  "@toHandIn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remainingOf": "{remaining} of {total} left",
+  "@remainingOf": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "fromAtTime": "From {from} · {time}",
+  "@fromAtTime": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "productQty": "{product}: {qty}",
+  "@productQty": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "countArrived": "From {from}. Count what arrived; correct a quantity if something is missing.",
+  "@countArrived": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "sentQty": "Sent: {qty}",
+  "@sentQty": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "inTruckQty": "In the truck: {qty}",
+  "@inTruckQty": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "soldOutToday": "Sold out today ({count})",
+  "@soldOutToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queuedOps": "{count, plural, one{{count} operation waiting to be sent: the stock shown already accounts for it.} other{{count} operations waiting to be sent: the stock shown already accounts for them.}}",
+  "@queuedOps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todaySales": "{count, plural, one{Today · {count} sale} other{Today · {count} sales}}",
+  "@todaySales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allArrived": "{count, plural, one{Everything arrived: {count} product enters your truck.} other{Everything arrived: {count} products enter your truck.}}",
+  "@allArrived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gapsReported": "{count, plural, one{{count} discrepancy reported to your manager.} other{{count} discrepancies reported to your manager.}}",
+  "@gapsReported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productsLeaveVan": "{count, plural, one{{count} product leaves your truck.} other{{count} products leave your truck.}}",
+  "@productsLeaveVan": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferStatusOpen": "Open",
+  "transferStatusCovered": "Covered",
+  "transferStatusDone": "Done",
+  "transferStatusClosed": "Closed",
+  "transferStatusExpired": "Expired",
+  "transfersInProgress": "Transfers in progress",
+  "showMyCode": "Show my code",
+  "closeRequestQ": "Close the request?",
+  "closeRequestMsg": "Your colleagues will no longer come. What has already been handed over stays in your truck.",
+  "iHaveWhatINeed": "I have what I need",
+  "requestClosed": "Request closed.",
+  "handoverScanCode": "Hand over (scan their code)",
+  "abandonPartQ": "Give up your share?",
+  "abandonPartMsg": "It will be offered to other colleagues again.",
+  "abandonWord": "Give up",
+  "partAbandoned": "Share given up.",
+  "cantGoAnymore": "I can no longer go",
+  "otherTeamApprove": "Other team: your manager will approve.",
+  "takePart": "Take a share",
+  "myTransferCode": "My transfer code",
+  "transferCodeHint": "Have it scanned by the colleague handing you the products: your stock updates.",
+  "transferCodeQrLabel": "QR code of your transfer request",
+  "requestSentNearby": "Request sent to your nearby colleagues. Show your code to those who come.",
+  "requestIntro": "What you need: your nearby colleagues who have it are notified, and each can bring you a part.",
+  "transferNoteHint": "E.g. stockout at the Supérette",
+  "sendRequest": "Send the request",
+  "sayWhatYouBring": "Say what you can bring.",
+  "proposalSentApproval": "Proposal sent: your manager must approve it before handover.",
+  "takeIntro": "What you can bring. The rest stays offered to other colleagues.",
+  "takeThisPart": "Take this share",
+  "sayWhatYouHandover": "Say what you are handing over.",
+  "notTransferCode": "This code is not a PerformX transfer code. Scan the code shown by your colleague.",
+  "scanAndHandover": "Scan the code and hand over",
+  "positionNotFoundSearch": "Location not found: turn on location, or search for the customer by name.",
+  "outOfZoneSearchIntro": "A customer outside your area urgently needs a product? Find them, go there and sell on the spot, giving the reason. Your managers are notified.",
+  "clientsAroundMe": "Customers around me",
+  "noClientFound": "No customer found.",
+  "inYourArea": "in your area",
+  "awaitingBossApproval": " · awaiting your manager’s approval",
+  "myRequestStatus": "My request · {status}",
+  "@myRequestStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "lineReceivedOf": "{name}: {given} received out of {requested}",
+  "@lineReceivedOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "given": {
+        "type": "String"
+      },
+      "requested": {
+        "type": "String"
+      }
+    }
+  },
+  "stillSought": " · {remaining} still sought",
+  "@stillSought": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "otherTeamProposes": "{name} (other team) offers {summary}: awaiting their manager.",
+  "@otherTeamProposes": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "arrivesWith": "{name} is arriving with {summary}.",
+  "@arrivesWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "helpColleague": "Help {name}",
+  "@helpColleague": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reservedUntilSuffix": " · reserved until {time}",
+  "@reservedUntilSuffix": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "atDistanceParen": " ({distance} away)",
+  "@atDistanceParen": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "needsColon": "{who} needs:",
+  "@needsColon": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "qtyTimesHave": "{qty} × {name} · you have {have}",
+  "@qtyTimesHave": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "have": {
+        "type": "String"
+      }
+    }
+  },
+  "partReserved": "Share reserved for 1 h. Go hand over the products and scan {name}’s code.",
+  "@partReserved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inYourTruck": "In your truck: {qty}",
+  "@inYourTruck": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "missingHave": "{remaining} missing · you have {have}",
+  "@missingHave": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "have": {
+        "type": "String"
+      }
+    }
+  },
+  "handedOverTo": "Handed over to {name}: your stock and theirs are up to date.",
+  "@handedOverTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverTo": "Hand over to {name}",
+  "@handoverTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverIntro": "Check what you hand over (at most your share), then scan the code shown on {name}’s phone.",
+  "@handoverIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourPart": "Your share: {qty}",
+  "@yourPart": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "zonePrefix": "Zone {zone}",
+  "@zonePrefix": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "noteFieldLabel": "Note (optional)",
+  "vanHistoryTitle": "Van history",
+  "allProducts": "All products",
+  "allClients": "All customers",
+  "allPayments": "All payments",
+  "paidPlural": "Paid",
+  "toConfirm": "To confirm",
+  "confirmedPlural": "Confirmed",
+  "cancelledMascPlural": "Cancelled",
+  "pendingWord": "Pending",
+  "validatedPlural": "Validated",
+  "directionWord": "Direction",
+  "receivedAndGiven": "Received and given",
+  "receivedMine": "Received (my requests)",
+  "givenToColleagues": "Given (to colleagues)",
+  "stateWord": "State",
+  "allStates": "All states",
+  "inProgressWord": "In progress",
+  "finishedPlural": "Finished",
+  "periodWord": "Period",
+  "chooseDates": "Choose dates…",
+  "clientWord": "Customer",
+  "soldInPeriod": "Sold in the period",
+  "receivedInPeriod": "Received in the period",
+  "leftTheTruck": "Left the truck",
+  "returnedToDepot": "Returned to depot",
+  "transfersInPeriod": "Transfers in the period",
+  "fewerProducts": "Fewer products",
+  "receivedWithGap": "Received with discrepancy",
+  "receivedWord": "Received",
+  "awaitingManager": "Awaiting the manager",
+  "validatedWord": "Validated",
+  "cancelledMascWord": "Cancelled",
+  "myTransferRequest": "My transfer request",
+  "waitingToSend": "Waiting to send",
+  "sentThenCounted": "Sent as soon as the network is back, then counted in the totals.",
+  "requestedHeader": "Requested",
+  "colleaguesHeader": "Colleagues",
+  "noSales": "No sale",
+  "noLoads": "No restock",
+  "noTransfers": "No transfer",
+  "noLossesEmpty": "No breakage or loss",
+  "noUnloads": "No return to depot",
+  "salesPlural": "{count, plural, one{{count} sale} other{{count} sales}}",
+  "@salesPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelledFemPlural": "{count, plural, one{{count} cancelled} other{{count} cancelled}}",
+  "@cancelledFemPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loadsPlural": "{count, plural, one{{count} load} other{{count} loads}}",
+  "@loadsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "declarationsPlural": "{count, plural, one{{count} declaration} other{{count} declarations}}",
+  "@declarationsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "returnsPlural": "{count, plural, one{{count} return} other{{count} returns}}",
+  "@returnsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestsPlural": "{count, plural, one{{count} request} other{{count} requests}}",
+  "@requestsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "colleaguesHelpedPlural": "{count, plural, one{{count} colleague helped} other{{count} colleagues helped}}",
+  "@colleaguesHelpedPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seeMoreCount": "See more ({count} more)",
+  "@seeMoreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectedAmount": "Collected {amount}",
+  "@collectedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onCreditAmountNoColon": "On credit {amount}",
+  "@onCreditAmountNoColon": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receivedQty": "Received {qty}",
+  "@receivedQty": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "givenQty": "Given {qty}",
+  "@givenQty": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "onCreditRemaining": "On credit: {amount} left",
+  "@onCreditRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonColon": "Reason: {reason}",
+  "@reasonColon": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "loadFrom": "Load from {from}",
+  "@loadFrom": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "returnTo": "Return to {to}",
+  "@returnTo": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "transferFrom": "Transfer from {name}",
+  "@transferFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mySharePrefix": "My share: {summary}",
+  "@mySharePrefix": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "receivedFrom": "Received from {names}",
+  "@receivedFrom": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyFiltered": "{what} with these filters in the period.",
+  "@emptyFiltered": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyPeriod": "{what} in the period.",
+  "@emptyPeriod": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "announcedReceived": "Announced {announced} · received {received}",
+  "@announcedReceived": {
+    "placeholders": {
+      "announced": {
+        "type": "String"
+      },
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "noteColon": "Note: {note}",
+  "@noteColon": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmedOn": "Confirmed on {date} at {time}",
+  "@confirmedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "validatedByOn": "Validated by {name} on {date}",
+  "@validatedByOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "requestedHandedOver": "Requested {requested} · handed over {given}",
+  "@requestedHandedOver": {
+    "placeholders": {
+      "requested": {
+        "type": "String"
+      },
+      "given": {
+        "type": "String"
+      }
+    }
+  },
+  "noZoneWord": "No zone",
+  "outsideHisZone": "Outside their zone",
+  "outsideZoneMin": "Outside zone · {minutes} min",
+  "@outsideZoneMin": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "outsideZoneHm": "Outside zone · {hours} h {minutes}",
+  "@outsideZoneHm": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "mapStyleStandard": "Standard",
+  "mapStyleSobre": "Muted",
+  "mapStyleSombre": "Dark",
+  "mapStyleHumanitaire": "Humanitarian",
+  "styleWord": "Style",
+  "showHeader": "Show",
+  "zonesWord": "Zones",
+  "zonesSubtitle": "Zone outlines and names",
+  "agentNames": "Agent names",
+  "underEachPin": "Under each pin",
+  "alertsOnlyWord": "Alerts only",
+  "alertsOnlySub": "Outside zone, lost signal, simulated location",
+  "styleOf": "{name} style",
+  "@styleOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsWord": "Alerts",
+  "dayReport": "Daily report",
+  "messageToTeam": "Message to the team",
+  "zoneRequestsSemanticsNone": "Zone requests: none pending",
+  "zoneRequestsSemantics": "Zone requests: {count} to approve",
+  "@zoneRequestsSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "zoneRequests": "Zone requests",
+  "noRequestWaiting": "No request pending",
+  "toApproveCount": "{count} to approve",
+  "@toApproveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toWatch": "To watch",
+  "allAlerts": "All alerts",
+  "notOnDutyYet": "Not on duty yet",
+  "noAgentYet": "No agent in your team at the moment.",
+  "signalLost": "Signal lost",
+  "simulatedPosition": "Simulated location",
+  "noPosition": "no location",
+  "callName": "Call {name}",
+  "@callName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agentAssignedTo": "{name} is assigned to {zone}. The agent has been notified.",
+  "@agentAssignedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "onDutySince": "On duty since {time}",
+  "@onDutySince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "signalLostMsg": "No recent location: GPS off, app closed or no network.",
+  "simulatedPositionMsg": "The phone reports a simulated location (fake GPS app).",
+  "outsideZoneMsg": "The last location is outside their zone.",
+  "lastPosition": "Last location",
+  "batteryWord": "Battery",
+  "seeOnMap": "See on the map",
+  "changeZone": "Change zone",
+  "newZone": "New zone",
+  "fullWord": "Full",
+  "unlimitedWord": "Unlimited",
+  "placesLeftPlural": "{count, plural, one{{count} spot} other{{count} spots}}",
+  "@placesLeftPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onDutyCount": "{count} on duty",
+  "@onDutyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertsPlural": "{count, plural, one{{count} alert} other{{count} alerts}}",
+  "@alertsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seeWholeTeam": "See the whole team",
+  "mapStyleOptions": "Map style and options",
+  "agentsOnDuty": "Agents on duty",
+  "noAlertAllGood": "No alert: all good.",
+  "noAgentOnDuty": "No agent on duty at the moment.",
+  "closeWord": "Close",
+  "hideRoute": "Hide the route",
+  "dayRoute": "Today’s route",
+  "startWord": "Start",
+  "noneWord": "None",
+  "distanceTravelled": "Distance travelled",
+  "pointsRecorded": "Points recorded",
+  "agentWithAlert": "{name}, {alert}",
+  "@agentWithAlert": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "alert": {
+        "type": "String"
+      }
+    }
+  },
+  "zoomIn": "Zoom in",
+  "zoomOut": "Zoom out",
+  "immobileWord": "Not moving",
+  "lowBattery": "Low battery",
+  "dayNotStartedAlert": "Day not started",
+  "securityAlert": "Security alert",
+  "alertWord": "Alert",
+  "batteryPercent": "Battery {percent}%",
+  "@batteryPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideZoneDist": "Outside zone · {dist}",
+  "@outsideZoneDist": {
+    "placeholders": {
+      "dist": {
+        "type": "String"
+      }
+    }
+  },
+  "notStartedShort": "Not started",
+  "noPositionReceived": "No location received",
+  "lastPositionAtTime": "Last location at {time}",
+  "@lastPositionAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "webLeftSuffix": " · web version left or screen off",
+  "withinRadiusSince": "Within {radius} m since {time}",
+  "@withinRadiusSince": {
+    "placeholders": {
+      "radius": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "batteryAt": "Battery at {percent}%",
+  "@batteryAt": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "impossibleMove": "Impossible move: {km} km in {seconds} s",
+  "@impossibleMove": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "fakeGpsApp": "Fake GPS location app",
+  "outsideZoneUpTo": "Outside {zone}, up to {dist}",
+  "@outsideZoneUpTo": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      },
+      "dist": {
+        "type": "String"
+      }
+    }
+  },
+  "hisZoneWord": "their zone",
+  "expectedStartAt": "Expected start at {time}",
+  "@expectedStartAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "helpRequest": "Help request",
+  "positionUnavailable": "location unavailable",
+  "cancelledByAgent": "cancelled by the agent",
+  "closedQuote": "closed: “{note}”",
+  "@closedQuote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "reclosedWord": "Reclosed",
+  "agentsToWatch": "{count, plural, one{{count} agent to watch} other{{count} agents to watch}}",
+  "@agentsToWatch": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "takenCareSuffix": " · {count} handled",
+  "@takenCareSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastSevenDays": "The last 7 days",
+  "noOpenAlerts": "No open alert",
+  "noClosedAlerts": "No closed alert",
+  "allGoodField": "All good in the field.",
+  "nothingSevenDays": "Nothing in the last 7 days.",
+  "sinceDuration": "Since {d}",
+  "@sinceDuration": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "agentAlertsSemantics": "{name}: {chips}. Open details",
+  "@agentAlertsSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "chips": {
+        "type": "String"
+      }
+    }
+  },
+  "handlingBy": "{name} is handling it · {time}",
+  "@handlingBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsTakenCare": "Alerts handled",
+  "alertClosedInformed": "Alert closed: the agent is notified",
+  "handlingSince": "{name} has been handling it since {time}",
+  "@handlingSince": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noteQuoteSuffix": " : “{note}”",
+  "@noteQuoteSuffix": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "whatYouDidOptional": "What you did (optional)",
+  "ackNoteHint": "E.g. Called: in a client meeting",
+  "iHandleIt": "I’ll handle it",
+  "seePosition": "See the location",
+  "closeAlertSafe": "Close the alert (agent safe)",
+  "prevDay": "Previous day",
+  "nextDay": "Next day",
+  "notStartedYet": "Not started yet",
+  "absentsWord": "Absent",
+  "daysWord": "Days",
+  "noAgentInTeam": "No agent in your team.",
+  "agentsOnOrLeft": "agents on duty or gone",
+  "agentsWorked": "agents worked",
+  "timeWorked": "Time worked",
+  "formsWord": "Forms",
+  "formsRejectedLabel": "{count, plural, one{Forms · {count} rejected} other{Forms · {count} rejected}}",
+  "@formsRejectedLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "zoneExits": "Zone exits",
+  "lateCount": "{count} late",
+  "@lateCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysNotClosed": "{count, plural, one{{count} day not closed} other{{count} days not closed}}",
+  "@daysNotClosed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noDay": "No day",
+  "inProgressLower": "in progress",
+  "formsCountShort": "{count, plural, one{{count} form} other{{count} forms}}",
+  "@formsCountShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lateWord": "Late",
+  "notClosedWord": "Not closed",
+  "zoneExitsCount": "{count, plural, one{{count} zone exit} other{{count} zone exits}}",
+  "@zoneExitsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursPercent": "{hours} · {percent}%",
+  "@hoursPercent": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "whatsappName": "WhatsApp {name}",
+  "@whatsappName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messageSentTo": "{count, plural, one{Message sent to {count} agent} other{Message sent to {count} agents}}",
+  "@messageSentTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eachAgentNotified": "Each agent receives it as a notification in the app.",
+  "messageWord": "Message",
+  "messageHint": "E.g. Meeting at 5 p.m. at the Plateau office.",
+  "wholeTeamCount": "Whole team ({count})",
+  "@wholeTeamCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseWord": "Choose",
+  "sendWord": "Send",
+  "requestsTitle": "Requests",
+  "zoneChoicesToApprove": "{count} zone choices to approve",
+  "@zoneChoicesToApprove": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allUpToDate": "Everything is up to date.\nYour agents’ requests will appear here.",
+  "zoneApprovedFor": "Zone {zone} approved for {agent}",
+  "@zoneApprovedFor": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      },
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "requestRefused": "Request refused",
+  "expiredWord": "Expires",
+  "expiresInMin": "Expires in {minutes} min",
+  "@expiresInMin": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "changeToward": "Change to",
+  "refuseWord": "Refuse",
+  "refuseRequest": "Refuse the request",
+  "agentWillChooseOther": "{name} will be notified and will choose another zone.",
+  "@agentWillChooseOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonOptional": "Reason (optional)",
+  "dayXofY": "Day {day} of {total}",
+  "@dayXofY": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "noGainYet": "No earnings yet",
+  "estimateCaption": "Estimate · {period}",
+  "@estimateCaption": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatedLive": "Calculated live from your activity",
+  "noPayGridYou": "No pay grid has been assigned to you yet. Get in touch with your manager.",
+  "periodDetail": "Period details",
+  "estimatedTotal": "Estimated total",
+  "finalAmountNote": "The final amount is set when your organization approves the pay, adjustments included.",
+  "validatedPays": "Approved pays",
+  "paidOutsideApp": "Your organization pays you outside the app (Mobile Money, bank).",
+  "noValidatedPay": "No approved pay yet",
+  "paidOn": "Paid on {date}",
+  "@paidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "validatedAwaitingPayment": "Approved, awaiting payment",
+  "payOf": "Pay for {period}",
+  "@payOf": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "toPayWord": "To pay",
+  "calculatedGains": "Calculated earnings",
+  "subtotal": "Subtotal",
+  "adjustments": "Adjustments",
+  "netToPay": "Net to pay",
+  "referenceWord": "Reference",
+  "teamCaption": "Team · {period}",
+  "@teamCaption": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "agentsLiveEstimate": "{count, plural, one{{count} agent · live estimate} other{{count} agents · live estimate}}",
+  "@agentsLiveEstimate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agentsNoGrid": "{count, plural, one{{count} agent has no pay grid: report it to the administrator.} other{{count} agents have no pay grid: report it to the administrator.}}",
+  "@agentsNoGrid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agentsWord": "Agents",
+  "currentPeriodEstimate": "Estimate for the current period, updated live.",
+  "noAgentInTeamShort": "No agent in your team",
+  "noGridWord": "No grid",
+  "estimatedDetail": "Estimated details",
+  "payToApprove": "Pay for {run} · to approve",
+  "@payToApprove": {
+    "placeholders": {
+      "run": {
+        "type": "String"
+      }
+    }
+  },
+  "proposeBeforeValidation": "Propose a bonus or a deduction before approval: the administrator decides, the agent is notified.",
+  "proposalsPending": "{count, plural, one{{count} proposal pending} other{{count} proposals pending}}",
+  "@proposalsPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adjustedWord": "adjusted",
+  "proposeWord": "Propose",
+  "proposalSentAdmin": "Proposal sent to the administrator",
+  "bonusWord": "Bonus",
+  "deductionWord": "Deduction",
+  "amountWord": "Amount",
+  "reasonSeenByAgent": "Reason (seen by the agent)",
+  "adjustmentReasonHint": "E.g. Best result in the team",
+  "proposeBonus": "Propose the bonus",
+  "proposeDeduction": "Propose the deduction",
+  "alreadyProposed": "Already proposed",
+  "approvedWord": "Approved",
+  "refusedWord": "Refused",
+  "faceIdFingerprint": "Face ID / fingerprint",
+  "verificationCancelled": "Verification cancelled or denied.",
+  "appLocked": "App locked",
+  "unlockWith": "Unlock with {method}",
+  "@unlockWith": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "fingerprintWord": "fingerprint",
+  "verificationFailed": "Verification failed: unlock is not enabled.",
+  "securityWord": "Security",
+  "biometricFooter": "The app asks for {method} on opening and after 2 minutes in the background. The phone passcode remains available as a backup.",
+  "@biometricFooter": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "triggerSafetyAlertQ": "Trigger a safety alert?",
+  "chiefNotifiedImmediately": "Your manager and your organization will be notified immediately, with your location.",
+  "alertVerb": "Alert",
+  "safetyAlertInProgressOpen": "Safety alert in progress. Open",
+  "alertWaitingNetwork": "Alert waiting for the network",
+  "safetyAlertInProgress": "Safety alert in progress",
+  "notifiesChiefOrg": "Notifies your manager and your organization",
+  "holdMore": "Keep holding…",
+  "inDangerHold": "In danger? Hold for 2 seconds to notify your manager and your organization.",
+  "sendingAlert": "Sending the alert…",
+  "noNetwork": "No network",
+  "alertSent": "Alert sent",
+  "noAlertInProgress": "No alert in progress",
+  "alertWillSendOnNetwork": "The alert will be sent as soon as the network is back. Call directly if you can.",
+  "chiefNotified": "Your manager and your organization are notified.",
+  "positionAttached": "Your location is attached to the alert.",
+  "alertClosedOrCancelled": "Your alert has been closed or cancelled.",
+  "handlingByName": "{name} is handling it",
+  "@handlingByName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sentAt": "Sent at {time}",
+  "@sentAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "positionSent": "Location sent",
+  "positionUnavailableCap": "Location unavailable",
+  "accuracyMeters": "Within {meters} m",
+  "@accuracyMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "callLeadName": "Call {name} (my manager)",
+  "@callLeadName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sendMyPosition": "Send my current location",
+  "positionSentMsg": "Location sent",
+  "cancelAlertQ": "Cancel the alert?",
+  "falseAlarmInfo": "Your manager and your organization will be told it was a false alarm.",
+  "cancelAlert": "Cancel the alert",
+  "alertCancelled": "Alert cancelled",
+  "falseAlarmCancel": "False alarm? Cancel the alert",
+  "backWord": "Back",
+  "goodResume": "Welcome back!",
+  "pinchToZoom": "Pinch to zoom"
+}

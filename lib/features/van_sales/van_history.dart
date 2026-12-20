@@ -2,22 +2,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/models.dart';
+import '../../core/format.dart';
 import '../../core/providers.dart';
+import '../../l10n/app_localizations.dart';
 import '../orders/orders.dart';
 import 'transfers.dart';
 
 /// Onglets de l'historique du camion.
 enum VanHistoryTab {
-  sales('sales', 'Ventes'),
-  loads('loads', 'Approvisionnements'),
-  transfers('transfers', 'Dépannages'),
-  losses('losses', 'Casse ou perte'),
-  unloads('unloads', 'Retours au dépôt');
+  sales('sales'),
+  loads('loads'),
+  transfers('transfers'),
+  losses('losses'),
+  unloads('unloads');
 
-  const VanHistoryTab(this.code, this.label);
+  const VanHistoryTab(this.code);
 
   final String code;
-  final String label;
 
   static VanHistoryTab from(String? code) =>
       values.firstWhere((t) => t.code == code, orElse: () => sales);
@@ -30,6 +31,15 @@ enum VanHistoryTab {
     _ => null,
   };
 }
+
+/// Libellé traduit d'un onglet de l'historique du camion.
+String vanHistoryTabLabel(VanHistoryTab t, L l) => switch (t) {
+  VanHistoryTab.sales => l.salesWord,
+  VanHistoryTab.loads => l.vanTabLoads,
+  VanHistoryTab.transfers => l.vanTabTransfers,
+  VanHistoryTab.losses => l.vanTabLosses,
+  VanHistoryTab.unloads => l.vanTabUnloads,
+};
 
 /// Période de l'historique, commune à tous les onglets (dates du téléphone, incluses).
 class HistoryPeriod {
@@ -61,19 +71,21 @@ class HistoryPeriod {
   factory HistoryPeriod.custom(DateTime from, DateTime to) =>
       HistoryPeriod._('custom', _day(from), _day(to));
 
-  String get label => switch (kind) {
-    'today' => 'Aujourd’hui',
-    'week' => '7 derniers jours',
-    'month' => '30 derniers jours',
-    _ =>
-      from == to
-          ? DateFormat('d MMM y', 'fr_FR').format(from)
-          : '${DateFormat('d MMM', 'fr_FR').format(from)} → ${DateFormat('d MMM', 'fr_FR').format(to)}',
-  };
-
   static final _iso = DateFormat('yyyy-MM-dd');
   String get fromIso => _iso.format(from);
   String get toIso => _iso.format(to);
+
+  /// Libellé traduit de la période ; les dates personnalisées suivent la langue
+  /// de l'app (dateLocale).
+  String localizedLabel(L l) => switch (kind) {
+    'today' => l.today,
+    'week' => l.last7Days,
+    'month' => l.last30Days,
+    _ =>
+      from == to
+          ? DateFormat('d MMM y', dateLocale).format(from)
+          : '${DateFormat('d MMM', dateLocale).format(from)} → ${DateFormat('d MMM', dateLocale).format(to)}',
+  };
 
   @override
   bool operator ==(Object other) =>

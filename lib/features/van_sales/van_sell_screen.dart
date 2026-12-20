@@ -8,6 +8,7 @@ import '../../core/api_client.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../outlets/outlet_models.dart';
 import '../outlets/outlet_widgets.dart' show formatDistance;
@@ -50,11 +51,12 @@ class _VanSellScreenState extends ConsumerState<VanSellScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final clients = ref.watch(vanClientsProvider(_q));
     return Scaffold(
-      appBar: AppBar(title: const Text('Vendre à un client')),
+      appBar: AppBar(title: Text(l.sellToClient)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           Space.page,
@@ -65,9 +67,9 @@ class _VanSellScreenState extends ConsumerState<VanSellScreen> {
         children: [
           TextField(
             autofocus: false,
-            decoration: const InputDecoration(
-              hintText: 'Nom du client',
-              prefixIcon: Icon(Icons.search_rounded),
+            decoration: InputDecoration(
+              hintText: l.clientName,
+              prefixIcon: const Icon(Icons.search_rounded),
             ),
             onChanged: (v) {
               _debounce?.cancel();
@@ -78,16 +80,14 @@ class _VanSellScreenState extends ConsumerState<VanSellScreen> {
             },
           ),
           const SizedBox(height: Space.md),
-          SectionHeader(_q.isEmpty ? 'Les plus proches' : 'Résultats'),
+          SectionHeader(_q.isEmpty ? l.theClosest : l.resultsWord),
           switch (clients) {
             AsyncError(:final error) when !clients.hasValue => InfoBanner(
               icon: Icons.wifi_off_rounded,
               message: ApiException.from(error).message,
             ),
             AsyncValue(:final value?) when value.isEmpty => Text(
-              _q.isEmpty
-                  ? 'Aucun de vos clients n’est proche. Cherchez-le par son nom.'
-                  : 'Aucun de vos clients ne correspond.',
+              _q.isEmpty ? l.noClientNearby : l.noClientMatch,
               style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
             AsyncValue(:final value?) => SurfaceCard(
@@ -102,7 +102,7 @@ class _VanSellScreenState extends ConsumerState<VanSellScreen> {
                         o.category,
                         o.landmark,
                         if (o.distance != null)
-                          'à ${formatDistance(o.distance!)}',
+                          l.atDistance(formatDistance(o.distance!)),
                       ].whereType<String>().join(' · '),
                       onTap: () => context.pushReplacement('/van/sell/${o.id}'),
                     ),
@@ -120,7 +120,7 @@ class _VanSellScreenState extends ConsumerState<VanSellScreen> {
             child: TextButton.icon(
               onPressed: () => context.pushReplacement('/van/out-of-zone'),
               icon: const Icon(Icons.wrong_location_outlined, size: 18),
-              label: const Text('Client d’un autre secteur ? Vente hors zone'),
+              label: Text(l.outOfSectorSale),
             ),
           ),
         ],

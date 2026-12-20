@@ -9,24 +9,20 @@ import '../../core/format.dart';
 import '../../core/sync.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import 'missions_controller.dart';
 
 /// Ce que l'agent peut faire, selon le motif du refus.
-String rejectionHint(String? code) => switch (code) {
-  'DAY_REQUIRED' =>
-    'Démarrez votre journée dans la zone de la mission, puis renvoyez-le.',
-  'WRONG_ZONE' =>
-    'Renvoyez-le pendant une journée dans une zone de la mission.',
-  'INVALID_FORM' => 'Corrigez les champs signalés puis renvoyez-le.',
-  'MISSION_CLOSED' =>
-    'La mission est close : il ne peut plus être envoyé. Supprimez-le.',
-  'NOT_FOUND' => 'La mission n’est plus disponible pour vous. Supprimez-le.',
-  'VISIT_FORM_NOT_ALLOWED' =>
-    'Ce formulaire n’est plus proposé pour les visites. Supprimez-le.',
-  'VISIT_TOO_FAR' || 'POSITION_REQUIRED' =>
-    'Retournez devant le point de vente, puis renvoyez-le.',
-  _ => 'Corrigez-le puis renvoyez-le, ou supprimez-le.',
+String rejectionHint(String? code, L l) => switch (code) {
+  'DAY_REQUIRED' => l.rejectionDayRequired,
+  'WRONG_ZONE' => l.rejectionWrongZone,
+  'INVALID_FORM' => l.rejectionInvalidForm,
+  'MISSION_CLOSED' => l.rejectionMissionClosed,
+  'NOT_FOUND' => l.rejectionNotFound,
+  'VISIT_FORM_NOT_ALLOWED' => l.rejectionVisitFormNotAllowed,
+  'VISIT_TOO_FAR' || 'POSITION_REQUIRED' => l.rejectionTooFar,
+  _ => l.rejectionDefault,
 };
 
 /// Bandeau des formulaires refusés (écran Journée et Missions) : rien ne doit passer inaperçu.
@@ -37,6 +33,7 @@ class RejectedSubmissionsBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final rejected = ref.watch(rejectedSubmissionsProvider).value ?? const [];
     if (rejected.isEmpty) return const SizedBox.shrink();
     final n = rejected.length;
@@ -45,11 +42,10 @@ class RejectedSubmissionsBanner extends ConsumerWidget {
       child: InfoBanner(
         icon: Icons.error_outline_rounded,
         tone: Tone.danger,
-        message:
-            '$n formulaire${n > 1 ? 's' : ''} refusé${n > 1 ? 's' : ''} : à corriger ou supprimer.',
+        message: l.rejectedFormsBanner(n),
         action: TextButton(
           onPressed: () => showRejectedSubmissions(context),
-          child: const Text('Voir'),
+          child: Text(l.see),
         ),
       ),
     );
@@ -71,6 +67,7 @@ class _RejectedSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final rejected = ref.watch(rejectedSubmissionsProvider).value ?? const [];
@@ -78,7 +75,7 @@ class _RejectedSheet extends ConsumerWidget {
       return Padding(
         padding: const EdgeInsets.all(Space.xxl),
         child: Text(
-          'Aucun formulaire refusé.',
+          l.noRejectedForm,
           textAlign: TextAlign.center,
           style: text.bodyLarge,
         ),
@@ -88,10 +85,10 @@ class _RejectedSheet extends ConsumerWidget {
       shrinkWrap: true,
       padding: const EdgeInsets.fromLTRB(Space.page, 0, Space.page, Space.xxl),
       children: [
-        Text('Formulaires refusés', style: text.titleLarge?.bold),
+        Text(l.rejectedFormsTitle, style: text.titleLarge?.bold),
         const SizedBox(height: Space.xs),
         Text(
-          'Le serveur ne les a pas acceptés. Ils sont gardés sur votre téléphone tant que vous ne les avez pas corrigés ou supprimés.',
+          l.rejectedFormsIntro,
           style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
         ),
         const SizedBox(height: Space.lg),
@@ -108,6 +105,7 @@ class _RejectedTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final retry =
@@ -121,17 +119,17 @@ class _RejectedTile extends ConsumerWidget {
           children: [
             Text(row.missionTitle, style: text.titleSmall?.semibold),
             Text(
-              'Saisi le ${formatShortDate(row.submittedAt.toLocal())} à ${formatTime(row.submittedAt.toLocal())}',
+              l.submittedAtOn(formatShortDate(row.submittedAt.toLocal()), formatTime(row.submittedAt.toLocal())),
               style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: Space.sm),
             Text(
-              row.error ?? 'Refusé',
+              row.error ?? l.rejectedWord,
               style: text.bodyMedium?.copyWith(color: scheme.error),
             ),
             const SizedBox(height: Space.xs),
             Text(
-              rejectionHint(row.errorCode),
+              rejectionHint(row.errorCode, l),
               style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: Space.sm),
@@ -145,7 +143,7 @@ class _RejectedTile extends ConsumerWidget {
                   onPressed: () =>
                       unawaited(discardSubmission(ref, row.clientId)),
                   icon: const Icon(Icons.delete_outline_rounded),
-                  label: const Text('Supprimer'),
+                  label: Text(l.deleteLabel),
                   style: TextButton.styleFrom(foregroundColor: scheme.error),
                 ),
                 if (retry)
@@ -160,7 +158,7 @@ class _RejectedTile extends ConsumerWidget {
                       );
                     },
                     icon: const Icon(Icons.edit_note_rounded),
-                    label: const Text('Corriger'),
+                    label: Text(l.correctLabel),
                     // Le thème donne aux boutons pleins toute la largeur : ici, sa taille naturelle.
                     style: FilledButton.styleFrom(
                       minimumSize: const Size(0, 44),

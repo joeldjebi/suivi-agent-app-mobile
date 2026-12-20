@@ -4,6 +4,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/app_localizations.dart';
 import '../orders/orders.dart';
 import 'van_sales.dart';
 
@@ -162,6 +163,17 @@ String formatQty(num n) => n == n.roundToDouble()
     ? n.round().toString()
     : n.toString().replaceAll('.', ',');
 
+/// Libellé traduit d'un statut de dépannage ; à défaut, le libellé du serveur.
+String transferStatusLabel(String status, String fallback, L l) =>
+    switch (status) {
+      'open' => l.transferStatusOpen,
+      'covered' => l.transferStatusCovered,
+      'done' => l.transferStatusDone,
+      'closed' => l.transferStatusClosed,
+      'expired' => l.transferStatusExpired,
+      _ => fallback,
+    };
+
 /// Mes demandes et mes parts en cours.
 final myTransfersProvider = FutureProvider.autoDispose<List<Transfer>>(
   (ref) async => [
@@ -257,7 +269,7 @@ class _ScanPageState extends State<_ScanPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Scanner le code du collègue')),
+    appBar: AppBar(title: Text(L.of(context).scanColleagueCode)),
     body: Stack(
       fit: StackFit.expand,
       children: [
@@ -276,7 +288,7 @@ class _ScanPageState extends State<_ScanPage> {
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Text(
-                'Appareil photo indisponible : autorisez-le dans les réglages du téléphone.',
+                L.of(context).cameraUnavailable,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
@@ -292,10 +304,10 @@ class _ScanPageState extends State<_ScanPage> {
               color: Colors.black.withValues(alpha: 0.6),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Text(
-              'Visez le code affiché sur le téléphone du collègue.',
+            child: Text(
+              L.of(context).aimAtCode,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white),
+              style: const TextStyle(color: Colors.white),
             ),
           ),
         ),

@@ -7,6 +7,7 @@ import 'package:lottie/lottie.dart';
 
 import '../../core/providers.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import 'onboarding_data.dart';
 
 /// Présentation de l'app en quelques pages animées : les animations suivent le glissement
@@ -61,6 +62,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final brand = ref.watch(brandingProvider).primary;
@@ -91,7 +93,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           foregroundColor: scheme.onSurfaceVariant,
                           minimumSize: const Size(64, 44),
                         ),
-                        child: const Text('Passer'),
+                        child: Text(l.onboardSkip),
                       ),
                     ),
                   ),
@@ -114,7 +116,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   ),
                 ),
                 Semantics(
-                  label: 'Page ${_index + 1} sur ${_slides.length}',
+                  label: l.onboardPageOf(_index + 1, _slides.length),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -154,7 +156,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       child: AnimatedSwitcher(
                         duration: Motion.of(context, Motion.fast),
                         child: Text(
-                          _last ? 'Commencer' : 'Suivant',
+                          _last ? l.onboardStart : l.onboardNext,
                           key: ValueKey(_last),
                         ),
                       ),
@@ -185,6 +187,7 @@ class _SlidePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final distance = offset.abs().clamp(0.0, 1.0);
@@ -218,13 +221,13 @@ class _SlidePage extends StatelessWidget {
               child: Column(
                 children: [
                   Text(
-                    slide.title,
+                    onboardTitle(slide, l),
                     textAlign: TextAlign.center,
                     style: text.headlineSmall?.bold.copyWith(height: 1.15),
                   ),
                   const SizedBox(height: Space.md),
                   Text(
-                    slide.body,
+                    onboardBody(slide, l),
                     textAlign: TextAlign.center,
                     style: text.bodyLarge?.copyWith(
                       color: scheme.onSurfaceVariant,

@@ -9,6 +9,7 @@ import '../../core/api_client.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../team/map_options.dart';
 import '../team/team_map_screen.dart'
@@ -111,10 +112,11 @@ class RouteScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final key = missionId ?? '';
     final route = ref.watch(outletRouteProvider(key));
     return Scaffold(
-      appBar: AppBar(title: const Text('Ma tournée')),
+      appBar: AppBar(title: Text(l.myRouteTitle)),
       body: switch (route) {
         AsyncError(:final error) => Padding(
           padding: const EdgeInsets.all(Space.page),
@@ -123,11 +125,11 @@ class RouteScreen extends ConsumerWidget {
                 ? Icons.location_off_outlined
                 : Icons.wifi_off_rounded,
             message: error is NoPositionException
-                ? 'Position introuvable : activez la localisation pour calculer la tournée.'
+                ? l.positionNotFound
                 : ApiException.from(error).message,
             action: TextButton(
               onPressed: () => ref.invalidate(outletRouteProvider(key)),
-              child: const Text('Réessayer'),
+              child: Text(l.retry),
             ),
           ),
         ),
@@ -157,6 +159,7 @@ class _Route extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     if (route.stops.isEmpty) {
       return Padding(
         padding: const EdgeInsets.all(Space.page),
@@ -164,8 +167,8 @@ class _Route extends ConsumerWidget {
           icon: Icons.check_circle_outline_rounded,
           tone: Tone.success,
           message: missionId == null
-              ? 'Aucun de vos points de vente n’est en retard de visite. Bravo !'
-              : 'Tous les points de vente de cette mission ont été visités.',
+              ? l.noOverdueOutlet
+              : l.allMissionOutletsVisited,
         ),
       );
     }
@@ -189,13 +192,15 @@ class _Route extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${route.stops.length} étape${route.stops.length > 1 ? 's' : ''} · $km km',
+                  '${l.stopsCount(route.stops.length)} · $km km',
                   style: text.titleMedium,
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Environ ${_duration(route.travelMinutes)} de trajet à pied et '
-                  '${_duration(route.visitMinutes)} de visites',
+                  l.routeWalkVisit(
+                    _duration(route.travelMinutes),
+                    _duration(route.visitMinutes),
+                  ),
                   style: text.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -204,7 +209,7 @@ class _Route extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      'Les ${route.stops.length} plus proches sur ${route.candidates} à visiter.',
+                      l.routeClosest(route.stops.length, route.candidates),
                       style: text.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -220,7 +225,7 @@ class _Route extends ConsumerWidget {
           ),
           const SizedBox(height: Space.md),
           PillButton(
-            label: 'Ouvrir l’itinéraire dans Google Maps',
+            label: l.openInGoogleMaps,
             icon: Icons.navigation_rounded,
             onPressed: () => launchUrl(
               googleMapsRoute(route.start, route.stops),
@@ -231,7 +236,7 @@ class _Route extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                'Google Maps affiche les 10 premières étapes.',
+                l.googleMapsFirst10,
                 textAlign: TextAlign.center,
                 style: text.bodySmall,
               ),
@@ -253,14 +258,14 @@ class _Route extends ConsumerWidget {
                     ),
                     subtitle: Text(
                       [
-                        'à ${formatDistance(s.legMeters)}',
+                        l.atDistance(formatDistance(s.legMeters)),
                         ?s.outlet.category,
-                        s.outlet.visitLabel,
+                        outletVisitLabel(s.outlet, l),
                       ].join(' · '),
                     ),
                     trailing: missionId == null && visit
                         ? IconButton(
-                            tooltip: 'Visiter',
+                            tooltip: l.visitVerb,
                             icon: Icon(
                               Icons.login_rounded,
                               color: scheme.primary,
@@ -281,7 +286,7 @@ class _Route extends ConsumerWidget {
           ),
           const SizedBox(height: Space.sm),
           Text(
-            'Distances à vol d’oiseau : le trajet réel est un peu plus long.',
+            l.distancesAsCrow,
             textAlign: TextAlign.center,
             style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
@@ -328,6 +333,7 @@ class _RouteMap extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final style = ref
         .watch(mapPrefsProvider)
         .styleFor(Theme.of(context).brightness);
@@ -383,7 +389,7 @@ class _RouteMap extends ConsumerWidget {
                 width: 30,
                 height: 30,
                 child: Semantics(
-                  label: 'Étape ${s.order} : ${s.outlet.name}',
+                  label: l.stopSemantics(s.order, s.outlet.name),
                   child: _Number(order: s.order, overdue: s.outlet.overdue),
                 ),
               ),

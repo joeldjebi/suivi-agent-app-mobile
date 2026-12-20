@@ -5,6 +5,7 @@ import '../../core/api_client.dart';
 import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 
 final notificationsProvider = FutureProvider.autoDispose<List<AppNotification>>(
@@ -49,12 +50,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final list = ref.watch(notificationsProvider);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Notifications')),
+      appBar: AppBar(title: Text(l.notificationsTitle)),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(notificationsProvider.future),
         child: list.when(
@@ -79,7 +81,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     ),
                     const SizedBox(height: 12),
                     Text(
-                      'Aucune notification',
+                      l.noNotifications,
                       textAlign: TextAlign.center,
                       style: text.titleMedium,
                     ),

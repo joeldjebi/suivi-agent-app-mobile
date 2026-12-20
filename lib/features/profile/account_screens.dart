@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api_client.dart';
 import '../../core/providers.dart';
+import '../../l10n/app_localizations.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
 import '../../widgets/common.dart';
@@ -34,6 +35,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   }
 
   Future<void> _save() async {
+    final l = L.of(context);
     FocusScope.of(context).unfocus();
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
@@ -46,7 +48,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             email: _email.text.trim(),
           );
       if (!mounted) return;
-      showMessage(context, 'Profil mis à jour');
+      showMessage(context, l.profileUpdated);
       Navigator.pop(context);
     } catch (error) {
       final e = ApiException.from(error);
@@ -58,29 +60,29 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     String? required(String? v) =>
-        v == null || v.trim().isEmpty ? 'Champ obligatoire' : null;
+        v == null || v.trim().isEmpty ? l.fieldRequired : null;
     return FormScaffold(
-      title: 'Informations',
+      title: l.accountInfoTitle,
       formKey: _form,
       saving: _saving,
       onSave: _save,
       children: [
         GroupedList(
-          header: 'Identité',
+          header: l.identity,
           indent: Space.lg,
-          footer:
-              'Votre nom apparaît auprès de votre responsable et de votre structure.',
+          footer: l.accountNameFooter,
           children: [
             FieldRow(
-              label: 'Prénom',
+              label: l.firstName,
               controller: _first,
               validator: required,
               textCapitalization: TextCapitalization.words,
               autofillHints: const [AutofillHints.givenName],
             ),
             FieldRow(
-              label: 'Nom',
+              label: l.lastName,
               controller: _last,
               validator: required,
               textCapitalization: TextCapitalization.words,
@@ -89,11 +91,11 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           ],
         ),
         GroupedList(
-          header: 'Contact',
+          header: l.contactHeader,
           indent: Space.lg,
           children: [
             FieldRow(
-              label: 'Email',
+              label: l.emailLabel,
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
@@ -102,7 +104,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               validator: (v) =>
                   v == null ||
                       !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v.trim())
-                  ? 'Email invalide'
+                  ? l.emailInvalid
                   : null,
             ),
           ],
@@ -149,6 +151,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   }
 
   Future<void> _save() async {
+    final l = L.of(context);
     FocusScope.of(context).unfocus();
     if (!_form.currentState!.validate()) return;
     setState(() => _saving = true);
@@ -159,7 +162,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       if (!mounted) return;
       showMessage(
         context,
-        'Mot de passe modifié. Vos autres appareils ont été déconnectés.',
+        l.passwordChanged,
       );
       Navigator.pop(context);
     } catch (error) {
@@ -167,7 +170,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
       if (mounted) {
         showMessage(
           context,
-          e.status == 401 ? 'Mot de passe actuel incorrect' : e.message,
+          e.status == 401 ? l.currentPasswordWrong : e.message,
           error: true,
         );
       }
@@ -182,64 +185,65 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     final same = _next.text.isNotEmpty && _next.text == _confirm.text;
     final different = _next.text.isNotEmpty && _next.text != _current.text;
 
+    final l = L.of(context);
     return FormScaffold(
-      title: 'Mot de passe',
+      title: l.passwordLabel,
       formKey: _form,
       saving: _saving,
       onSave: _save,
       children: [
         GroupedList(
-          header: 'Mot de passe actuel',
+          header: l.currentPasswordHeader,
           indent: Space.lg,
           children: [
             FieldRow(
-              label: 'Actuel',
+              label: l.currentLabel,
               controller: _current,
               obscure: true,
               autofocus: true,
               autofillHints: const [AutofillHints.password],
               validator: (v) => v == null || v.isEmpty
-                  ? 'Saisissez votre mot de passe actuel'
+                  ? l.enterCurrentPassword
                   : null,
             ),
           ],
         ),
         GroupedList(
-          header: 'Nouveau mot de passe',
+          header: l.newPasswordHeader,
           indent: Space.lg,
           children: [
             FieldRow(
-              label: 'Nouveau',
+              label: l.newLabel,
               controller: _next,
               obscure: true,
               autofillHints: const [AutofillHints.newPassword],
               validator: (v) => v == null || v.length < _minLength
-                  ? '$_minLength caractères minimum'
+                  ? l.passwordMinChars(_minLength)
                   : v == _current.text
-                  ? 'Choisissez un mot de passe différent'
+                  ? l.passwordChooseDifferent
                   : null,
             ),
             FieldRow(
-              label: 'Confirmer',
+              label: l.confirmLabel,
               controller: _confirm,
               obscure: true,
               autofillHints: const [AutofillHints.newPassword],
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => _save(),
               validator: (v) =>
-                  v != _next.text ? 'Les deux saisies sont différentes' : null,
+                  v != _next.text ? l.passwordMismatch : null,
             ),
           ],
         ),
         const SizedBox(height: Space.md),
-        _Rule(ok: longEnough, label: '$_minLength caractères minimum'),
-        _Rule(ok: different, label: 'Différent du mot de passe actuel'),
-        _Rule(ok: same, label: 'Les deux saisies sont identiques'),
+        _Rule(ok: longEnough, label: l.passwordMinChars(_minLength)),
+        _Rule(ok: different, label: l.ruleDifferent),
+        _Rule(ok: same, label: l.ruleMatch),
         const SizedBox(height: Space.md),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.lg),
           child: Text(
-            'Vos autres appareils seront déconnectés. Vous restez connecté sur celui-ci.',
+            l.passwordLogoutNote,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),

@@ -13,6 +13,7 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../missions/product_readings_input.dart' show UnitQuantityField;
 import 'transfers.dart';
@@ -86,7 +87,7 @@ class DayTransfersCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SectionHeader('Dépannages en cours'),
+          SectionHeader(L.of(context).transfersInProgress),
           ..._transferCards(x),
         ],
       ),
@@ -101,6 +102,7 @@ class _MyRequestCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final t = transfer;
@@ -110,29 +112,37 @@ class _MyRequestCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Ma demande · ${t.statusLabel}',
+            l.myRequestStatus(
+              transferStatusLabel(t.status, t.statusLabel, l),
+            ),
             style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: Space.xs),
-          for (final l in t.lines)
+          for (final line in t.lines)
             Text(
-              '${l.name} : ${formatQty(l.given)} reçu sur ${formatQty(l.requested)}'
-              '${l.remaining > 0 ? ' · ${formatQty(l.remaining)} encore cherché' : ''}',
+              l.lineReceivedOf(
+                    line.name,
+                    formatQty(line.given),
+                    formatQty(line.requested),
+                  ) +
+                  (line.remaining > 0
+                      ? l.stillSought(formatQty(line.remaining))
+                      : ''),
               style: text.bodyMedium,
             ),
-          for (final l in t.legs.where((l) => l.isActive)) ...[
+          for (final leg in t.legs.where((l) => l.isActive)) ...[
             const SizedBox(height: Space.xs),
             Text(
-              l.status == 'approval'
-                  ? '${l.giverName} (autre équipe) propose ${l.summary} : en attente de son chef.'
-                  : '${l.giverName} arrive avec ${l.summary}.',
+              leg.status == 'approval'
+                  ? l.otherTeamProposes(leg.giverName, leg.summary)
+                  : l.arrivesWith(leg.giverName, leg.summary),
               style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
           ],
           const SizedBox(height: Space.md),
           if (t.token != null)
             PillButton(
-              label: 'Montrer mon code',
+              label: l.showMyCode,
               icon: Icons.qr_code_2_rounded,
               onPressed: () => showTransferCode(context, t),
             ),
@@ -141,18 +151,17 @@ class _MyRequestCard extends ConsumerWidget {
             onPressed: () async {
               final ok = await confirmSheet(
                 context,
-                title: 'Clore la demande ?',
-                message:
-                    'Vos collègues ne viendront plus. Ce qui a déjà été remis reste dans votre camion.',
-                confirmLabel: 'J’ai ce qu’il me faut',
+                title: l.closeRequestQ,
+                message: l.closeRequestMsg,
+                confirmLabel: l.iHaveWhatINeed,
               );
               if (!ok || !context.mounted) return;
               await _run(context, ref, () async {
                 await ref.read(repositoryProvider).closeTransfer(t.id);
-                return 'Demande close.';
+                return l.requestClosed;
               });
             },
-            child: const Text('J’ai ce qu’il me faut'),
+            child: Text(l.iHaveWhatINeed),
           ),
         ],
       ),
@@ -168,6 +177,7 @@ class _MyShareCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final waiting = leg.status == 'approval';
@@ -177,18 +187,21 @@ class _MyShareCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Dépanner ${transfer.requesterName}',
+            l.helpColleague(transfer.requesterName),
             style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           Text(
             waiting
-                ? '${leg.summary} · en attente de l’accord de votre chef'
-                : '${leg.summary}${leg.expiresAt == null ? '' : ' · réservé jusqu’à ${formatTime(leg.expiresAt!)}'}',
+                ? leg.summary + l.awaitingBossApproval
+                : leg.summary +
+                      (leg.expiresAt == null
+                          ? ''
+                          : l.reservedUntilSuffix(formatTime(leg.expiresAt!))),
             style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: Space.md),
           PillButton(
-            label: 'Remettre (scanner son code)',
+            label: l.handoverScanCode,
             icon: Icons.qr_code_scanner_rounded,
             onPressed: waiting
                 ? null
@@ -201,18 +214,18 @@ class _MyShareCard extends ConsumerWidget {
             onPressed: () async {
               final ok = await confirmSheet(
                 context,
-                title: 'Abandonner votre part ?',
-                message: 'Elle sera de nouveau proposée aux autres collègues.',
-                confirmLabel: 'Abandonner',
+                title: l.abandonPartQ,
+                message: l.abandonPartMsg,
+                confirmLabel: l.abandonWord,
                 destructive: true,
               );
               if (!ok || !context.mounted) return;
               await _run(context, ref, () async {
                 await ref.read(repositoryProvider).releaseTransferLeg(leg.id);
-                return 'Part abandonnée.';
+                return l.partAbandoned;
               });
             },
-            child: const Text('Je ne peux plus y aller'),
+            child: Text(l.cantGoAnymore),
           ),
         ],
       ),
@@ -227,33 +240,38 @@ class _HelpCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final t = transfer;
     final where = t.distanceM == null
         ? ''
-        : ' (à ${formatDistance(t.distanceM!)})';
+        : l.atDistanceParen(formatDistance(t.distanceM!));
     return SurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            '${t.requesterName}$where a besoin de :',
+            l.needsColon('${t.requesterName}$where'),
             style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
-          for (final l in t.missing)
+          for (final line in t.missing)
             Text(
-              '${formatQty(l.remaining)} × ${l.name} · vous en avez ${formatQty(t.myStock[l.productId] ?? 0)}',
+              l.qtyTimesHave(
+                formatQty(line.remaining),
+                line.name,
+                formatQty(t.myStock[line.productId] ?? 0),
+              ),
               style: text.bodyMedium,
             ),
           if (t.needsApproval)
             Text(
-              'Autre équipe : votre chef validera.',
+              l.otherTeamApprove,
               style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
           const SizedBox(height: Space.sm),
           PillButton(
-            label: 'Prendre une part',
+            label: l.takePart,
             icon: Icons.volunteer_activism_outlined,
             style: PillStyle.tonal,
             onPressed: () =>
@@ -295,6 +313,7 @@ Future<void> showTransferCode(
   isScrollControlled: true,
   showDragHandle: true,
   builder: (context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     return SafeArea(
       // Police agrandie : le code reste accessible en faisant défiler.
@@ -304,19 +323,19 @@ Future<void> showTransferCode(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Mon code de dépannage',
+              l.myTransferCode,
               style: text.titleLarge,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: Space.xs),
             Text(
-              'Faites-le scanner par le collègue qui vous remet les produits : votre stock se met à jour.',
+              l.transferCodeHint,
               style: text.bodyMedium,
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: Space.lg),
             Semantics(
-              label: 'Code QR de votre demande de dépannage',
+              label: l.transferCodeQrLabel,
               image: true,
               child: Container(
                 padding: const EdgeInsets.all(Space.md),
@@ -363,12 +382,13 @@ class _TransferRequestScreenState extends ConsumerState<TransferRequestScreen> {
   }
 
   Future<void> _submit() async {
+    final l = L.of(context);
     final lines = [
       for (final e in _quantities.entries)
         if (e.value > 0) {'productId': e.key, 'quantity': e.value},
     ];
     if (lines.isEmpty) {
-      setState(() => _error = 'Saisissez la quantité d’au moins un produit.');
+      setState(() => _error = l.atLeastOneQty);
       return;
     }
     setState(() {
@@ -386,10 +406,7 @@ class _TransferRequestScreenState extends ConsumerState<TransferRequestScreen> {
       refreshTransfers(ref);
       if (!mounted) return;
       context.pop();
-      showMessage(
-        context,
-        'Demande envoyée à vos collègues proches. Montrez votre code à ceux qui viennent.',
-      );
+      showMessage(context, l.requestSentNearby);
       unawaited(showTransferCode(context, t));
     } catch (error) {
       HapticFeedback.heavyImpact();
@@ -401,12 +418,13 @@ class _TransferRequestScreenState extends ConsumerState<TransferRequestScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final products = ref.watch(ownProductsProvider);
     final van = ref.watch(myVanProvider).value;
     return Scaffold(
-      appBar: AppBar(title: const Text('Demander un dépannage')),
+      appBar: AppBar(title: Text(l.requestTransfer)),
       body: switch (products) {
         AsyncError(:final error) => Padding(
           padding: const EdgeInsets.all(Space.page),
@@ -427,7 +445,7 @@ class _TransferRequestScreenState extends ConsumerState<TransferRequestScreen> {
               const SizedBox(height: Space.md),
             ],
             Text(
-              'Ce qu’il vous faut : vos collègues proches qui l’ont sont prévenus, et chacun peut vous en apporter une partie.',
+              l.requestIntro,
               style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: Space.md),
@@ -444,7 +462,7 @@ class _TransferRequestScreenState extends ConsumerState<TransferRequestScreen> {
                     ),
                     if (van != null)
                       Text(
-                        'Dans votre camion : ${formatQty(van.quantityOf(p.id))}',
+                        l.inYourTruck(formatQty(van.quantityOf(p.id))),
                         style: text.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -467,9 +485,9 @@ class _TransferRequestScreenState extends ConsumerState<TransferRequestScreen> {
               controller: _note,
               maxLength: 300,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Note (facultatif)',
-                hintText: 'Ex. : rupture chez la Supérette',
+              decoration: InputDecoration(
+                labelText: l.noteFieldLabel,
+                hintText: l.transferNoteHint,
               ),
             ),
           ],
@@ -481,7 +499,7 @@ class _TransferRequestScreenState extends ConsumerState<TransferRequestScreen> {
         child: Padding(
           padding: const EdgeInsets.all(Space.page),
           child: PillButton(
-            label: 'Envoyer la demande',
+            label: l.sendRequest,
             icon: Icons.send_rounded,
             loading: _saving,
             onPressed: _saving ? null : _submit,
@@ -516,12 +534,13 @@ class _TransferTakeScreenState extends ConsumerState<TransferTakeScreen> {
   String? _error;
 
   Future<void> _submit() async {
+    final l = L.of(context);
     final lines = [
       for (final e in _quantities.entries)
         if (e.value > 0) {'productId': e.key, 'quantity': e.value},
     ];
     if (lines.isEmpty) {
-      setState(() => _error = 'Indiquez ce que vous pouvez apporter.');
+      setState(() => _error = l.sayWhatYouBring);
       return;
     }
     setState(() {
@@ -538,8 +557,8 @@ class _TransferTakeScreenState extends ConsumerState<TransferTakeScreen> {
       showMessage(
         context,
         widget.transfer.needsApproval
-            ? 'Proposition envoyée : votre chef doit la valider avant la remise.'
-            : 'Part réservée pour 1 h. Allez remettre les produits et scannez le code de ${widget.transfer.requesterName}.',
+            ? l.proposalSentApproval
+            : l.partReserved(widget.transfer.requesterName),
       );
     } catch (error) {
       HapticFeedback.heavyImpact();
@@ -551,12 +570,13 @@ class _TransferTakeScreenState extends ConsumerState<TransferTakeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final t = widget.transfer;
     final van = ref.watch(myVanProvider).value;
     return Scaffold(
-      appBar: AppBar(title: Text('Dépanner ${t.requesterName}')),
+      appBar: AppBar(title: Text(l.helpColleague(t.requesterName))),
       body: ListView(
         padding: const EdgeInsets.all(Space.page),
         children: [
@@ -569,33 +589,36 @@ class _TransferTakeScreenState extends ConsumerState<TransferTakeScreen> {
             const SizedBox(height: Space.md),
           ],
           Text(
-            'Ce que vous pouvez apporter. Le reste reste proposé aux autres collègues.',
+            l.takeIntro,
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: Space.md),
-          for (final l in t.missing) ...[
+          for (final line in t.missing) ...[
             SurfaceCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    l.name,
+                    line.name,
                     style: text.bodyLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
-                    'Il manque ${formatQty(l.remaining)} · vous en avez ${formatQty(t.myStock[l.productId] ?? 0)}',
+                    l.missingHave(
+                      formatQty(line.remaining),
+                      formatQty(t.myStock[line.productId] ?? 0),
+                    ),
                     style: text.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: Space.sm),
                   UnitQuantityField(
-                    product: _productOf(van, l),
-                    value: _quantities[l.productId],
+                    product: _productOf(van, line),
+                    value: _quantities[line.productId],
                     onChanged: (q) => setState(() {
-                      _quantities[l.productId] = q ?? 0;
+                      _quantities[line.productId] = q ?? 0;
                       _error = null;
                     }),
                   ),
@@ -611,7 +634,7 @@ class _TransferTakeScreenState extends ConsumerState<TransferTakeScreen> {
         child: Padding(
           padding: const EdgeInsets.all(Space.page),
           child: PillButton(
-            label: 'Prendre cette part',
+            label: l.takeThisPart,
             icon: Icons.volunteer_activism_outlined,
             loading: _saving,
             onPressed: _saving ? null : _submit,
@@ -655,21 +678,19 @@ class _TransferHandoverScreenState
   String? _error;
 
   Future<void> _scanAndSend() async {
+    final l = L.of(context);
     final lines = [
       for (final e in _quantities.entries)
         if (e.value > 0) {'productId': e.key, 'quantity': e.value},
     ];
     if (lines.isEmpty) {
-      setState(() => _error = 'Indiquez ce que vous remettez.');
+      setState(() => _error = l.sayWhatYouHandover);
       return;
     }
     final raw = await ref.read(codeScannerProvider).scan(context);
     if (raw == null || !mounted) return;
     if (!raw.startsWith(transferQrPrefix)) {
-      setState(
-        () => _error =
-            'Ce code n’est pas un code de dépannage PerformX. Scannez le code affiché par votre collègue.',
-      );
+      setState(() => _error = l.notTransferCode);
       return;
     }
     setState(() {
@@ -686,10 +707,7 @@ class _TransferHandoverScreenState
       refreshTransfers(ref);
       if (!mounted) return;
       context.pop();
-      showMessage(
-        context,
-        'Remis à ${widget.transfer.requesterName} : votre stock et le sien sont à jour.',
-      );
+      showMessage(context, l.handedOverTo(widget.transfer.requesterName));
     } catch (error) {
       HapticFeedback.heavyImpact();
       if (mounted) setState(() => _error = ApiException.from(error).message);
@@ -700,12 +718,13 @@ class _TransferHandoverScreenState
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final van = ref.watch(myVanProvider).value;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Remettre à ${widget.transfer.requesterName}'),
+        title: Text(l.handoverTo(widget.transfer.requesterName)),
       ),
       body: ListView(
         padding: const EdgeInsets.all(Space.page),
@@ -719,23 +738,23 @@ class _TransferHandoverScreenState
             const SizedBox(height: Space.md),
           ],
           Text(
-            'Vérifiez ce que vous remettez (au plus votre part), puis scannez le code affiché sur le téléphone de ${widget.transfer.requesterName}.',
+            l.handoverIntro(widget.transfer.requesterName),
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: Space.md),
-          for (final l in widget.leg.lines) ...[
+          for (final line in widget.leg.lines) ...[
             SurfaceCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    l.name,
+                    line.name,
                     style: text.bodyLarge?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
-                    'Votre part : ${formatQty(l.quantity)}',
+                    l.yourPart(formatQty(line.quantity)),
                     style: text.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -745,17 +764,17 @@ class _TransferHandoverScreenState
                     product: _productOf(
                       van,
                       TransferLine(
-                        productId: l.productId,
-                        name: l.name,
-                        requested: l.quantity,
-                        reserved: l.quantity,
+                        productId: line.productId,
+                        name: line.name,
+                        requested: line.quantity,
+                        reserved: line.quantity,
                         given: 0,
                         remaining: 0,
                       ),
                     ),
-                    value: _quantities[l.productId],
+                    value: _quantities[line.productId],
                     onChanged: (q) => setState(() {
-                      _quantities[l.productId] = q ?? 0;
+                      _quantities[line.productId] = q ?? 0;
                       _error = null;
                     }),
                   ),
@@ -771,7 +790,7 @@ class _TransferHandoverScreenState
         child: Padding(
           padding: const EdgeInsets.all(Space.page),
           child: PillButton(
-            label: 'Scanner le code et remettre',
+            label: l.scanAndHandover,
             icon: Icons.qr_code_scanner_rounded,
             loading: _saving,
             onPressed: _saving ? null : _scanAndSend,
@@ -808,6 +827,7 @@ class _OutOfZoneSearchScreenState extends ConsumerState<OutOfZoneSearchScreen> {
   }
 
   Future<void> _search({bool near = false}) async {
+    final l = L.of(context);
     setState(() {
       _loading = true;
       _error = null;
@@ -818,10 +838,7 @@ class _OutOfZoneSearchScreenState extends ConsumerState<OutOfZoneSearchScreen> {
           ? await ref.read(trackerProvider).freshPosition()
           : null;
       if (near && position == null) {
-        setState(
-          () => _error =
-              'Position introuvable : activez la localisation, ou cherchez le client par son nom.',
-        );
+        setState(() => _error = l.positionNotFoundSearch);
         return;
       }
       final rows = await repo.searchOutlets(
@@ -839,23 +856,24 @@ class _OutOfZoneSearchScreenState extends ConsumerState<OutOfZoneSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Vente hors zone')),
+      appBar: AppBar(title: Text(l.outOfZoneSale)),
       body: ListView(
         padding: const EdgeInsets.all(Space.page),
         children: [
           Text(
-            'Un client hors de votre secteur a besoin d’un produit en urgence ? Trouvez-le, rendez-vous chez lui et vendez sur place, en indiquant le motif. Vos chefs sont prévenus.',
+            l.outOfZoneSearchIntro,
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: Space.md),
           TextField(
             controller: _q,
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search_rounded),
-              hintText: 'Nom du client',
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search_rounded),
+              hintText: l.clientName,
             ),
             onChanged: (v) {
               _debounce?.cancel();
@@ -868,7 +886,7 @@ class _OutOfZoneSearchScreenState extends ConsumerState<OutOfZoneSearchScreen> {
           ),
           const SizedBox(height: Space.sm),
           PillButton(
-            label: 'Clients autour de moi',
+            label: l.clientsAroundMe,
             icon: Icons.near_me_outlined,
             style: PillStyle.tonal,
             onPressed: _loading ? null : () => _search(near: true),
@@ -882,7 +900,7 @@ class _OutOfZoneSearchScreenState extends ConsumerState<OutOfZoneSearchScreen> {
             ),
           if (_loading) const Center(child: CircularProgressIndicator()),
           if (_results != null && _results!.isEmpty && !_loading)
-            Text('Aucun client trouvé.', style: text.bodyMedium),
+            Text(l.noClientFound, style: text.bodyMedium),
           if (_results != null && _results!.isNotEmpty)
             GroupedList(
               indent: 0,
@@ -891,10 +909,13 @@ class _OutOfZoneSearchScreenState extends ConsumerState<OutOfZoneSearchScreen> {
                   ListRow(
                     title: o['name'] as String,
                     subtitle: [
-                      if (o['zoneName'] != null) 'Zone ${o['zoneName']}',
+                      if (o['zoneName'] != null)
+                        l.zonePrefix(o['zoneName'] as String),
                       if (o['distance'] != null)
-                        'à ${formatDistance((o['distance'] as num).round())}',
-                      if (o['inScope'] == true) 'dans votre secteur',
+                        l.atDistance(
+                          formatDistance((o['distance'] as num).round()),
+                        ),
+                      if (o['inScope'] == true) l.inYourArea,
                     ].join(' · '),
                     onTap: () => context.push(
                       o['inScope'] == true

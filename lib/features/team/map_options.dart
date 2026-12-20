@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Adresse des tuiles OpenStreetMap, remplaçable au build par un serveur dédié :
 /// --dart-define=TILE_URL=...
@@ -15,14 +16,13 @@ const _customTiles = _osmUrl != _defaultOsmUrl;
 
 /// Styles de carte, tous issus des données OpenStreetMap.
 enum MapStyle {
-  standard('Standard', Icons.map_outlined),
-  sobre('Sobre', Icons.filter_b_and_w_rounded),
-  sombre('Sombre', Icons.dark_mode_outlined),
-  humanitaire('Humanitaire', Icons.volunteer_activism_outlined);
+  standard(Icons.map_outlined),
+  sobre(Icons.filter_b_and_w_rounded),
+  sombre(Icons.dark_mode_outlined),
+  humanitaire(Icons.volunteer_activism_outlined);
 
-  const MapStyle(this.label, this.icon);
+  const MapStyle(this.icon);
 
-  final String label;
   final IconData icon;
 
   /// Rendu « Humanitaire » d'OpenStreetMap France (HOT) : routes et lieux utiles
@@ -47,6 +47,14 @@ enum MapStyle {
     _ => null,
   };
 }
+
+/// Libellé traduit d'un style de carte.
+String mapStyleLabel(MapStyle s, L l) => switch (s) {
+  MapStyle.standard => l.mapStyleStandard,
+  MapStyle.sobre => l.mapStyleSobre,
+  MapStyle.sombre => l.mapStyleSombre,
+  MapStyle.humanitaire => l.mapStyleHumanitaire,
+};
 
 /// Niveaux de gris éclaircis : les zones et les agents ressortent.
 const _grayscale = ColorFilter.matrix([
@@ -157,6 +165,7 @@ class _MapOptionsSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final prefs = ref.watch(mapPrefsProvider);
     final controller = ref.read(mapPrefsProvider.notifier);
     final text = Theme.of(context).textTheme;
@@ -184,9 +193,9 @@ class _MapOptionsSheet extends ConsumerWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-            child: Text('Carte', style: text.headlineSmall),
+            child: Text(l.navMap, style: text.headlineSmall),
           ),
-          const SectionHeader('Style'),
+          SectionHeader(l.styleWord),
           Row(
             children: [
               for (final style in MapStyle.values) ...[
@@ -206,27 +215,27 @@ class _MapOptionsSheet extends ConsumerWidget {
           ),
           if (layers)
             GroupedList(
-              header: 'Afficher',
+              header: l.showHeader,
               children: [
                 toggle(
-                  'Zones',
-                  'Contours et noms des zones',
+                  l.zonesWord,
+                  l.zonesSubtitle,
                   prefs.showZones,
                   Icons.pentagon_outlined,
                   Theme.of(context).colorScheme.primary,
                   (v) => controller.update(prefs.copyWith(showZones: v)),
                 ),
                 toggle(
-                  'Noms des agents',
-                  'Sous chaque pastille',
+                  l.agentNames,
+                  l.underEachPin,
                   prefs.showNames,
                   Icons.badge_outlined,
                   const Color(0xFF3B82F6),
                   (v) => controller.update(prefs.copyWith(showNames: v)),
                 ),
                 toggle(
-                  'Alertes seulement',
-                  'Hors zone, signal perdu, position simulée',
+                  l.alertsOnlyWord,
+                  l.alertsOnlySub,
                   prefs.alertsOnly,
                   Icons.warning_amber_rounded,
                   const Color(0xFFE5484D),
@@ -253,12 +262,13 @@ class _StyleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     return Semantics(
       button: true,
       selected: selected,
-      label: 'Style ${style.label}',
+      label: l.styleOf(mapStyleLabel(style, l)),
       excludeSemantics: true,
       child: SurfaceCard(
         onTap: onTap,
@@ -276,7 +286,7 @@ class _StyleTile extends StatelessWidget {
             ),
             const SizedBox(height: Space.xs),
             Text(
-              style.label,
+              mapStyleLabel(style, l),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: text.labelMedium?.copyWith(

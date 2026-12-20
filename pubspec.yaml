@@ -90,6 +90,7 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   uses-material-design: true
+  generate: true
 
   # Plus Jakarta Sans (police variable, licence OFL) : embarquée pour fonctionner hors ligne.
   fonts:

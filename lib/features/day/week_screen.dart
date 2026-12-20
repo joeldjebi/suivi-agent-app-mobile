@@ -5,9 +5,11 @@ import 'package:intl/intl.dart';
 
 import '../../core/api_client.dart';
 import '../../core/models.dart';
+import '../../core/format.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 
 /// « Ma semaine » d'une date donnée (null : la semaine en cours).
@@ -32,6 +34,7 @@ class WeekShortcut extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final week = ref.watch(weekProvider(null)).value;
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
@@ -41,7 +44,7 @@ class WeekShortcut extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.only(top: Space.lg),
       child: SurfaceCard(
-        semanticLabel: 'Ma semaine',
+        semanticLabel: l.myWeek,
         onTap: () => context.push('/day/week'),
         child: Row(
           children: [
@@ -51,12 +54,16 @@ class WeekShortcut extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Ma semaine', style: text.titleSmall),
+                  Text(l.myWeek, style: text.titleSmall),
                   const SizedBox(height: 2),
                   Text(
                     week == null
-                        ? 'Heures, objectif et formulaires'
-                        : '${_hours(week.totals.worked)} · ${week.totals.daysWorked} jour${week.totals.daysWorked > 1 ? 's' : ''} · ${week.totals.forms} formulaire${week.totals.forms > 1 ? 's' : ''}',
+                        ? l.myWeekSub
+                        : l.weekShortcutSummary(
+                            _hours(week.totals.worked),
+                            l.daysPlural(week.totals.daysWorked),
+                            l.formsPlural(week.totals.forms),
+                          ),
                     style: text.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -97,9 +104,10 @@ class _WeekScreenState extends ConsumerState<WeekScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final async = ref.watch(weekProvider(_date));
     return Scaffold(
-      appBar: AppBar(title: const Text('Ma semaine')),
+      appBar: AppBar(title: Text(l.myWeek)),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(weekProvider(_date).future),
         child: async.when(
@@ -138,6 +146,7 @@ class _WeekView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final t = week.totals;
@@ -146,7 +155,7 @@ class _WeekView extends StatelessWidget {
         ? 0.0
         : t.worked.inSeconds / week.objectiveTotal.inSeconds;
     final range =
-        '${DateFormat('d MMM', 'fr_FR').format(week.from)} – ${DateFormat('d MMM', 'fr_FR').format(week.to)}';
+        '${DateFormat('d MMM', dateLocale).format(week.from)} – ${DateFormat('d MMM', dateLocale).format(week.to)}';
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(Space.page, 4, Space.page, 40),
@@ -155,14 +164,14 @@ class _WeekView extends StatelessWidget {
           children: [
             IconButton(
               onPressed: onPrevious,
-              tooltip: 'Semaine précédente',
+              tooltip: l.weekPrevious,
               icon: const Icon(Icons.chevron_left_rounded),
             ),
             Expanded(
               child: Column(
                 children: [
                   Text(
-                    week.isCurrent ? 'Cette semaine' : range,
+                    week.isCurrent ? l.thisWeek : range,
                     style: text.titleMedium,
                   ),
                   if (week.isCurrent)
@@ -177,7 +186,7 @@ class _WeekView extends StatelessWidget {
             ),
             IconButton(
               onPressed: onNext,
-              tooltip: 'Semaine suivante',
+              tooltip: l.weekNext,
               icon: const Icon(Icons.chevron_right_rounded),
             ),
           ],
@@ -188,7 +197,7 @@ class _WeekView extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'TEMPS TRAVAILLÉ',
+                l.weekWorkedTime,
                 style: text.labelSmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                   letterSpacing: 0.4,
@@ -210,8 +219,8 @@ class _WeekView extends StatelessWidget {
                   Expanded(
                     child: Text(
                       t.daysWorked == 0
-                          ? 'aucune journée'
-                          : 'sur ${_hours(week.objectiveTotal)} visées',
+                          ? l.weekNoDay
+                          : l.weekOfTarget(_hours(week.objectiveTotal)),
                       style: text.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -224,7 +233,11 @@ class _WeekView extends StatelessWidget {
                 ThinProgress(value: share, height: 8),
                 const SizedBox(height: 6),
                 Text(
-                  '${(share * 100).round()} % de l’objectif de vos ${t.daysWorked} jour${t.daysWorked > 1 ? 's' : ''} travaillé${t.daysWorked > 1 ? 's' : ''} (${_hours(week.objective)} par jour)',
+                  l.weekObjectivePct(
+                    (share * 100).round(),
+                    t.daysWorked,
+                    _hours(week.objective),
+                  ),
                   style: text.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -245,39 +258,39 @@ class _WeekView extends StatelessWidget {
           children: [
             Expanded(
               child: _Stat(
-                label: 'Jours',
+                label: l.daysLabel,
                 value: '${t.daysWorked}',
-                hint: 'travaillés',
+                hint: l.workedHint,
               ),
             ),
             const SizedBox(width: Space.sm),
             Expanded(
               child: _Stat(
-                label: 'Formulaires',
+                label: l.formsLabel,
                 value: '${t.forms}',
                 hint: t.rejected > 0
-                    ? '${t.rejected} rejeté${t.rejected > 1 ? 's' : ''}'
-                    : 'envoyés',
+                    ? l.rejectedPlural(t.rejected)
+                    : l.sentHint,
                 alert: t.rejected > 0,
               ),
             ),
             const SizedBox(width: Space.sm),
             Expanded(
               child: _Stat(
-                label: 'Moyenne',
+                label: l.averageLabel,
                 value: t.daysWorked == 0
                     ? '—'
                     : _hours(
                         Duration(seconds: t.worked.inSeconds ~/ t.daysWorked),
                       ),
-                hint: 'par jour',
+                hint: l.perDayHint,
               ),
             ),
           ],
         ),
         if (week.missions.isNotEmpty)
           GroupedList(
-            header: 'Mes missions de la semaine',
+            header: l.weekMissionsHeader,
             children: [
               for (final m in week.missions)
                 ListRow(
@@ -286,23 +299,23 @@ class _WeekView extends StatelessWidget {
                     size: 28,
                   ),
                   title: m.title,
-                  value: '${m.forms} formulaire${m.forms > 1 ? 's' : ''}',
+                  value: l.formsPlural(m.forms),
                   onTap: () => context.push('/missions/${m.id}'),
                 ),
             ],
           ),
         if (week.days.any((d) => d.worked > Duration.zero))
           GroupedList(
-            header: 'Jour par jour',
+            header: l.dayByDay,
             children: [
               for (final d in week.days.where((d) => d.worked > Duration.zero))
                 ListRow(
                   title: toBeginningOfSentenceCase(
-                    DateFormat('EEEE d MMMM', 'fr_FR').format(d.date),
+                    DateFormat('EEEE d MMMM', dateLocale).format(d.date),
                   ),
                   subtitle: [
                     if (d.zones.isNotEmpty) d.zones.join(', '),
-                    '${d.forms} formulaire${d.forms > 1 ? 's' : ''}${d.rejected > 0 ? ' · ${d.rejected} rejeté${d.rejected > 1 ? 's' : ''}' : ''}',
+                    '${l.formsPlural(d.forms)}${d.rejected > 0 ? ' · ${l.rejectedPlural(d.rejected)}' : ''}',
                   ].join(' · '),
                   value: _hours(d.worked),
                 ),
@@ -321,6 +334,7 @@ class _Trend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final scheme = Theme.of(context).colorScheme;
     final up = diff >= Duration.zero;
     final color = diff.inMinutes.abs() < 1
@@ -343,8 +357,10 @@ class _Trend extends StatelessWidget {
         Expanded(
           child: Text(
             diff.inMinutes.abs() < 1
-                ? 'Autant que la semaine précédente'
-                : '${up ? '+' : '−'}${_hours(diff.abs())} par rapport à la semaine précédente',
+                ? l.weekSameAsPrevious
+                : l.weekVsPrevious(
+                    '${up ? '+' : '−'}${_hours(diff.abs())}',
+                  ),
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: color),
@@ -365,6 +381,7 @@ class _WeekChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final objective = week.objective.inSeconds.toDouble();
@@ -376,8 +393,14 @@ class _WeekChart extends StatelessWidget {
     final today = _day(week.today);
 
     return Semantics(
-      label:
-          'Heures par jour : ${week.days.map((d) => '${DateFormat('EEEE', 'fr_FR').format(d.date)} ${_hours(d.worked)}').join(', ')}',
+      label: l.weekHoursSemantics(
+        week.days
+            .map(
+              (d) =>
+                  '${DateFormat('EEEE', dateLocale).format(d.date)} ${_hours(d.worked)}',
+            )
+            .join(', '),
+      ),
       child: ExcludeSemantics(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -385,7 +408,7 @@ class _WeekChart extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text('Heures par jour', style: text.titleSmall),
+                  child: Text(l.hoursPerDay, style: text.titleSmall),
                 ),
                 Container(
                   width: 14,
@@ -394,7 +417,7 @@ class _WeekChart extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'Objectif ${_hours(week.objective)}',
+                  l.objectiveHours(_hours(week.objective)),
                   style: text.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -480,7 +503,7 @@ class _WeekChart extends StatelessWidget {
                 for (final d in week.days)
                   Expanded(
                     child: Text(
-                      DateFormat('EEEEE', 'fr_FR').format(d.date).toUpperCase(),
+                      DateFormat('EEEEE', dateLocale).format(d.date).toUpperCase(),
                       textAlign: TextAlign.center,
                       style: text.labelMedium?.copyWith(
                         color: _day(d.date) == today

@@ -4,6 +4,7 @@ import '../core/install_app.dart';
 import '../core/platform.dart';
 import '../design/components.dart';
 import '../design/tokens.dart';
+import '../l10n/app_localizations.dart';
 import 'common.dart';
 
 /// Version web ouverte dans le navigateur (pas encore installée sur l'écran d'accueil).
@@ -15,7 +16,7 @@ Future<void> installApp(BuildContext context) async {
   if (installCanPrompt()) {
     final accepted = await installPrompt();
     if (accepted && context.mounted) {
-      showMessage(context, 'PerformX est installée sur votre écran d’accueil.');
+      showMessage(context, L.of(context).appInstalledHome);
     }
     return;
   }
@@ -26,6 +27,7 @@ Future<void> installApp(BuildContext context) async {
     useSafeArea: true,
     isScrollControlled: true,
     builder: (context) {
+      final l = L.of(context);
       final text = Theme.of(context).textTheme;
       final scheme = Theme.of(context).colorScheme;
       Widget step(int n, IconData icon, String label) => Padding(
@@ -62,10 +64,10 @@ Future<void> installApp(BuildContext context) async {
               ),
             ),
             const SizedBox(height: Space.lg),
-            Text('Installer PerformX', style: text.headlineSmall),
+            Text(l.installPerformx, style: text.headlineSmall),
             const SizedBox(height: Space.sm),
             Text(
-              'PerformX s’ouvrira depuis l’écran d’accueil, en plein écran, comme une app.',
+              l.installAppIntro,
               style: text.bodyLarge?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: Space.xl),
@@ -73,28 +75,28 @@ Future<void> installApp(BuildContext context) async {
               step(
                 1,
                 Icons.ios_share_rounded,
-                'Dans Safari, touchez Partager (le carré avec une flèche).',
+                l.installIosStep1,
               ),
               step(
                 2,
                 Icons.add_box_outlined,
-                'Choisissez «\u00a0Sur l’écran d’accueil\u00a0», puis «\u00a0Ajouter\u00a0».',
+                l.installIosStep2,
               ),
             ] else ...[
               step(
                 1,
                 Icons.more_vert_rounded,
-                'Ouvrez le menu du navigateur (⋮ ou ⋯).',
+                l.installAndroidStep1,
               ),
               step(
                 2,
                 Icons.install_mobile_rounded,
-                'Choisissez «\u00a0Installer l’application\u00a0» ou «\u00a0Ajouter à l’écran d’accueil\u00a0».',
+                l.installAndroidStep2,
               ),
             ],
             const SizedBox(height: Space.lg),
             PillButton(
-              label: 'J’ai compris',
+              label: l.understood,
               onPressed: () => Navigator.pop(context),
             ),
           ],
@@ -111,6 +113,7 @@ class InstallAppCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!canInstallApp) return const SizedBox.shrink();
+    final l = L.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.lg),
       child: GroupedList(
@@ -121,8 +124,8 @@ class InstallAppCard extends StatelessWidget {
               size: 28,
               solid: true,
             ),
-            title: 'Installer PerformX',
-            subtitle: 'Sur l’écran d’accueil, comme une app',
+            title: l.installPerformx,
+            subtitle: l.installCardSub,
             onTap: () => installApp(context),
           ),
         ],
@@ -138,13 +141,14 @@ class InstallAppLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!canInstallApp) return const SizedBox.shrink();
+    final l = L.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: Space.md),
       child: Center(
         child: TextButton.icon(
           onPressed: () => installApp(context),
           icon: const Icon(Icons.add_to_home_screen_rounded, size: 20),
-          label: const Text('Installer l’app sur cet appareil'),
+          label: Text(l.installLinkLabel),
         ),
       ),
     );

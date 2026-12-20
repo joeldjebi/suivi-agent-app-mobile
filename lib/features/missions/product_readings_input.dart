@@ -5,14 +5,17 @@ import '../../core/format.dart';
 import '../../core/models.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 
-const _labels = {
-  'stock': 'Stock',
-  'price': 'Prix de vente',
-  'sold': 'Vendu',
-  'losses': 'Pertes',
-  'ordered': 'Commandé',
+/// Libellé d'une mesure de relevé (stock, prix, vendu…).
+String measureLabel(String m, L l) => switch (m) {
+  'stock' => l.measureStock,
+  'price' => l.measurePrice,
+  'sold' => l.measureSold,
+  'losses' => l.measureLosses,
+  'ordered' => l.measureOrdered,
+  _ => m,
 };
 
 /// « bouteille » → « bouteilles » (sauf mots invariables).
@@ -104,6 +107,7 @@ class _UnitQuantityFieldState extends State<UnitQuantityField> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final p = widget.product;
@@ -117,7 +121,7 @@ class _UnitQuantityFieldState extends State<UnitQuantityField> {
         Row(
           children: [
             IconButton.outlined(
-              tooltip: 'Une ${p.unit.toLowerCase()} de moins',
+              tooltip: l.oneUnitLess(p.unit.toLowerCase()),
               onPressed: q > 0 ? () => _set(q - 1) : null,
               icon: const Icon(Icons.remove_rounded),
             ),
@@ -143,7 +147,7 @@ class _UnitQuantityFieldState extends State<UnitQuantityField> {
             ),
             const SizedBox(width: Space.sm),
             IconButton.outlined(
-              tooltip: 'Une ${p.unit.toLowerCase()} de plus',
+              tooltip: l.oneUnitMore(p.unit.toLowerCase()),
               onPressed: () => _set(q + 1),
               icon: const Icon(Icons.add_rounded),
             ),
@@ -182,14 +186,14 @@ class _UnitQuantityFieldState extends State<UnitQuantityField> {
 }
 
 /// Résumé d'un relevé envoyé : « 3 produits relevés · 1 rupture ».
-String readingsSummary(Object? value) {
+String readingsSummary(Object? value, L l) {
   if (value is! Map) return '—';
   final ruptures = value.values
       .where((r) => r is Map && r['presence'] == false)
       .length;
   final n = value.length;
-  return '$n produit${n > 1 ? 's' : ''} relevé${n > 1 ? 's' : ''}'
-      '${ruptures > 0 ? ' · $ruptures rupture${ruptures > 1 ? 's' : ''}' : ''}';
+  return l.productsReadCount(n) +
+      (ruptures > 0 ? l.rupturesSuffix(ruptures) : '');
 }
 
 /// Relevé par produit : pour chaque produit du champ, les mesures choisies par la
@@ -260,6 +264,7 @@ class _ProductReadingsInputState extends State<ProductReadingsInput> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final products = widget.products;
@@ -272,7 +277,7 @@ class _ProductReadingsInputState extends State<ProductReadingsInput> {
     return FormField<Object?>(
       initialValue: widget.value,
       validator: (_) => widget.field.required && _readings.isEmpty
-          ? 'Relevez au moins un produit'
+          ? l.readAtLeastOne
           : null,
       builder: (state) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -286,23 +291,23 @@ class _ProductReadingsInputState extends State<ProductReadingsInput> {
                 ),
               ),
               Text(
-                '${_readings.length}/${products.length} relevé${_readings.length > 1 ? 's' : ''}',
+                l.readingsDone(_readings.length, products.length),
                 style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
             ],
           ),
           const SizedBox(height: Space.sm),
           if (products.isEmpty)
-            const InfoBanner(
+            InfoBanner(
               icon: Icons.inventory_2_outlined,
               tone: Tone.info,
-              message: 'Aucun produit à relever : le catalogue est vide.',
+              message: l.noProductToRead,
             ),
           if (products.length > 8) ...[
             TextField(
-              decoration: const InputDecoration(
-                hintText: 'Rechercher un produit',
-                prefixIcon: Icon(Icons.search_rounded),
+              decoration: InputDecoration(
+                hintText: l.searchProduct,
+                prefixIcon: const Icon(Icons.search_rounded),
                 isDense: true,
               ),
               onChanged: (v) => setState(() => _search = v),
@@ -352,6 +357,7 @@ class _ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final presence = reading['presence'] as bool?;
@@ -397,7 +403,7 @@ class _ProductCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(99),
                   ),
                   child: Text(
-                    'Concurrent',
+                    l.competitor,
                     style: text.labelSmall?.copyWith(
                       color: toneColor(context, Tone.warning),
                     ),
@@ -417,7 +423,7 @@ class _ProductCard extends StatelessWidget {
                 const SizedBox(width: Space.xs),
                 Expanded(
                   child: Text(
-                    'Proposé par l’IA, à vérifier',
+                    l.aiSuggested,
                     style: text.bodySmall?.copyWith(color: scheme.primary),
                   ),
                 ),
@@ -430,7 +436,7 @@ class _ProductCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: _Toggle(
-                    label: 'Présent',
+                    label: l.present,
                     icon: Icons.check_rounded,
                     selected: presence == true,
                     color: toneColor(context, Tone.success),
@@ -441,7 +447,7 @@ class _ProductCard extends StatelessWidget {
                 const SizedBox(width: Space.sm),
                 Expanded(
                   child: _Toggle(
-                    label: 'Rupture',
+                    label: l.outOfStock,
                     icon: Icons.close_rounded,
                     selected: rupture,
                     color: toneColor(context, Tone.danger),
@@ -460,7 +466,7 @@ class _ProductCard extends StatelessWidget {
                     onChanged: (v) => onSet('price', v),
                   )
                 : QuantityField(
-                    label: _labels[m] ?? m,
+                    label: measureLabel(m, l),
                     product: product,
                     value: reading[m] as num?,
                     onChanged: (v) => onSet(m, v),
@@ -618,6 +624,7 @@ class _QuantityFieldState extends State<QuantityField> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final p = widget.product;
@@ -641,7 +648,7 @@ class _QuantityFieldState extends State<QuantityField> {
             children: [
               for (final (i, pack) in _packs.indexed)
                 ChoiceChip(
-                  label: Text('En ${pack.name.toLowerCase()}s'),
+                  label: Text(l.byPackaging(pack.name.toLowerCase())),
                   selected: _pack == i,
                   visualDensity: VisualDensity.compact,
                   onSelected: (_) {
@@ -711,7 +718,7 @@ class _PriceFieldState extends State<_PriceField> {
     keyboardType: const TextInputType.numberWithOptions(decimal: true),
     decoration: InputDecoration(
       isDense: true,
-      labelText: 'Prix de vente',
+      labelText: L.of(context).measurePrice,
       suffixText: 'FCFA / ${widget.product.unit.toLowerCase()}',
     ),
     onChanged: (v) => widget.onChanged(_QuantityFieldState._parse(v)),

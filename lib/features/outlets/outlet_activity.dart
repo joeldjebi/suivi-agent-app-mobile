@@ -9,6 +9,7 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../missions/product_readings_input.dart' show formatQuantity;
 import 'outlet_widgets.dart' show FicheSection, PhotoThumb;
@@ -117,13 +118,13 @@ List<ProductReading> _ordered(List<ProductReading> list) =>
     });
 
 /// « 18 produits · 12 en rupture · relevé le 16 oct. »
-String readingsHeadline(List<ProductReading> list) {
+String readingsHeadline(List<ProductReading> list, L l) {
   final out = list.where((r) => r.presence == false).length;
   final last = list.map((r) => r.at).reduce((a, b) => a.isAfter(b) ? a : b);
   return [
-    '${list.length} produit${list.length > 1 ? 's' : ''}',
-    if (out > 0) '$out en rupture' else 'aucune rupture',
-    'relevé le ${formatShortDate(last)}',
+    l.productsCount(list.length),
+    if (out > 0) l.outOfStockCount(out) else l.noStockout,
+    l.readOnDate(formatShortDate(last)),
   ].join(' · ');
 }
 
@@ -136,28 +137,26 @@ class OutletProductsSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final readings = ref.watch(outletReadingsProvider(outletId));
     final list = readings.value;
     if (list == null) {
       return FicheSection(
-        title: 'Produits relevés',
+        title: l.productsRead,
         rows: const [],
-        empty: readings.isLoading
-            ? 'Chargement…'
-            : 'Relevés indisponibles hors connexion.',
+        empty: readings.isLoading ? l.loadingShort : l.readingsOffline,
       );
     }
     final ordered = _ordered(list);
     return FicheSection(
-      title: 'Produits relevés',
-      summary: list.isEmpty ? null : readingsHeadline(list),
-      empty:
-          'Aucun relevé pour le moment : faites une visite avec un formulaire de relevé pour noter la présence, le stock et le prix des produits.',
+      title: l.productsRead,
+      summary: list.isEmpty ? null : readingsHeadline(list, l),
+      empty: l.noReadingYet,
       rows: [
         for (final r in ordered.take(FicheSection.shown))
           _ReadingRow(reading: r),
       ],
-      seeAllLabel: 'Voir les ${list.length} produits',
+      seeAllLabel: l.seeAllProducts(list.length),
       onSeeAll: list.length > FicheSection.shown
           ? () => context.push('/outlets/$outletId/products')
           : null,
@@ -184,6 +183,7 @@ class _OutletReadingsScreenState extends ConsumerState<OutletReadingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final readings = ref.watch(outletReadingsProvider(widget.outletId));
     final list = readings.value ?? const <ProductReading>[];
     final name = ref.watch(outletProvider(widget.outletId)).value?.outlet.name;
@@ -197,7 +197,7 @@ class _OutletReadingsScreenState extends ConsumerState<OutletReadingsScreen> {
       },
     );
     return Scaffold(
-      appBar: AppBar(title: Text(name ?? 'Produits relevés')),
+      appBar: AppBar(title: Text(name ?? l.productsRead)),
       body: RefreshIndicator(
         onRefresh: () =>
             ref.refresh(outletReadingsProvider(widget.outletId).future),
@@ -210,7 +210,7 @@ class _OutletReadingsScreenState extends ConsumerState<OutletReadingsScreen> {
           ),
           children: [
             if (list.isNotEmpty) ...[
-              Text(readingsHeadline(list), style: text.bodyMedium),
+              Text(readingsHeadline(list, l), style: text.bodyMedium),
               const SizedBox(height: Space.sm),
             ],
             // Toutes les pastilles visibles (pas de défilement caché).
@@ -219,18 +219,24 @@ class _OutletReadingsScreenState extends ConsumerState<OutletReadingsScreen> {
               runSpacing: 6,
               children: [
                 for (final (f, label) in [
-                  (_ReadingFilter.all, 'Tous (${list.length})'),
+                  (_ReadingFilter.all, l.allCount(list.length)),
                   (
                     _ReadingFilter.out,
-                    'En rupture (${list.where((r) => r.presence == false).length})',
+                    l.outOfStockParen(
+                      list.where((r) => r.presence == false).length,
+                    ),
                   ),
                   (
                     _ReadingFilter.own,
-                    'Nos produits (${list.where((r) => r.product.own).length})',
+                    l.ourProductsCount(
+                      list.where((r) => r.product.own).length,
+                    ),
                   ),
                   (
                     _ReadingFilter.competitor,
-                    'Concurrents (${list.where((r) => !r.product.own).length})',
+                    l.competitorsCount(
+                      list.where((r) => !r.product.own).length,
+                    ),
                   ),
                 ])
                   ChoiceChip(
@@ -246,7 +252,7 @@ class _OutletReadingsScreenState extends ConsumerState<OutletReadingsScreen> {
               Padding(
                 padding: const EdgeInsets.all(Space.xl),
                 child: Text(
-                  readings.isLoading ? 'Chargement…' : 'Aucun produit ici.',
+                  readings.isLoading ? l.loadingShort : l.noProductHere,
                   textAlign: TextAlign.center,
                 ),
               )
@@ -278,14 +284,15 @@ class _ReadingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final r = reading;
     final out = r.presence == false;
     final danger = toneColor(context, Tone.danger);
     final details = [
       if (out)
-        'Rupture'
+        l.outOfStock
       else if (r.stock != null)
-        'Stock ${formatQuantity(r.stock!, r.product)}',
+        '${l.measureStock} ${formatQuantity(r.stock!, r.product)}',
       if (r.price != null) formatMoney(r.price!),
       formatShortDate(r.at),
     ];
@@ -313,7 +320,7 @@ class _ReadingRow extends StatelessWidget {
                 : r.presence == true
                 ? toneColor(context, Tone.success)
                 : scheme.onSurfaceVariant,
-            semanticLabel: out ? 'En rupture' : 'Présent',
+            semanticLabel: out ? l.outOfStockLong : l.present,
           ),
           const SizedBox(width: Space.md),
           Expanded(
@@ -335,7 +342,7 @@ class _ReadingRow extends StatelessWidget {
                     if (!r.product.own) ...[
                       const SizedBox(width: Space.xs),
                       Text(
-                        'concurrent',
+                        l.competitorTag,
                         style: text.labelSmall?.copyWith(
                           color: toneColor(context, Tone.warning),
                         ),
@@ -376,18 +383,19 @@ class OutletVisitsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final danger = toneColor(context, Tone.danger);
+    final l = L.of(context);
     final n = visits.length;
     return FicheSection(
-      title: 'Dernières visites',
+      title: l.lastVisits,
       summary: n == 0
           ? null
-          : '${n >= 30 ? '30+' : n} visite${n > 1 ? 's' : ''} · dernière le ${formatShortDate(visits.first.at)}',
-      empty: 'Pas encore de visite : touchez « Visiter » en haut de la fiche.',
+          : '${n >= 30 ? l.visitsPlus30 : l.visitsCount(n)} · ${l.lastVisitOn(formatShortDate(visits.first.at))}',
+      empty: l.noVisitYet,
       rows: [
         for (final v in visits.take(FicheSection.shown))
           ListTile(
             leading: v.photoId != null && !v.rejected
-                ? PhotoThumb(id: v.photoId!, label: 'Photo de la visite')
+                ? PhotoThumb(id: v.photoId!, label: l.visitPhoto)
                 : Icon(
                     v.rejected
                         ? Icons.block_rounded
@@ -401,9 +409,9 @@ class OutletVisitsSection extends StatelessWidget {
             ),
             subtitle: Text(
               [
-                '${formatShortDate(v.at)} à ${formatTime(v.at)}',
+                l.dateAtTime(formatShortDate(v.at), formatTime(v.at)),
                 if (v.agent.isNotEmpty) v.agent,
-                if (v.rejected) 'rejetée',
+                if (v.rejected) l.rejectedLower,
               ].join(' · '),
               style: v.rejected ? TextStyle(color: danger) : null,
             ),
@@ -411,7 +419,7 @@ class OutletVisitsSection extends StatelessWidget {
             onTap: () => context.push('/visits/${v.id}'),
           ),
       ],
-      seeAllLabel: 'Voir toutes les visites',
+      seeAllLabel: l.seeAllVisits,
       onSeeAll: n > 0 ? () => context.push('/outlets/$outletId/visits') : null,
     );
   }
@@ -439,12 +447,12 @@ class _AskFirstVisitState extends ConsumerState<AskFirstVisit> {
         .read(visitFormsProvider.future)
         .catchError((Object _) => const <VisitForm>[]);
     if (!mounted || forms.isEmpty) return;
+    final l = L.of(context);
     final ok = await confirmSheet(
       context,
-      title: 'Faire la première visite maintenant ?',
-      message:
-          'Vous êtes devant le commerce : relevez dès maintenant les produits, le stock et les prix.',
-      confirmLabel: 'Visiter',
+      title: l.firstVisitNow,
+      message: l.firstVisitMessage,
+      confirmLabel: l.visitVerb,
     );
     if (ok && mounted) await startVisit(context, ref, widget.outletId);
   }

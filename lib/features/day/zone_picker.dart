@@ -5,6 +5,7 @@ import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import 'day_controller.dart';
 import '../../core/format.dart';
@@ -37,6 +38,7 @@ class _ZonePickerState extends ConsumerState<_ZonePicker> {
   String? _sending;
 
   Future<void> _choose(Zone zone) async {
+    final l = L.of(context);
     tapFeedback();
     setState(() => _sending = zone.id);
     try {
@@ -46,8 +48,8 @@ class _ZonePickerState extends ConsumerState<_ZonePicker> {
       showMessage(
         context,
         request.status == RequestStatus.approved
-            ? 'Zone ${zone.name} confirmée'
-            : 'Demande envoyée : votre responsable doit valider la zone ${zone.name}',
+            ? l.zoneConfirmed(zone.name)
+            : l.zoneRequestSent(zone.name),
       );
     } catch (error) {
       final e = ApiException.from(error);
@@ -61,6 +63,7 @@ class _ZonePickerState extends ConsumerState<_ZonePicker> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final zones = ref.watch(availableZonesProvider);
@@ -73,10 +76,10 @@ class _ZonePickerState extends ConsumerState<_ZonePicker> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Où travaillez-vous aujourd’hui ?', style: text.titleLarge),
+              Text(l.zoneWhereToday, style: text.titleLarge),
               const SizedBox(height: Space.xs),
               Text(
-                'Choisissez une zone qui a encore des places.',
+                l.zoneChooseWithPlaces,
                 style: text.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -92,21 +95,20 @@ class _ZonePickerState extends ConsumerState<_ZonePicker> {
               text: ApiException.from(e).message,
               action: TextButton(
                 onPressed: () => ref.invalidate(availableZonesProvider),
-                child: const Text('Réessayer'),
+                child: Text(l.retry),
               ),
             ),
             data: (data) {
               if (data.groupMissing) {
-                return const _Message(
+                return _Message(
                   icon: Icons.group_off_outlined,
-                  text:
-                      'Vous n’êtes rattaché à aucun groupe. Contactez votre responsable pour obtenir des zones.',
+                  text: l.zoneNoGroup,
                 );
               }
               if (data.zones.isEmpty) {
-                return const _Message(
+                return _Message(
                   icon: Icons.map_outlined,
-                  text: 'Aucune zone ne vous est attribuée pour le moment.',
+                  text: l.zoneNoneAssigned,
                 );
               }
               return RefreshIndicator(
@@ -157,16 +159,17 @@ class _ZoneTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final full = zone.isFull && !current;
     final capacity = zone.capacity;
     final taken = capacity == null ? 0 : capacity - (zone.placesLeft ?? 0);
     final places = capacity == null
-        ? 'Places illimitées'
+        ? l.zonePlacesUnlimited
         : zone.isFull
-        ? 'Complète'
-        : '${zone.placesLeft} place${zone.placesLeft! > 1 ? 's' : ''} libre${zone.placesLeft! > 1 ? 's' : ''} sur $capacity';
+        ? l.zoneFull
+        : l.zonePlacesLeft(zone.placesLeft!, capacity);
     final barColor = zone.isFull
         ? scheme.error
         : (zone.placesLeft ?? 9) <= 1
@@ -176,7 +179,7 @@ class _ZoneTile extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       enabled: onTap != null,
-      label: '${zone.name}, $places${current ? ', votre zone actuelle' : ''}',
+      label: '${zone.name}, $places${current ? l.zoneSemCurrent : ''}',
       excludeSemantics: true,
       child: Opacity(
         opacity: full ? 0.5 : 1,
@@ -242,7 +245,7 @@ class _ZoneTile extends StatelessWidget {
                         ],
                         Text(
                           places +
-                              (zone.sensitive ? ' · validation possible' : ''),
+                              (zone.sensitive ? l.zoneValidationPossible : ''),
                           style: text.bodySmall?.copyWith(
                             color: zone.isFull
                                 ? scheme.error
@@ -278,7 +281,7 @@ class _ZoneTile extends StatelessWidget {
               const SizedBox(height: Space.sm),
               if (zone.missions.isEmpty)
                 Text(
-                  'Aucune mission dans cette zone',
+                  l.zoneNoMission,
                   style: text.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -355,13 +358,14 @@ Future<void> showZoneMission(
     useSafeArea: true,
     showDragHandle: true,
     builder: (context) {
+      final l = L.of(context);
       final text = Theme.of(context).textTheme;
       final scheme = Theme.of(context).colorScheme;
       final goal = m.progressMethod == 'manual'
-          ? 'Validation par votre chef'
+          ? l.goalManual
           : m.progressMethod == 'field_sum'
-          ? '${formatNumber(m.targetValue)} au total'
-          : '${formatNumber(m.targetValue)} formulaires';
+          ? l.goalTotal(formatNumber(m.targetValue))
+          : l.goalForms(formatNumber(m.targetValue));
       return DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.7,
@@ -387,11 +391,7 @@ Future<void> showZoneMission(
               children: [
                 Chip(label: Text(m.assignmentLabel)),
                 if (m.myForms > 0)
-                  Chip(
-                    label: Text(
-                      '${m.myForms} formulaire${m.myForms > 1 ? 's' : ''} envoyé${m.myForms > 1 ? 's' : ''}',
-                    ),
-                  ),
+                  Chip(label: Text(l.formsSentPlural(m.myForms))),
               ],
             ),
             if (m.description?.isNotEmpty ?? false) ...[
@@ -400,31 +400,34 @@ Future<void> showZoneMission(
             ],
             const SizedBox(height: Space.lg),
             GroupedList(
-              header: 'Objectif',
+              header: l.objective,
               children: [
-                ListRow(title: 'À atteindre', value: goal),
+                ListRow(title: l.toReach, value: goal),
                 ListRow(
-                  title: 'Progression',
-                  value:
-                      '${formatNumber(m.progress.current)} sur ${formatNumber(m.progress.target)} · ${m.progress.percent} %',
+                  title: l.progress,
+                  value: l.progressValue(
+                    formatNumber(m.progress.current),
+                    formatNumber(m.progress.target),
+                    '${m.progress.percent}',
+                  ),
                 ),
                 if (m.dueDate != null)
                   ListRow(
-                    title: 'Échéance',
+                    title: l.dueDate,
                     value: formatDay(m.dueDate!.toLocal()),
                   ),
               ],
             ),
             if (m.fields.isNotEmpty)
               GroupedList(
-                header: 'Formulaire à remplir',
+                header: l.formToFill,
                 children: [for (final f in m.fields) ListRow(title: f)],
               ),
             if (m.earnings != null && !m.earnings!.isEmpty)
               MissionEarningsCard(earnings: m.earnings!),
             const SizedBox(height: Space.md),
             Text(
-              'Choisissez cette zone puis démarrez votre journée pour envoyer vos formulaires.',
+              l.zoneStartHint,
               textAlign: TextAlign.center,
               style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),

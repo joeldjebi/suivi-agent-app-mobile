@@ -4,22 +4,23 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/format.dart';
 import '../../core/network_status.dart';
 import '../../core/providers.dart';
+import '../../l10n/app_localizations.dart';
 
 /// « 14:32 » aujourd'hui, « hier à 18:10 », sinon « le 6 oct. à 18:10 ».
-String _when(DateTime at, DateTime now) {
+String _when(L l, DateTime at, DateTime now) {
   final day = DateTime(at.year, at.month, at.day);
   final today = DateTime(now.year, now.month, now.day);
   final days = today.difference(day).inDays;
   if (days == 0) return formatTime(at);
-  if (days == 1) return 'hier à ${formatTime(at)}';
-  return 'le ${formatShortDate(at)} à ${formatTime(at)}';
+  if (days == 1) return l.whenYesterday(formatTime(at));
+  return l.whenDate(formatShortDate(at), formatTime(at));
 }
 
 /// Texte du bandeau hors ligne.
-String offlineMessage(DateTime? lastOnlineAt, [DateTime? now]) =>
+String offlineMessage(L l, DateTime? lastOnlineAt, [DateTime? now]) =>
     lastOnlineAt == null
-    ? 'Hors ligne · Données enregistrées sur le téléphone'
-    : 'Hors ligne · Données de votre dernière connexion (${_when(lastOnlineAt, now ?? DateTime.now())})';
+    ? l.offlineSaved
+    : l.offlineSince(_when(l, lastOnlineAt, now ?? DateTime.now()));
 
 /// Hors ligne : petit bandeau en haut de l'app ; les écrans affichent les dernières
 /// données reçues et se mettent à jour d'eux-mêmes au retour du réseau.
@@ -54,7 +55,7 @@ class OfflineFrame extends ConsumerWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      offlineMessage(network.lastOnlineAt),
+                      offlineMessage(L.of(context), network.lastOnlineAt),
                       maxLines: 2,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: scheme.onInverseSurface,

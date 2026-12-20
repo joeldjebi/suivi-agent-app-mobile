@@ -9,6 +9,7 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/brand_header.dart';
 import '../../widgets/common.dart';
 import 'alerts_screen.dart';
@@ -21,6 +22,7 @@ class TeamScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final team = ref.watch(teamProvider);
     final pending = ref.watch(requestsProvider).value?.length ?? 0;
     final openAlerts = ref.watch(openAlertsProvider).value?.length;
@@ -32,7 +34,7 @@ class TeamScreen extends ConsumerWidget {
           await ref.read(teamProvider.notifier).refresh();
           await ref.read(openAlertsProvider.notifier).refresh();
         },
-        header: const BrandHeader(title: 'Mon équipe'),
+        header: BrandHeader(title: l.myTeam),
         children: [
           team.when(
             loading: () => const SurfaceCard(
@@ -46,7 +48,7 @@ class TeamScreen extends ConsumerWidget {
               message: ApiException.from(e).message,
               action: TextButton(
                 onPressed: () => ref.invalidate(teamProvider),
-                child: const Text('Réessayer'),
+                child: Text(l.retry),
               ),
             ),
             data: (t) => Column(
@@ -57,17 +59,17 @@ class TeamScreen extends ConsumerWidget {
                   equalHeight: true,
                   children: [
                     _Stat(
-                      label: 'En journée',
+                      label: l.onDuty,
                       value: t.active,
                       tone: Tone.success,
                     ),
                     _Stat(
-                      label: 'En pause',
+                      label: l.dayPaused,
                       value: t.paused,
                       tone: Tone.warning,
                     ),
                     _Stat(
-                      label: 'Alertes',
+                      label: l.alertsWord,
                       // Centre d'alertes (dont « journée pas démarrée ») ; à défaut, l'équipe.
                       value: openAlerts ?? t.alerts.length,
                       tone: (openAlerts ?? t.alerts.length) == 0
@@ -84,12 +86,12 @@ class TeamScreen extends ConsumerWidget {
                   children: [
                     _Shortcut(
                       icon: Icons.insights_rounded,
-                      label: 'Bilan du jour',
+                      label: l.dayReport,
                       onTap: () => context.push('/report'),
                     ),
                     _Shortcut(
                       icon: Icons.campaign_outlined,
-                      label: 'Message à l’équipe',
+                      label: l.messageToTeam,
                       onTap: () => showTeamMessageSheet(context),
                     ),
                   ],
@@ -103,8 +105,8 @@ class TeamScreen extends ConsumerWidget {
                       ? context.push('/requests')
                       : context.go('/requests'),
                   semanticLabel: pending == 0
-                      ? 'Demandes de zone : aucune en attente'
-                      : 'Demandes de zone : $pending à valider',
+                      ? l.zoneRequestsSemanticsNone
+                      : l.zoneRequestsSemantics(pending),
                   padding: const EdgeInsets.fromLTRB(
                     Space.lg,
                     Space.md,
@@ -125,11 +127,11 @@ class TeamScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Demandes de zone', style: text.titleSmall),
+                            Text(l.zoneRequests, style: text.titleSmall),
                             Text(
                               pending == 0
-                                  ? 'Aucune demande en attente'
-                                  : '$pending à valider',
+                                  ? l.noRequestWaiting
+                                  : l.toApproveCount(pending),
                               style: text.bodySmall?.copyWith(
                                 color: pending > 0
                                     ? toneColor(context, Tone.warning)
@@ -153,10 +155,10 @@ class TeamScreen extends ConsumerWidget {
                 ),
                 if (t.alerts.isNotEmpty) ...[
                   SectionHeader(
-                    'À surveiller',
+                    l.toWatch,
                     trailing: TextButton(
                       onPressed: () => context.push('/alerts'),
-                      child: const Text('Toutes les alertes'),
+                      child: Text(l.allAlerts),
                     ),
                   ),
                   GroupedList(
@@ -166,7 +168,7 @@ class TeamScreen extends ConsumerWidget {
                   ),
                 ],
                 if (t.working.isNotEmpty) ...[
-                  const SectionHeader('En journée'),
+                  SectionHeader(l.onDuty),
                   GroupedList(
                     children: [
                       for (final a in t.working) _AgentRow(agent: a, team: t),
@@ -174,16 +176,16 @@ class TeamScreen extends ConsumerWidget {
                   ),
                 ],
                 if (t.idle.isNotEmpty) ...[
-                  const SectionHeader('Pas encore en journée'),
+                  SectionHeader(l.notOnDutyYet),
                   GroupedList(
                     children: [for (final m in t.idle) _IdleRow(member: m)],
                   ),
                 ],
                 if (t.live.isEmpty && t.idle.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(top: Space.xxxl),
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.xxxl),
                     child: Text(
-                      'Aucun agent dans votre équipe pour le moment.',
+                      l.noAgentYet,
                       textAlign: TextAlign.center,
                     ),
                   ),
@@ -286,14 +288,14 @@ class _Stat extends StatelessWidget {
 }
 
 /// Raison de l'alerte, en clair.
-String? alertLabel(LiveAgent a) => a.signalLost
-    ? 'Signal perdu'
+String? alertLabel(LiveAgent a, L l) => a.signalLost
+    ? l.signalLost
     : a.isMocked
-    ? 'Position simulée'
+    ? l.simulatedPosition
     : a.outsideZone
-    ? outsideLabel(a)
+    ? outsideLabel(a, l)
     : a.alerts.isNotEmpty
-    ? alertLabelOf(a.alerts.first)
+    ? alertLabelOf(a.alerts.first, l)
     : null;
 
 class _AgentRow extends StatelessWidget {
@@ -304,14 +306,15 @@ class _AgentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
-    final alert = alertLabel(agent);
+    final alert = alertLabel(agent, l);
     final paused = agent.status == DayStatus.paused;
     final color = alert != null
         ? scheme.error
         : toneColor(context, paused ? Tone.warning : Tone.success);
-    final status = alert ?? (paused ? 'En pause' : 'En cours');
+    final status = alert ?? (paused ? l.dayPaused : l.inProgressWord);
     // Grande police : le statut passe sous le nom au lieu de l'écraser à droite.
     final stacked = largeText(context);
     final statusText = Text(
@@ -342,7 +345,7 @@ class _AgentRow extends StatelessWidget {
                     style: text.titleSmall?.copyWith(fontSize: 15),
                   ),
                   Text(
-                    '${team.zoneName(agent.zoneId)} · ${agent.lastPositionAt == null ? 'aucune position' : formatAgo(agent.lastPositionAt!)}',
+                    '${team.zoneName(agent.zoneId, l)} · ${agent.lastPositionAt == null ? l.noPosition : formatAgo(agent.lastPositionAt!)}',
                     style: text.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -370,6 +373,7 @@ class _IdleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return Padding(
@@ -392,7 +396,7 @@ class _IdleRow extends StatelessWidget {
                   style: text.titleSmall?.copyWith(fontSize: 15),
                 ),
                 Text(
-                  'Journée non démarrée',
+                  l.dayNotStarted,
                   style: text.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -402,7 +406,7 @@ class _IdleRow extends StatelessWidget {
           ),
           if (member.phone != null)
             IconButton(
-              tooltip: 'Appeler ${member.fullName}',
+              tooltip: l.callName(member.fullName),
               icon: Icon(Icons.call_outlined, color: scheme.primary, size: 20),
               onPressed: () => _call(member.phone!),
             ),
@@ -445,6 +449,7 @@ class _AgentSheetState extends ConsumerState<_AgentSheet> {
   String? _sending;
 
   Future<void> _reassign(Zone zone) async {
+    final l = L.of(context);
     tapFeedback();
     setState(() => _sending = zone.id);
     try {
@@ -453,10 +458,7 @@ class _AgentSheetState extends ConsumerState<_AgentSheet> {
           .reassign(widget.agent.agentId, zone.id);
       if (!mounted) return;
       Navigator.pop(context);
-      showMessage(
-        context,
-        '${widget.agent.name} est affecté(e) à ${zone.name}. L’agent a été prévenu.',
-      );
+      showMessage(context, l.agentAssignedTo(widget.agent.name, zone.name));
     } catch (error) {
       final e = ApiException.from(error);
       if (mounted) showMessage(context, e.message, error: true);
@@ -467,11 +469,12 @@ class _AgentSheetState extends ConsumerState<_AgentSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final a = widget.agent;
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final phone = widget.team.members[a.agentId]?.phone;
-    final alert = alertLabel(a);
+    final alert = alertLabel(a, l);
     final paused = a.status == DayStatus.paused;
     final color = alert != null
         ? scheme.error
@@ -499,8 +502,8 @@ class _AgentSheetState extends ConsumerState<_AgentSheet> {
                       Text(a.name, style: text.titleLarge),
                       Text(
                         paused
-                            ? 'En pause'
-                            : 'En journée depuis ${formatTime(a.startedAt)}',
+                            ? l.dayPaused
+                            : l.onDutySince(formatTime(a.startedAt)),
                         style: text.bodyMedium?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -515,24 +518,22 @@ class _AgentSheetState extends ConsumerState<_AgentSheet> {
               InfoBanner(
                 icon: Icons.warning_amber_rounded,
                 tone: Tone.danger,
-                message: switch (alert) {
-                  'Signal perdu' =>
-                    'Aucune position récente : GPS coupé, application fermée ou réseau absent.',
-                  'Position simulée' =>
-                    'Le téléphone signale une position simulée (application de faux GPS).',
-                  _ => 'La dernière position est en dehors de sa zone.',
-                },
+                message: a.signalLost
+                    ? l.signalLostMsg
+                    : a.isMocked
+                    ? l.simulatedPositionMsg
+                    : l.outsideZoneMsg,
               ),
               const SizedBox(height: Space.sm),
             ],
             InfoRow(
               icon: Icons.place_outlined,
-              label: 'Zone',
-              value: widget.team.zoneName(a.zoneId),
+              label: l.zoneWord,
+              value: widget.team.zoneName(a.zoneId, l),
             ),
             InfoRow(
               icon: Icons.my_location_outlined,
-              label: 'Dernière position',
+              label: l.lastPosition,
               value: a.lastPositionAt == null
                   ? '—'
                   : formatAgo(a.lastPositionAt!),
@@ -542,14 +543,14 @@ class _AgentSheetState extends ConsumerState<_AgentSheet> {
                 icon: a.batteryLevel! < 0.2
                     ? Icons.battery_alert_outlined
                     : Icons.battery_5_bar_outlined,
-                label: 'Batterie',
+                label: l.batteryWord,
                 value: '${(a.batteryLevel! * 100).round()} %',
                 tone: a.batteryLevel! < 0.2 ? Tone.danger : null,
               ),
             const SizedBox(height: Space.lg),
             if (!_reassigning && a.position != null) ...[
               PillButton(
-                label: 'Voir sur la carte',
+                label: l.seeOnMap,
                 icon: Icons.map_rounded,
                 style: PillStyle.tonal,
                 onPressed: () {
@@ -565,7 +566,7 @@ class _AgentSheetState extends ConsumerState<_AgentSheet> {
                   if (phone != null) ...[
                     Expanded(
                       child: PillButton(
-                        label: 'Appeler',
+                        label: l.callWord,
                         icon: Icons.call_outlined,
                         onPressed: () => _call(phone),
                       ),
@@ -574,7 +575,7 @@ class _AgentSheetState extends ConsumerState<_AgentSheet> {
                   ],
                   Expanded(
                     child: PillButton(
-                      label: 'Changer de zone',
+                      label: l.changeZone,
                       style: PillStyle.outline,
                       onPressed: () => setState(() => _reassigning = true),
                     ),
@@ -582,7 +583,7 @@ class _AgentSheetState extends ConsumerState<_AgentSheet> {
                 ],
               )
             else ...[
-              Text('Nouvelle zone', style: text.titleSmall),
+              Text(l.newZone, style: text.titleSmall),
               const SizedBox(height: Space.sm),
               GroupedList(
                 children: [
@@ -621,10 +622,10 @@ class _AgentSheetState extends ConsumerState<_AgentSheet> {
                               else
                                 Text(
                                   z.isFull
-                                      ? 'Complète'
+                                      ? l.fullWord
                                       : z.capacity == null
-                                      ? 'Illimitée'
-                                      : '${z.placesLeft} place(s)',
+                                      ? l.unlimitedWord
+                                      : l.placesLeftPlural(z.placesLeft ?? 0),
                                   style: text.bodySmall?.copyWith(
                                     color: scheme.onSurfaceVariant,
                                   ),
@@ -638,7 +639,7 @@ class _AgentSheetState extends ConsumerState<_AgentSheet> {
               ),
               TextButton(
                 onPressed: () => setState(() => _reassigning = false),
-                child: const Text('Annuler'),
+                child: Text(l.cancel),
               ),
             ],
           ],

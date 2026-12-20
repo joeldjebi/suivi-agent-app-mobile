@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/providers.dart';
 import 'core/theme.dart';
+import 'l10n/app_localizations.dart';
 import 'core/app_version.dart';
 import 'features/shell/offline_banner.dart';
 import 'features/shell/update_screen.dart';
@@ -519,9 +520,14 @@ class _SuiviAgentAppState extends ConsumerState<SuiviAgentApp>
       theme: buildTheme(branding, Brightness.light),
       darkTheme: buildTheme(branding, Brightness.dark),
       themeMode: ref.watch(themeModeProvider),
-      locale: const Locale('fr', 'FR'),
-      supportedLocales: const [Locale('fr', 'FR')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      locale: ref.watch(localeProvider),
+      supportedLocales: L.supportedLocales,
+      localizationsDelegates: const [
+        L.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       routerConfig: ref.watch(routerProvider),
       // Barre d'état lisible sur les écrans sans barre d'app (connexion, onboarding) ;
       // les écrans colorés (démarrage, cartes) posent la leur.

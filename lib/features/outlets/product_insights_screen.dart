@@ -7,6 +7,7 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../missions/product_readings_input.dart' show formatQuantity;
 import 'form_stats_section.dart';
@@ -145,14 +146,13 @@ class ProductInsightsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final days = ref.watch(_periodProvider);
     final data = ref.watch(productInsightsProvider);
     final leader = ref.watch(meProvider).isTeamLead;
     final own = ref.watch(_ownProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(leader ? 'Statistiques de l’équipe' : 'Mes statistiques'),
-      ),
+      appBar: AppBar(title: Text(leader ? l.teamStats : l.myStats)),
       body: RefreshIndicator(
         onRefresh: () {
           ref.invalidate(formUsageProvider);
@@ -168,7 +168,7 @@ class ProductInsightsScreen extends ConsumerWidget {
           ),
           children: [
             AppSegmented<int>(
-              segments: const {7: '7 derniers jours', 30: '30 derniers jours'},
+              segments: {7: l.last7Days, 30: l.last30Days},
               selected: days,
               onChanged: (d) => ref.read(_periodProvider.notifier).set(d),
             ),
@@ -201,13 +201,14 @@ class ProductInsightsScreen extends ConsumerWidget {
     required bool own,
     required int days,
   }) {
+    final l = L.of(context);
     final me = ref.watch(meProvider);
     final r = d.readings;
     // Les onglets que la formule permet, dans l'ordre de l'agent : vendre, visiter, observer.
     final tabs = {
-      if (d.orders != null) StatsTab.sales: 'Ventes',
-      if (me.hasMissions || me.hasOutlets) StatsTab.visits: 'Visites',
-      if (r != null) StatsTab.products: 'Produits',
+      if (d.orders != null) StatsTab.sales: l.salesWord,
+      if (me.hasMissions || me.hasOutlets) StatsTab.visits: l.visitsWord,
+      if (r != null) StatsTab.products: l.productsWord,
     };
     if (tabs.isEmpty) return const [];
     final chosen = ref.watch(_tabProvider);
@@ -226,33 +227,30 @@ class ProductInsightsScreen extends ConsumerWidget {
       ],
       ...switch (tab) {
         StatsTab.sales => [
-          const _Caption('D’après les commandes livrées ou payées.'),
+          _Caption(l.fromDeliveredPaid),
           ..._orders(context, d.orders!),
-          const SectionHeader('Nos produits vendus'),
-          ..._sales(d, own: true),
+          SectionHeader(l.ourProductsSold),
+          ..._sales(d, own: true, l: l),
         ],
         StatsTab.visits => [FormStatsSection(days: days)],
         StatsTab.products => [
-          const _Caption(
-            'D’après les relevés de visite : ce que l’agent voit dans les commerces, pour nos produits et ceux des concurrents.',
-          ),
+          _Caption(l.fromVisitReadings),
           if ((r!.overview['visits'] as num? ?? 0) == 0)
-            const InfoBanner(
+            InfoBanner(
               icon: Icons.info_outline_rounded,
               tone: Tone.info,
-              message:
-                  'Aucun relevé produit sur la période. Pour suivre les ruptures et les prix, faites une visite avec un formulaire qui contient un « Relevé par produit ».',
+              message: l.noProductReadingPeriod,
             )
           else ...[
             ..._readings(context, ref, r, own: own),
-            const SectionHeader('Revendu par les commerces'),
+            SectionHeader(l.resoldByShops),
             AppSegmented<bool>(
-              segments: const {true: 'Nos produits', false: 'Concurrents'},
+              segments: {true: l.ourProductsShort, false: l.competitorsShort},
               selected: own,
               onChanged: (v) => ref.read(_ownProvider.notifier).set(v),
             ),
             const SizedBox(height: Space.sm),
-            ..._sales(d, own: own, fromReadings: true),
+            ..._sales(d, own: own, fromReadings: true, l: l),
           ],
         ],
       },
@@ -264,6 +262,7 @@ class ProductInsightsScreen extends ConsumerWidget {
   List<Widget> _sales(
     ProductInsights d, {
     required bool own,
+    required L l,
     bool fromReadings = false,
   }) {
     final fromOrders = own && d.orders != null && !fromReadings;
@@ -275,21 +274,19 @@ class ProductInsightsScreen extends ConsumerWidget {
         : (d.readings?.sales['products'] as List? ?? const [])
               .cast<Map<String, dynamic>>();
     final ranked = rankSales(products, own: own);
-    final source = fromOrders
-        ? 'D’après les commandes livrées ou payées.'
-        : 'D’après la revente constatée en visite (mesure « Vendu » des relevés).';
+    final source = fromOrders ? l.fromDeliveredPaid : l.fromResaleVisit;
     if (ranked.best.isEmpty && ranked.worst.isEmpty) {
       return [
         InfoBanner(
           icon: Icons.info_outline_rounded,
           tone: Tone.info,
           message: fromOrders
-              ? 'Aucune commande livrée ou payée sur la période : une commande compte comme vente une fois livrée.'
+              ? l.noOrderDeliveredPeriod
               : d.readings == null
-              ? 'Les ventes des concurrents se suivent avec les relevés produits en visite.'
+              ? l.competitorSalesHint
               : own
-              ? 'Aucune revente de nos produits relevée sur la période.'
-              : 'Aucune revente de la concurrence relevée sur la période (mesure « Vendu » des relevés).',
+              ? l.noOwnResale
+              : l.noCompetitorResale,
         ),
       ];
     }
@@ -298,7 +295,7 @@ class ProductInsightsScreen extends ConsumerWidget {
       if (!fromOrders) _Caption(source),
       if (ranked.best.isNotEmpty)
         _SalesCard(
-          title: fromOrders ? 'Les plus commandés' : 'Les plus vendus',
+          title: fromOrders ? l.mostOrdered : l.mostSold,
           icon: Icons.trending_up_rounded,
           products: ranked.best,
           own: own,
@@ -306,7 +303,7 @@ class ProductInsightsScreen extends ConsumerWidget {
       if (ranked.worst.isNotEmpty) ...[
         const SizedBox(height: Space.sm),
         _SalesCard(
-          title: fromOrders ? 'Les moins commandés' : 'Les moins vendus',
+          title: fromOrders ? l.leastOrdered : l.leastSold,
           icon: Icons.trending_down_rounded,
           products: ranked.worst,
           own: own,
@@ -317,6 +314,7 @@ class ProductInsightsScreen extends ConsumerWidget {
 
   /// Ce que la structure a vendu : commandes livrées ou payées de la période.
   List<Widget> _orders(BuildContext context, OrderInsights o) {
+    final l = L.of(context);
     final s = o.summary;
     final by = (s['byStatus'] as Map).cast<String, dynamic>();
     num amountOf(String st) => ((by[st] as Map)['amount'] as num);
@@ -327,27 +325,27 @@ class ProductInsightsScreen extends ConsumerWidget {
       _KpiGrid(
         children: [
           _Kpi(
-            label: 'Vendu',
+            label: l.soldWord,
             value: formatMoney(
               amountOf('delivered') + amountOf('paid'),
               currency,
             ),
-            hint:
-                '$sold livrée${sold > 1 ? 's' : ''} ou payée${sold > 1 ? 's' : ''}',
+            hint: l.deliveredOrPaid(sold),
           ),
           _Kpi(
-            label: 'Encaissé',
+            label: l.collectedWord,
             value: formatMoney(amountOf('paid'), currency),
-            hint:
-                'À encaisser : ${formatMoney(s['toCollect'] as num, currency)}',
+            hint: l.toCollectAmount(
+              formatMoney(s['toCollect'] as num, currency),
+            ),
           ),
           _Kpi(
-            label: 'À livrer',
+            label: l.toDeliverWord,
             value: formatNumber(countOf('taken')),
             hint: formatMoney(amountOf('taken'), currency),
           ),
           _Kpi(
-            label: 'Annulées',
+            label: l.cancelledWord,
             value: formatNumber(countOf('cancelled')),
             hint: formatMoney(amountOf('cancelled'), currency),
           ),
@@ -364,6 +362,7 @@ class ProductInsightsScreen extends ConsumerWidget {
     required bool own,
   }) {
     final text = Theme.of(context).textTheme;
+    final l = L.of(context);
     final o = d.overview;
     final rate = o['stockoutRate'] as num?;
     final byProduct = (d.stockouts['byProduct'] as List)
@@ -378,38 +377,38 @@ class ProductInsightsScreen extends ConsumerWidget {
       _KpiGrid(
         children: [
           _Kpi(
-            label: 'Taux de rupture',
-            value: rate == null ? '—' : '$rate %',
-            hint: '${o['ownStockouts']} sur ${o['ownChecked']} relevés',
+            label: l.stockoutRateLabel,
+            value: rate == null ? '—' : l.percentValue('$rate'),
+            hint: l.outOfReadings('${o['ownStockouts']}', '${o['ownChecked']}'),
             color: rate != null && rate >= 20 ? danger : null,
           ),
           _Kpi(
-            label: 'Points de vente',
+            label: l.navOutlets,
             value: formatNumber(o['outlets'] as num),
-            hint: '${o['visits']} visites avec relevé',
+            hint: l.visitsWithReading('${o['visits']}'),
           ),
           _Kpi(
-            label: 'Revendu (nos produits)',
+            label: l.resoldOurs,
             value: formatNumber(o['ownSold'] as num),
-            hint: 'Concurrence : ${formatNumber(o['competitorSold'] as num)}',
+            hint: l.competitionValue(formatNumber(o['competitorSold'] as num)),
           ),
           _Kpi(
-            label: 'Pertes',
+            label: l.lossesWord,
             value: formatNumber(o['ownLosses'] as num),
-            hint: 'unités (nos produits)',
+            hint: l.unitsOurs,
           ),
         ],
       ),
-      const SectionHeader('Ruptures en cours'),
+      SectionHeader(l.currentStockouts),
       if (ruptures.isEmpty)
-        const InfoBanner(
+        InfoBanner(
           icon: Icons.check_circle_outline_rounded,
           tone: Tone.success,
-          message: 'Aucune rupture en cours sur la période.',
+          message: l.noCurrentStockout,
         )
       else
         _TopList(
-          more: 'Voir les ${ruptures.length} ruptures',
+          more: l.seeStockouts(ruptures.length),
           rows: [
             for (final r in ruptures)
               ListTile(
@@ -437,9 +436,9 @@ class ProductInsightsScreen extends ConsumerWidget {
           ],
         ),
       if (byProduct.isNotEmpty) ...[
-        const SectionHeader('Produits les plus souvent en rupture'),
+        SectionHeader(l.mostOftenOut),
         _TopList(
-          more: 'Voir les ${byProduct.length} produits',
+          more: l.seeAllProducts(byProduct.length),
           padded: true,
           rows: [
             for (final p in [
@@ -458,7 +457,11 @@ class ProductInsightsScreen extends ConsumerWidget {
                         ),
                       ),
                       Text(
-                        '${p['rate']} % (${p['stockouts']}/${p['checked']})',
+                        l.rateRatio(
+                          '${p['rate']}',
+                          '${p['stockouts']}',
+                          '${p['checked']}',
+                        ),
                         style: text.bodyMedium?.copyWith(
                           color: (p['rate'] as num) >= 20 ? danger : null,
                           fontWeight: (p['rate'] as num) >= 20
@@ -480,7 +483,7 @@ class ProductInsightsScreen extends ConsumerWidget {
         ),
       ],
       if (categories.isNotEmpty) ...[
-        const SectionHeader('Prix face à la concurrence'),
+        SectionHeader(l.priceVsCompetition),
         for (final c in categories)
           Padding(
             padding: const EdgeInsets.only(bottom: Space.sm),
@@ -496,19 +499,22 @@ class ProductInsightsScreen extends ConsumerWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       const _Dot(own: true),
-                      Text('Nous : ${formatNumber(c['own'] as num)} FCFA'),
+                      Text(l.usPrice(formatNumber(c['own'] as num))),
                       const _Dot(own: false),
                       Text(
-                        'Concurrence : ${formatNumber(c['competitor'] as num)} FCFA',
+                        l.competitionPrice(
+                          formatNumber(c['competitor'] as num),
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
                   Text(
                     (c['gapPercent'] as num) == 0
-                        ? 'Même prix moyen'
-                        : 'Nous sommes ${(c['gapPercent'] as num).abs()} % '
-                              '${(c['gapPercent'] as num) > 0 ? 'plus chers' : 'moins chers'}',
+                        ? l.samePrice
+                        : (c['gapPercent'] as num) > 0
+                        ? l.wePricier('${(c['gapPercent'] as num).abs()}')
+                        : l.weCheaper('${(c['gapPercent'] as num).abs()}'),
                     style: text.bodySmall?.copyWith(
                       color: toneColor(
                         context,
@@ -624,7 +630,7 @@ class _Dot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: own ? 'Notre produit' : 'Concurrent',
+    label: own ? L.of(context).ourProduct : L.of(context).competitorWord,
     child: Container(
       width: 9,
       height: 9,
@@ -737,6 +743,7 @@ class _Headline extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final o = insights.orders?.summary;
     num paid = 0, sold = 0;
     if (o != null) {
@@ -753,22 +760,21 @@ class _Headline extends StatelessWidget {
         (
           Icons.payments_outlined,
           sold == 0
-              ? 'Aucune vente livrée ou payée'
-              : '${formatMoney(sold, currency)} vendus, dont ${formatMoney(paid, currency)} encaissés',
+              ? l.noSaleDeliveredPaid
+              : l.soldOfWhichCollected(
+                  formatMoney(sold, currency),
+                  formatMoney(paid, currency),
+                ),
         ),
       if (forms != null)
         (
           Icons.assignment_turned_in_outlined,
-          forms == 0
-              ? 'Aucun formulaire envoyé'
-              : '$forms formulaire${forms > 1 ? 's' : ''} envoyé${forms > 1 ? 's' : ''}',
+          forms == 0 ? l.noFormSent : l.formsSentPlural(forms),
         ),
       if (ruptures != null)
         (
           Icons.remove_shopping_cart_outlined,
-          ruptures == 0
-              ? 'Aucune rupture repérée'
-              : '$ruptures rupture${ruptures > 1 ? 's' : ''} repérée${ruptures > 1 ? 's' : ''} en rayon',
+          ruptures == 0 ? l.noStockoutSpotted : l.stockoutsSpotted(ruptures),
         ),
     ];
     return SurfaceCard(
@@ -776,7 +782,7 @@ class _Headline extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'En bref, sur $days jours',
+            l.inBriefDays(days),
             style: text.labelLarge?.copyWith(color: scheme.onSurfaceVariant),
           ),
           const SizedBox(height: Space.xs),
@@ -849,7 +855,7 @@ class _TopListState extends State<_TopList> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 child: Text(
-                  _all ? 'Voir moins' : widget.more,
+                  _all ? L.of(context).seeLess : widget.more,
                   textAlign: TextAlign.center,
                   style: text.titleSmall?.copyWith(color: scheme.primary),
                 ),

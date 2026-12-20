@@ -5,6 +5,7 @@ import '../../core/platform.dart';
 import '../../core/tracking.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 
 /// Explique le partage de position avant la demande système (transparence, ARTCI),
@@ -21,6 +22,7 @@ Future<bool> ensureLocationConsent(
     return true;
   }
   if (!context.mounted) return false;
+  final l = L.of(context);
 
   // Navigateur : pas de réglages à ouvrir depuis la page, on explique où autoriser.
   if (AppPlatform.isWeb &&
@@ -28,10 +30,9 @@ Future<bool> ensureLocationConsent(
           access == LocationAccess.deniedForever)) {
     await confirmSheet(
       context,
-      title: 'Position bloquée par le navigateur',
-      message:
-          'Autorisez la position pour ce site : touchez le cadenas à gauche de l’adresse, puis « Position » → Autoriser. Rechargez ensuite la page.',
-      confirmLabel: 'J’ai compris',
+      title: l.locBlockedTitle,
+      message: l.locBlockedWebMsg,
+      confirmLabel: l.understood,
     );
     return false;
   }
@@ -39,10 +40,9 @@ Future<bool> ensureLocationConsent(
   if (access == LocationAccess.serviceDisabled) {
     final open = await confirmSheet(
       context,
-      title: 'Activez la localisation',
-      message:
-          'La localisation du téléphone est désactivée. Activez-la pour démarrer votre journée.',
-      confirmLabel: 'Ouvrir les réglages',
+      title: l.locEnableTitle,
+      message: l.locServiceDisabledMsg,
+      confirmLabel: l.openSettings,
     );
     if (open) await Geolocator.openLocationSettings();
     return false;
@@ -51,10 +51,9 @@ Future<bool> ensureLocationConsent(
   if (access == LocationAccess.deniedForever) {
     final open = await confirmSheet(
       context,
-      title: 'Autorisation refusée',
-      message:
-          'Autorisez l’accès à la position dans les réglages de l’application pour démarrer votre journée.',
-      confirmLabel: 'Ouvrir les réglages',
+      title: l.locDeniedTitle,
+      message: l.locDeniedMsg,
+      confirmLabel: l.openSettings,
     );
     if (open) await Geolocator.openAppSettings();
     return false;
@@ -93,35 +92,35 @@ Future<bool> ensureLocationConsent(
                 ),
               ),
               const SizedBox(height: Space.lg),
-              Text('Partage de votre position', style: text.headlineSmall),
+              Text(l.locShareTitle, style: text.headlineSmall),
               const SizedBox(height: 16),
               point(
                 Icons.schedule_rounded,
-                'Votre position est partagée avec $structure uniquement pendant votre journée${trackDuringPause ? ', pauses comprises' : ', hors pauses'}.',
+                trackDuringPause ? l.locShareWithPause(structure) : l.locShareNoPause(structure),
               ),
               point(
                 Icons.stop_circle_outlined,
-                'Le suivi s’arrête dès que vous terminez votre journée.',
+                l.locTrackingStops,
               ),
               if (AppPlatform.isWeb)
                 point(
                   Icons.tab_rounded,
-                  'Version web : la position n’est partagée que tant que cette page reste ouverte et l’écran allumé. Pour le suivi écran éteint, utilisez l’app mobile.',
+                  l.locWebNote,
                 )
               else
                 point(
                   Icons.notifications_active_outlined,
-                  'Une notification reste visible tant que le suivi est actif.',
+                  l.locNotifNote,
                 ),
               const SizedBox(height: 8),
               FilledButton(
                 onPressed: () => Navigator.pop(context, true),
-                child: const Text('Autoriser et continuer'),
+                child: Text(l.locAllowContinue),
               ),
               const SizedBox(height: 10),
               OutlinedButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text('Plus tard'),
+                child: Text(l.later),
               ),
             ],
           ),

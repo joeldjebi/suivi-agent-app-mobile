@@ -12,6 +12,7 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../profile/my_team.dart';
 
@@ -153,12 +154,12 @@ class _SosButtonState extends ConsumerState<SosButton>
 
   /// Lecteur d'écran : confirmation à la place du maintien.
   Future<void> _confirm() async {
+    final l = L.of(context);
     final ok = await confirmSheet(
       context,
-      title: 'Déclencher une alerte sécurité ?',
-      message:
-          'Votre chef et votre structure seront prévenus immédiatement, avec votre position.',
-      confirmLabel: 'Alerter',
+      title: l.triggerSafetyAlertQ,
+      message: l.chiefNotifiedImmediately,
+      confirmLabel: l.alertVerb,
       destructive: true,
     );
     if (ok) await _trigger();
@@ -166,6 +167,7 @@ class _SosButtonState extends ConsumerState<SosButton>
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final sos = ref.watch(sosProvider);
     final danger = toneColor(context, Tone.danger);
     final text = Theme.of(context).textTheme;
@@ -176,16 +178,14 @@ class _SosButtonState extends ConsumerState<SosButton>
         child: SurfaceCard(
           color: danger,
           onTap: () => context.push('/sos'),
-          semanticLabel: 'Alerte sécurité en cours. Ouvrir',
+          semanticLabel: l.safetyAlertInProgressOpen,
           child: Row(
             children: [
               const Icon(Icons.sos_rounded, color: Colors.white, size: 28),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  sos.queued
-                      ? 'Alerte en attente du réseau'
-                      : 'Alerte sécurité en cours',
+                  sos.queued ? l.alertWaitingNetwork : l.safetyAlertInProgress,
                   style: text.titleSmall?.copyWith(color: Colors.white),
                 ),
               ),
@@ -200,8 +200,8 @@ class _SosButtonState extends ConsumerState<SosButton>
       padding: EdgeInsets.only(top: widget.top),
       child: Semantics(
         button: true,
-        label: 'Alerte sécurité',
-        hint: 'Prévient votre chef et votre structure',
+        label: l.securityAlert,
+        hint: l.notifiesChiefOrg,
         onTap: _confirm,
         excludeSemantics: true,
         child: GestureDetector(
@@ -248,14 +248,12 @@ class _SosButtonState extends ConsumerState<SosButton>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Alerte sécurité',
+                          l.securityAlert,
                           style: text.titleSmall?.copyWith(color: danger),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          _hold.value > 0
-                              ? 'Maintenez encore…'
-                              : 'En danger ? Maintenez 2 secondes pour prévenir votre chef et votre structure.',
+                          _hold.value > 0 ? l.holdMore : l.inDangerHold,
                           style: text.bodySmall,
                         ),
                       ],
@@ -282,34 +280,35 @@ class SosScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final sos = ref.watch(sosProvider);
     final alert = sos.alert;
     final danger = toneColor(context, Tone.danger);
     final text = Theme.of(context).textTheme;
     final leads = ref.watch(myTeamProvider).value?.leads ?? const [];
-    final lead = leads.where((l) => l.phone != null).firstOrNull;
+    final lead = leads.where((x) => x.phone != null).firstOrNull;
     final support = ref.watch(brandingProvider).supportPhone;
 
     final title = sos.sending && alert == null
-        ? 'Envoi de l’alerte…'
+        ? l.sendingAlert
         : sos.queued
-        ? 'Pas de réseau'
+        ? l.noNetwork
         : alert != null
-        ? 'Alerte envoyée'
-        : 'Aucune alerte en cours';
+        ? l.alertSent
+        : l.noAlertInProgress;
     final subtitle = sos.queued
-        ? 'L’alerte partira dès le retour du réseau. Appelez directement si vous le pouvez.'
+        ? l.alertWillSendOnNetwork
         : alert != null
-        ? 'Votre chef et votre structure sont prévenus.'
+        ? l.chiefNotified
         : sos.sending
-        ? 'Votre position est jointe à l’alerte.'
-        : 'Votre alerte a été close ou annulée.';
+        ? l.positionAttached
+        : l.alertClosedOrCancelled;
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: danger,
         foregroundColor: Colors.white,
-        title: const Text('Alerte sécurité'),
+        title: Text(l.securityAlert),
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(sosProvider.notifier).refresh(),
@@ -363,7 +362,8 @@ class SosScreen extends ConsumerWidget {
                 icon: Icons.pan_tool_alt_outlined,
                 tone: Tone.success,
                 message:
-                    '$by s’en occupe${alert!.note == null ? '' : ' : « ${alert.note} »'}',
+                    l.handlingByName(by) +
+                    (alert!.note == null ? '' : l.noteQuoteSuffix(alert.note!)),
               ),
             ],
             if (alert != null) ...[
@@ -372,7 +372,7 @@ class SosScreen extends ConsumerWidget {
                 children: [
                   ListRow(
                     leading: Icon(Icons.schedule_rounded, color: danger),
-                    title: 'Envoyée à ${formatTime(alert.startedAt)}',
+                    title: l.sentAt(formatTime(alert.startedAt)),
                   ),
                   ListRow(
                     leading: Icon(
@@ -382,10 +382,10 @@ class SosScreen extends ConsumerWidget {
                       color: danger,
                     ),
                     title: alert.position != null
-                        ? 'Position transmise'
-                        : 'Position indisponible',
+                        ? l.positionSent
+                        : l.positionUnavailableCap,
                     subtitle: alert.data['accuracy'] is num
-                        ? 'À ${(alert.data['accuracy'] as num).round()} m près'
+                        ? l.accuracyMeters((alert.data['accuracy'] as num).round())
                         : null,
                   ),
                 ],
@@ -394,7 +394,7 @@ class SosScreen extends ConsumerWidget {
             const SizedBox(height: Space.xl),
             if (lead != null) ...[
               PillButton(
-                label: 'Appeler ${lead.firstName} (mon chef)',
+                label: l.callLeadName(lead.firstName),
                 icon: Icons.call_rounded,
                 style: PillStyle.danger,
                 onPressed: () => _call(lead.phone!),
@@ -403,7 +403,7 @@ class SosScreen extends ConsumerWidget {
             ],
             if (support != null) ...[
               PillButton(
-                label: 'Appeler la structure',
+                label: l.callOrg,
                 icon: Icons.support_agent_rounded,
                 style: PillStyle.tonal,
                 onPressed: () => _call(support),
@@ -412,7 +412,7 @@ class SosScreen extends ConsumerWidget {
             ],
             if (alert != null || sos.queued) ...[
               PillButton(
-                label: 'Envoyer ma position actuelle',
+                label: l.sendMyPosition,
                 icon: Icons.my_location_rounded,
                 style: PillStyle.outline,
                 loading: sos.sending,
@@ -422,7 +422,7 @@ class SosScreen extends ConsumerWidget {
                         try {
                           await ref.read(sosProvider.notifier).raise();
                           if (context.mounted) {
-                            showMessage(context, 'Position envoyée');
+                            showMessage(context, l.positionSentMsg);
                           }
                         } catch (error) {
                           final e = ApiException.from(error);
@@ -437,17 +437,16 @@ class SosScreen extends ConsumerWidget {
                 onPressed: () async {
                   final ok = await confirmSheet(
                     context,
-                    title: 'Annuler l’alerte ?',
-                    message:
-                        'Votre chef et votre structure seront informés qu’il s’agit d’une fausse alerte.',
-                    confirmLabel: 'Annuler l’alerte',
+                    title: l.cancelAlertQ,
+                    message: l.falseAlarmInfo,
+                    confirmLabel: l.cancelAlert,
                     destructive: true,
                   );
                   if (!ok) return;
                   try {
                     await ref.read(sosProvider.notifier).cancel();
                     if (context.mounted) {
-                      showMessage(context, 'Alerte annulée');
+                      showMessage(context, l.alertCancelled);
                       context.pop();
                     }
                   } catch (error) {
@@ -457,11 +456,11 @@ class SosScreen extends ConsumerWidget {
                     }
                   }
                 },
-                child: const Text('Fausse alerte ? Annuler l’alerte'),
+                child: Text(l.falseAlarmCancel),
               ),
             ] else if (!sos.sending)
               PillButton(
-                label: 'Retour',
+                label: l.backWord,
                 style: PillStyle.tonal,
                 onPressed: () => context.pop(),
               ),

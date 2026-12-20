@@ -8,6 +8,7 @@ import '../../core/format.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../missions/product_readings_input.dart' show formatQuantity;
 import '../outlets/outlet_widgets.dart' show FicheSection, openOutlet;
@@ -23,8 +24,11 @@ class OrderStatusChip extends StatelessWidget {
   final OrderStatus status;
 
   @override
-  Widget build(BuildContext context) =>
-      StatusChip(label: status.label, icon: status.icon, tone: status.tone);
+  Widget build(BuildContext context) => StatusChip(
+    label: orderStatusLabel(status, L.of(context)),
+    icon: status.icon,
+    tone: status.tone,
+  );
 }
 
 /// « Commander à nouveau » : l'éditeur de commande pré-rempli avec les lignes de [id].
@@ -44,7 +48,7 @@ class ReorderScreen extends ConsumerWidget {
         copyOf: value,
       ),
       AsyncError(:final error) => Scaffold(
-        appBar: AppBar(title: const Text('Commande')),
+        appBar: AppBar(title: Text(L.of(context).orderNoun)),
         body: Padding(
           padding: const EdgeInsets.all(Space.page),
           child: InfoBanner(
@@ -76,6 +80,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
 
   /// Télécharge le reçu PDF et ouvre le partage du téléphone (il faut le réseau).
   Future<void> _share(OrderDetail d) async {
+    final l = L.of(context);
     tapFeedback();
     setState(() => _sharing = true);
     try {
@@ -83,7 +88,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
         ref,
         orderId: d.order.id,
         reference: d.order.reference,
-        outletName: d.order.outletName,
+        shareText: l.receiptShareText(d.order.reference, d.order.outletName),
       );
     } catch (error) {
       if (mounted) {
@@ -95,6 +100,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
   }
 
   Future<void> _advance(OrderDetail d, OrderStatus next) async {
+    final l = L.of(context);
     String? reason;
     if (next == OrderStatus.cancelled) {
       reason = await _askReason();
@@ -109,7 +115,10 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
       ref.invalidate(orderProvider(widget.id));
       ref.invalidate(outletOrdersProvider(d.order.outletId));
       if (mounted) {
-        showMessage(context, 'Commande ${next.label.toLowerCase()}.');
+        showMessage(
+          context,
+          l.orderNowStatus(orderStatusLabel(next, l).toLowerCase()),
+        );
       }
     } catch (error) {
       final e = ApiException.from(error);
@@ -130,6 +139,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final detail = ref.watch(orderProvider(widget.id));
     final me = ref.watch(meProvider);
     final text = Theme.of(context).textTheme;
@@ -153,9 +163,9 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
       appBar: AppBar(
         title: Text(
           d == null
-              ? 'Commande'
+              ? l.orderNoun
               : d.order.isSale
-              ? 'Vente ${d.order.reference}'
+              ? l.saleRef(d.order.reference)
               : d.order.reference,
         ),
       ),
@@ -200,7 +210,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
               Text(
                 [
                   if (d.order.priceListName != null)
-                    'Tarif ${d.order.priceListName}',
+                    l.priceLabel(d.order.priceListName!),
                   d.order.agentName,
                 ].join(' · '),
                 style: text.bodyMedium?.copyWith(
@@ -212,7 +222,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                 InfoBanner(
                   icon: Icons.block_rounded,
                   tone: Tone.danger,
-                  message: 'Annulée : ${d.order.cancelReason}',
+                  message: l.cancelledReason(d.order.cancelReason!),
                 ),
               ],
               const SizedBox(height: Space.lg),
@@ -235,7 +245,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                     ],
                     const Divider(height: 1),
                     ListTile(
-                      title: Text('Total', style: text.titleMedium),
+                      title: Text(l.totalWord, style: text.titleMedium),
                       trailing: Text(
                         formatMoney(d.order.total, d.order.currency),
                         style: text.titleMedium?.copyWith(
@@ -248,14 +258,14 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                         d.order.status != OrderStatus.cancelled) ...[
                       ListTile(
                         dense: true,
-                        title: const Text('Déjà payé'),
+                        title: Text(l.alreadyPaid),
                         trailing: Text(
                           formatMoney(d.order.paidAmount, d.order.currency),
                         ),
                       ),
                       ListTile(
                         dense: true,
-                        title: const Text('Reste à payer'),
+                        title: Text(l.remainingToPay),
                         trailing: Text(
                           formatMoney(d.order.due, d.order.currency),
                           style: text.titleSmall?.copyWith(
@@ -270,7 +280,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
               if (d.order.isSale) ...[
                 const SizedBox(height: Space.sm),
                 Text(
-                  'Vente directe depuis ${d.order.vanName ?? 'le camion'} : livrée sur place.',
+                  l.directSaleFrom(d.order.vanName ?? l.theTruck),
                   style: text.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -296,12 +306,12 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                 const SizedBox(height: Space.sm),
                 PillButton(
                   label: switch (s) {
-                    OrderStatus.delivered => 'Marquer livrée',
+                    OrderStatus.delivered => l.markDelivered,
                     OrderStatus.paid =>
                       d.order.status == OrderStatus.taken
-                          ? 'Livrée et payée'
-                          : 'Marquer payée',
-                    _ => 'Annuler la commande',
+                          ? l.deliveredAndPaid
+                          : l.markPaid,
+                    _ => l.cancelOrder,
                   },
                   icon: s.icon,
                   style: switch (s) {
@@ -318,7 +328,7 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
               if (me.hasVanSales) ...[
                 const SizedBox(height: Space.sm),
                 PillButton(
-                  label: 'Partager le reçu',
+                  label: l.shareReceiptLabel,
                   icon: Icons.ios_share_rounded,
                   style: PillStyle.tonal,
                   loading: _sharing,
@@ -329,14 +339,14 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
               if (me.isAgent && !d.order.isSale) ...[
                 const SizedBox(height: Space.sm),
                 PillButton(
-                  label: 'Commander à nouveau',
+                  label: l.reorderLabel,
                   icon: Icons.replay_rounded,
                   style: PillStyle.outline,
                   onPressed: () => context.push('/orders/${d.order.id}/again'),
                 ),
               ],
               const SizedBox(height: Space.xl),
-              const SectionHeader('Historique'),
+              SectionHeader(l.historyWord),
               for (final e in d.events)
                 Padding(
                   padding: const EdgeInsets.only(bottom: Space.sm),
@@ -353,8 +363,12 @@ class _OrderScreenState extends ConsumerState<OrderScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(e.status.label, style: text.bodyMedium),
-                            if (e.comment != null) Text('« ${e.comment} »'),
+                            Text(
+                              orderStatusLabel(e.status, l),
+                              style: text.bodyMedium,
+                            ),
+                            if (e.comment != null)
+                              Text(l.quotedComment(e.comment!)),
                             Text(
                               [
                                 '${formatShortDate(e.at)} à ${formatTime(e.at)}',
@@ -396,44 +410,44 @@ class _ReasonSheetState extends State<_ReasonSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.fromLTRB(
-      Space.page,
-      0,
-      Space.page,
-      Space.xxl + MediaQuery.viewInsetsOf(context).bottom,
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          'Annuler la commande',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: Space.md),
-        TextField(
-          controller: _reason,
-          autofocus: true,
-          maxLines: 2,
-          decoration: const InputDecoration(
-            labelText: 'Motif',
-            hintText: 'Ex. : le client a changé d’avis',
+  Widget build(BuildContext context) {
+    final l = L.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        Space.page,
+        0,
+        Space.page,
+        Space.xxl + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.cancelOrder, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: Space.md),
+          TextField(
+            controller: _reason,
+            autofocus: true,
+            maxLines: 2,
+            decoration: InputDecoration(
+              labelText: l.reason,
+              hintText: l.reasonHintOrder,
+            ),
+            onChanged: (_) => setState(() {}),
           ),
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: Space.lg),
-        PillButton(
-          label: 'Annuler la commande',
-          icon: Icons.block_rounded,
-          style: PillStyle.danger,
-          onPressed: _reason.text.trim().isEmpty
-              ? null
-              : () => Navigator.pop(context, _reason.text.trim()),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: Space.lg),
+          PillButton(
+            label: l.cancelOrder,
+            icon: Icons.block_rounded,
+            style: PillStyle.danger,
+            onPressed: _reason.text.trim().isEmpty
+                ? null
+                : () => Navigator.pop(context, _reason.text.trim()),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// Ligne d'une commande : référence, montant, date, agent, statut ; s'ouvre au toucher.
@@ -462,28 +476,29 @@ class OutletOrdersSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final me = ref.watch(meProvider);
     final orders = ref.watch(outletOrdersProvider(outletId)).value;
     final items = orders?.items ?? const <OrderItem>[];
     final open = items.where((o) => o.status == OrderStatus.taken).length;
     return FicheSection(
-      title: 'Commandes',
+      title: l.ordersWord,
       summary: orders == null || orders.total == 0
           ? null
           : [
-              '${orders.total} commande${orders.total > 1 ? 's' : ''}',
-              if (open > 0) '$open à livrer',
-              'dernière le ${formatShortDate(items.first.takenAt)}',
+              l.ordersCountLabel(orders.total),
+              if (open > 0) l.toDeliverN(open),
+              l.lastOnDate(formatShortDate(items.first.takenAt)),
             ].join(' · '),
       empty: orders == null
-          ? 'Chargement…'
+          ? l.loadingShort
           : me.isTeamLead
-          ? 'Pas encore de commande.'
-          : 'Pas encore de commande : touchez « Commander » en haut de la fiche.',
+          ? l.noOrderYet
+          : l.noOrderYetHint,
       rows: [
         for (final o in items.take(FicheSection.shown)) OrderTile(order: o),
       ],
-      seeAllLabel: 'Voir les ${orders?.total ?? 0} commandes',
+      seeAllLabel: l.seeAllOrders(orders?.total ?? 0),
       onSeeAll: (orders?.total ?? 0) > FicheSection.shown
           ? () => context.push('/outlets/$outletId/orders')
           : null,
@@ -510,12 +525,13 @@ class OutletOrdersScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final orders = ref.watch(allOutletOrdersProvider(outletId));
     final list = orders.value;
     final name = ref.watch(outletProvider(outletId)).value?.outlet.name;
     return Scaffold(
       appBar: AppBar(
-        title: Text(name == null ? 'Commandes' : 'Commandes · $name'),
+        title: Text(name == null ? l.ordersWord : l.ordersWithName(name)),
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(allOutletOrdersProvider(outletId).future),

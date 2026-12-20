@@ -9,20 +9,20 @@ import '../../core/database.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../outlets/outlets_controller.dart';
 
 /// Statut d'une commande : prise → livrée → payée, ou annulée.
 enum OrderStatus {
-  taken('taken', 'Prise', Icons.receipt_long_rounded, Tone.info),
-  delivered('delivered', 'Livrée', Icons.local_shipping_rounded, Tone.warning),
-  paid('paid', 'Payée', Icons.payments_rounded, Tone.success),
-  cancelled('cancelled', 'Annulée', Icons.block_rounded, Tone.neutral);
+  taken('taken', Icons.receipt_long_rounded, Tone.info),
+  delivered('delivered', Icons.local_shipping_rounded, Tone.warning),
+  paid('paid', Icons.payments_rounded, Tone.success),
+  cancelled('cancelled', Icons.block_rounded, Tone.neutral);
 
-  const OrderStatus(this.code, this.label, this.icon, this.tone);
+  const OrderStatus(this.code, this.icon, this.tone);
 
   final String code;
-  final String label;
   final IconData icon;
   final Tone tone;
 
@@ -45,6 +45,14 @@ enum OrderStatus {
     _ => const [],
   };
 }
+
+/// Libellé traduit d'un statut de commande.
+String orderStatusLabel(OrderStatus s, L l) => switch (s) {
+  OrderStatus.taken => l.orderStatusTaken,
+  OrderStatus.delivered => l.orderStatusDelivered,
+  OrderStatus.paid => l.orderStatusPaid,
+  OrderStatus.cancelled => l.orderStatusCancelled,
+};
 
 /// Produit du catalogue d'un point de vente, avec son prix pour ce type de client.
 class PricedProduct {
@@ -255,7 +263,7 @@ final orderProvider = FutureProvider.autoDispose.family<OrderDetail, String>(
 Future<(SubmitOutcome, OrderItem?)> sendOrder(
   WidgetRef ref, {
   required String outletId,
-  required String outletName,
+  required String queueLabel,
   required Map<String, num> quantities,
   String? note,
 }) async {
@@ -270,7 +278,7 @@ Future<(SubmitOutcome, OrderItem?)> sendOrder(
           clientId: clientId,
           kind: 'order',
           outletId: Value(outletId),
-          name: 'Commande · $outletName',
+          name: queueLabel,
           bodyJson: jsonEncode({
             'outletId': outletId,
             'lines': [

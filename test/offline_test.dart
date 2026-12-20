@@ -10,6 +10,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:suivi_agent/app.dart';
 import 'package:suivi_agent/core/api_client.dart';
+import 'package:suivi_agent/l10n/app_localizations.dart';
 import 'package:suivi_agent/core/network_status.dart';
 import 'package:suivi_agent/core/session.dart';
 import 'package:suivi_agent/features/shell/offline_banner.dart';
@@ -109,18 +110,19 @@ void main() {
     );
   });
 
-  test('message du bandeau selon l’âge des données', () {
+  test('message du bandeau selon l’âge des données', () async {
+    final l = await L.delegate.load(const Locale('fr'));
     final now = DateTime(2026, 10, 7, 16);
     expect(
-      offlineMessage(DateTime(2026, 10, 7, 14, 32), now),
+      offlineMessage(l, DateTime(2026, 10, 7, 14, 32), now),
       'Hors ligne · Données de votre dernière connexion (14:32)',
     );
     expect(
-      offlineMessage(DateTime(2026, 10, 6, 18, 10), now),
+      offlineMessage(l, DateTime(2026, 10, 6, 18, 10), now),
       'Hors ligne · Données de votre dernière connexion (hier à 18:10)',
     );
     expect(
-      offlineMessage(null, now),
+      offlineMessage(l, null, now),
       'Hors ligne · Données enregistrées sur le téléphone',
     );
   });

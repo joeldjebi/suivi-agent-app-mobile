@@ -14,6 +14,7 @@ import '../../core/providers.dart';
 import '../../core/sync.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../missions/mission_form_screen.dart' show PhotoInput;
 import 'outlets_controller.dart';
@@ -133,16 +134,17 @@ class SuggestionsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final list = ref.watch(suggestionsProvider);
     final items = list.value;
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Produits concurrents signalés')),
+      appBar: AppBar(title: Text(l.competitorProductsReported)),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'suggest',
         onPressed: () => context.push('/outlets/suggest'),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Signaler un produit'),
+        label: Text(l.reportProduct),
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(suggestionsProvider.future),
@@ -154,10 +156,7 @@ class SuggestionsScreen extends ConsumerWidget {
             96,
           ),
           children: [
-            Text(
-              'Un produit concurrent que vous voyez dans un commerce n’est pas au catalogue ? Signalez-le : l’administrateur l’ajoute, puis vous pourrez le relever pendant vos visites.',
-              style: text.bodyMedium,
-            ),
+            Text(l.reportIntro, style: text.bodyMedium),
             const SizedBox(height: Space.md),
             if (list.hasError && items == null)
               InfoBanner(
@@ -170,10 +169,10 @@ class SuggestionsScreen extends ConsumerWidget {
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (items.isEmpty)
-              const InfoBanner(
+              InfoBanner(
                 icon: Icons.info_outline_rounded,
                 tone: Tone.info,
-                message: 'Vous n’avez encore rien signalé.',
+                message: l.nothingReportedYet,
               )
             else
               SurfaceCard(
@@ -187,20 +186,24 @@ class SuggestionsScreen extends ConsumerWidget {
                         subtitle: Text(
                           [
                             if (s.status == 'accepted')
-                              'Ajouté au catalogue${s.productName != null && s.productName != s.name ? ' (${s.productName})' : ''}'
+                              l.addedToCatalogue +
+                                  (s.productName != null &&
+                                          s.productName != s.name
+                                      ? ' (${s.productName})'
+                                      : '')
                             else if (s.status == 'rejected')
-                              'Non retenu : ${s.rejectReason ?? ''}'
+                              l.notRetained(s.rejectReason ?? '')
                             else
-                              'En attente de l’administrateur',
+                              l.awaitingAdmin,
                             ?s.outletName,
                             formatShortDate(s.createdAt),
                           ].join(' · '),
                         ),
                         trailing: StatusChip(
                           label: switch (s.status) {
-                            'accepted' => 'Ajouté',
-                            'rejected' => 'Non retenu',
-                            _ => 'En attente',
+                            'accepted' => l.addedWord,
+                            'rejected' => l.notRetainedShort,
+                            _ => l.awaitingShort,
                           },
                           icon: switch (s.status) {
                             'accepted' => Icons.check_circle_rounded,
@@ -265,6 +268,7 @@ class _SuggestionEditorScreenState
   }
 
   Future<void> _save() async {
+    final l = L.of(context);
     if (!(_form.currentState?.validate() ?? false)) return;
     // Même nom et même format qu'un produit du catalogue : il existe déjà.
     final known = ref.read(competitorProductsProvider).value ?? const [];
@@ -294,7 +298,7 @@ class _SuggestionEditorScreenState
               clientId: clientId,
               kind: 'suggestion',
               outletId: Value(widget.outletId),
-              name: 'Signalement · ${_name.text.trim()}',
+              name: l.reportPrefix(_name.text.trim()),
               bodyJson: jsonEncode({
                 'name': _name.text.trim(),
                 'format': ?text(_format),
@@ -315,8 +319,8 @@ class _SuggestionEditorScreenState
       showMessage(
         context,
         outcome == SubmitOutcome.queued
-            ? 'Signalement enregistré sur le téléphone : envoyé au retour du réseau.'
-            : 'Merci ! L’administrateur va l’examiner.',
+            ? l.reportSavedQueued
+            : l.thanksAdminReview,
       );
     } catch (error) {
       final e = ApiException.from(error);
@@ -330,13 +334,14 @@ class _SuggestionEditorScreenState
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final l = L.of(context);
     // Catalogue gardé pendant toute la saisie : suggestions et contrôle des doublons à l'envoi.
     final known = ref.watch(competitorProductsProvider).value ?? const [];
     final outlet = widget.outletId == null
         ? null
         : ref.watch(outletProvider(widget.outletId!)).value?.outlet;
     return Scaffold(
-      appBar: AppBar(title: const Text('Signaler un produit')),
+      appBar: AppBar(title: Text(l.reportProduct)),
       body: Form(
         key: _form,
         child: ListView(
@@ -359,40 +364,39 @@ class _SuggestionEditorScreenState
               InfoBanner(
                 icon: Icons.check_circle_outline_rounded,
                 tone: Tone.success,
-                message:
-                    '${_existing!.label} est déjà au catalogue : inutile de le signaler. Relevez-le pendant vos visites (présence, stock, prix).',
+                message: l.alreadyInCatalogue(_existing!.label),
                 action: TextButton(
                   onPressed: () => context.pop(),
-                  child: const Text('Compris'),
+                  child: Text(l.gotItWord),
                 ),
               ),
               const SizedBox(height: Space.md),
             ],
             Text(
               outlet == null
-                  ? 'Un produit concurrent absent du catalogue : décrivez-le, l’administrateur l’ajoutera.'
-                  : 'Vu chez ${outlet.name}. Décrivez-le, l’administrateur l’ajoutera au catalogue.',
+                  ? l.describeCompetitor
+                  : l.seenAtShop(outlet.name),
               style: text.bodyMedium,
             ),
             const SizedBox(height: Space.lg),
             TextFormField(
               controller: _name,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(
-                labelText: 'Nom du produit *',
-                hintText: 'Ex. : Youzou Cola',
+              decoration: InputDecoration(
+                labelText: l.productNameLabel,
+                hintText: l.productNameHint,
               ),
               validator: (v) =>
-                  (v ?? '').trim().isEmpty ? 'Nom obligatoire' : null,
+                  (v ?? '').trim().isEmpty ? l.nameRequired : null,
               onChanged: (_) => setState(() => _existing = null),
             ),
             if (_variantOf != null) ...[
               const SizedBox(height: Space.sm),
               InputChip(
                 avatar: const Icon(Icons.layers_outlined, size: 18),
-                label: Text('Nouveau format de ${_variantOf!.name}'),
+                label: Text(l.newFormatOf(_variantOf!.name)),
                 onDeleted: () => setState(() => _variantOf = null),
-                deleteButtonTooltipMessage: 'Ce n’est pas un nouveau format',
+                deleteButtonTooltipMessage: l.notNewFormat,
               ),
             ] else
               _KnownMatches(
@@ -413,8 +417,8 @@ class _SuggestionEditorScreenState
                 Expanded(
                   child: TextFormField(
                     controller: _format,
-                    decoration: const InputDecoration(
-                      labelText: 'Format',
+                    decoration: InputDecoration(
+                      labelText: l.formatLabel,
                       hintText: '33 cl',
                     ),
                   ),
@@ -424,7 +428,7 @@ class _SuggestionEditorScreenState
                   child: TextFormField(
                     controller: _brand,
                     textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(labelText: 'Marque'),
+                    decoration: InputDecoration(labelText: l.brandLabel),
                   ),
                 ),
               ],
@@ -433,16 +437,16 @@ class _SuggestionEditorScreenState
             TextFormField(
               controller: _category,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Catégorie',
-                hintText: 'Ex. : Boissons',
+              decoration: InputDecoration(
+                labelText: l.categoryLabel,
+                hintText: l.categoryHint,
               ),
             ),
             const SizedBox(height: Space.lg),
             PhotoInput(
               label: Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text('Photo du produit', style: text.titleSmall),
+                child: Text(l.productPhoto, style: text.titleSmall),
               ),
               value: _photo,
               required: false,
@@ -454,9 +458,9 @@ class _SuggestionEditorScreenState
               maxLines: 2,
               maxLength: 500,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Remarque (facultatif)',
-                hintText: 'Ex. : vendu 250 FCFA, très demandé',
+              decoration: InputDecoration(
+                labelText: l.noteOptional,
+                hintText: l.noteHint,
               ),
             ),
           ],
@@ -472,7 +476,7 @@ class _SuggestionEditorScreenState
             Space.sm,
           ),
           child: PillButton(
-            label: 'Envoyer le signalement',
+            label: l.sendReport,
             icon: Icons.send_rounded,
             loading: _saving,
             onPressed: _saving ? null : _save,
@@ -501,6 +505,7 @@ class _KnownMatches extends StatelessWidget {
     if (matches.isEmpty) return const SizedBox.shrink();
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: Space.sm),
       child: SurfaceCard(
@@ -515,10 +520,7 @@ class _KnownMatches extends StatelessWidget {
                 Space.md,
                 Space.xs,
               ),
-              child: Text(
-                'Déjà au catalogue : est-ce l’un d’eux ?',
-                style: text.titleSmall,
-              ),
+              child: Text(l.alreadyInCatalogueQ, style: text.titleSmall),
             ),
             for (final p in matches.take(5))
               Padding(
@@ -550,14 +552,14 @@ class _KnownMatches extends StatelessWidget {
                         Expanded(
                           child: OutlinedButton(
                             onPressed: () => onSame(p),
-                            child: const Text('C’est lui'),
+                            child: Text(l.thatsIt),
                           ),
                         ),
                         const SizedBox(width: Space.sm),
                         Expanded(
                           child: OutlinedButton(
                             onPressed: () => onVariant(p),
-                            child: const Text('Autre format'),
+                            child: Text(l.otherFormat),
                           ),
                         ),
                       ],
@@ -573,7 +575,7 @@ class _KnownMatches extends StatelessWidget {
                 Space.md,
               ),
               child: Text(
-                'Aucun ne correspond ? Continuez : c’est un nouveau produit.',
+                l.noneMatchesNew,
                 style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
             ),

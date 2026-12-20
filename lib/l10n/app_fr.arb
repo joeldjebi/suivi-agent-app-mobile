@@ -1,0 +1,3716 @@
+{
+  "@@locale": "fr",
+  "language": "Langue",
+  "languageSubtitle": "Français ou anglais",
+  "languageFrench": "Français",
+  "languageEnglish": "English",
+  "appearance": "Apparence",
+  "navDay": "Journée",
+  "navMissions": "Missions",
+  "navOutlets": "Points de vente",
+  "navVan": "Camion",
+  "navProfile": "Profil",
+  "navTeam": "Équipe",
+  "navMap": "Carte",
+  "navRequests": "Demandes",
+  "retry": "Réessayer",
+  "logout": "Se déconnecter",
+  "offlineSaved": "Hors ligne · Données enregistrées sur le téléphone",
+  "offlineSince": "Hors ligne · Données de votre dernière connexion ({when})",
+  "@offlineSince": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "whenYesterday": "hier à {time}",
+  "@whenYesterday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "whenDate": "le {date} à {time}",
+  "@whenDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "suspendedTitle": "Accès suspendu",
+  "suspendedBody": "L’abonnement de {org} est suspendu. Votre position n’est plus partagée. Contactez votre responsable.",
+  "@suspendedBody": {
+    "placeholders": {
+      "org": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingTitle": "Compte en attente",
+  "pendingTitleRejected": "Inscription non retenue",
+  "pendingBody": "L’inscription de {org} est en cours de validation par l’éditeur. Vous pourrez accéder à l’application dès qu’elle sera validée.",
+  "@pendingBody": {
+    "placeholders": {
+      "org": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingBodyRejected": "L’inscription de {org} n’a pas été retenue par l’éditeur.",
+  "@pendingBodyRejected": {
+    "placeholders": {
+      "org": {
+        "type": "String"
+      }
+    }
+  },
+  "logoutConfirmTitle": "Se déconnecter ?",
+  "logoutPendingWarning": "{count, plural, one{Attention : une donnée n’a pas encore été envoyée et sera perdue. Reconnectez-vous au réseau avant de vous déconnecter.} other{Attention : {count} données n’ont pas encore été envoyées et seront perdues. Reconnectez-vous au réseau avant de vous déconnecter.}}",
+  "@logoutPendingWarning": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "logoutNormal": "Vous devrez saisir à nouveau votre numéro et votre mot de passe.",
+  "photoTitle": "Photo de profil",
+  "photoTake": "Prendre une photo",
+  "photoGallery": "Choisir dans la galerie",
+  "photoRemove": "Supprimer la photo",
+  "photoRemoved": "Photo supprimée",
+  "photoUpdated": "Photo mise à jour",
+  "photoDenied": "Accès à l’appareil photo ou aux photos refusé. Autorisez-le dans les réglages du téléphone.",
+  "changePhoto": "Changer la photo de profil",
+  "roleTeamLead": "Chef d’équipe",
+  "roleAgent": "Agent de terrain",
+  "myActivity": "Mon activité",
+  "myWeek": "Ma semaine",
+  "myWeekSub": "Heures, objectif et formulaires",
+  "myStats": "Mes statistiques",
+  "myStatsSub": "Mes formulaires, ventes, ruptures et prix",
+  "myEarnings": "Mes gains",
+  "teamEarnings": "Gains de l’équipe",
+  "security": "Sécurité",
+  "settingsHeader": "Réglages",
+  "myAccount": "Mon compte",
+  "myAccountSub": "Informations, mot de passe, verrouillage",
+  "notifications": "Notifications",
+  "help": "Aide",
+  "helpSub": "Découvrir l’app, contacter {org}",
+  "@helpSub": {
+    "placeholders": {
+      "org": {
+        "type": "String"
+      }
+    }
+  },
+  "themeAuto": "Automatique",
+  "themeLight": "Clair",
+  "themeDark": "Sombre",
+  "myTeam": "Mon équipe",
+  "teamNoLead": "Chef non désigné",
+  "teamLead": "Chef : {name}",
+  "@teamLead": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "myInfo": "Mes informations",
+  "phoneFooter": "Votre numéro sert à vous connecter : seule votre structure peut le modifier.",
+  "personalInfo": "Informations personnelles",
+  "phoneLabel": "Téléphone",
+  "passwordLabel": "Mot de passe",
+  "privacy": "Confidentialité",
+  "pauseIncluded": ", pauses comprises",
+  "pauseExcluded": ", sans les pauses",
+  "privacyFooter": "Votre position est partagée avec {org} uniquement pendant votre journée de travail{pause}. Le suivi s’arrête dès que vous terminez la journée.",
+  "@privacyFooter": {
+    "placeholders": {
+      "org": {
+        "type": "String"
+      },
+      "pause": {
+        "type": "String"
+      }
+    }
+  },
+  "locationSharing": "Partage de position",
+  "onDuty": "En journée",
+  "discoverApp": "Découvrir l’app",
+  "discoverAppSub": "Les écrans principaux en quelques pages",
+  "myOrg": "Ma structure",
+  "callOrg": "Appeler la structure",
+  "notificationsTitle": "Notifications",
+  "noNotifications": "Aucune notification",
+  "fieldRequired": "Champ obligatoire",
+  "accountInfoTitle": "Informations",
+  "identity": "Identité",
+  "accountNameFooter": "Votre nom apparaît auprès de votre responsable et de votre structure.",
+  "firstName": "Prénom",
+  "lastName": "Nom",
+  "contactHeader": "Contact",
+  "emailLabel": "Email",
+  "emailInvalid": "Email invalide",
+  "profileUpdated": "Profil mis à jour",
+  "passwordChanged": "Mot de passe modifié. Vos autres appareils ont été déconnectés.",
+  "currentPasswordWrong": "Mot de passe actuel incorrect",
+  "currentPasswordHeader": "Mot de passe actuel",
+  "currentLabel": "Actuel",
+  "enterCurrentPassword": "Saisissez votre mot de passe actuel",
+  "newPasswordHeader": "Nouveau mot de passe",
+  "newLabel": "Nouveau",
+  "passwordMinChars": "{count} caractères minimum",
+  "@passwordMinChars": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordChooseDifferent": "Choisissez un mot de passe différent",
+  "confirmLabel": "Confirmer",
+  "passwordMismatch": "Les deux saisies sont différentes",
+  "ruleDifferent": "Différent du mot de passe actuel",
+  "ruleMatch": "Les deux saisies sont identiques",
+  "passwordLogoutNote": "Vos autres appareils seront déconnectés. Vous restez connecté sur celui-ci.",
+  "teamWarnNoGroup": "Vous n’êtes rattaché à aucun groupe : vos zones et les missions de votre groupe apparaîtront dès que votre structure vous y aura ajouté.",
+  "teamWarnGroupNoZone": "Votre groupe n’a pas encore de zone. Contactez votre chef d’équipe.",
+  "teamWarnNoZone": "Aucune zone ne vous est encore ouverte. Contactez votre chef d’équipe.",
+  "callContact": "Appeler {name}",
+  "@callContact": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsappContact": "WhatsApp {name}",
+  "@whatsappContact": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loadingShort": "Chargement…",
+  "teamOffline": "Équipe indisponible hors connexion",
+  "groupLabel": "Groupe",
+  "noneMasc": "Aucun",
+  "membersCount": "{count,plural, one{{count} agent} other{{count} agents}}",
+  "@membersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notAssigned": "Non désigné",
+  "myZones": "Mes zones",
+  "myZone": "Ma zone",
+  "noneFem": "Aucune",
+  "myGroup": "Mon groupe",
+  "myLead": "Mon chef d’équipe",
+  "updateRequiredTitle": "Mise à jour nécessaire",
+  "updateUnsupportedPlain": "Cette version de l’application ({current}) n’est plus prise en charge.",
+  "@updateUnsupportedPlain": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "updateUnsupportedWithVersion": "Cette version de l’application ({current}) n’est plus prise en charge : installez la version {version} ou plus récente.",
+  "@updateUnsupportedWithVersion": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateOfflineData": "Vos journées et formulaires enregistrés sur le téléphone seront envoyés après la mise à jour.",
+  "updateDownload": "Télécharger la mise à jour",
+  "updateAskLink": "Demandez le lien de la nouvelle version à votre structure.",
+  "updateAvailableShort": "Nouvelle version {version} disponible.",
+  "@updateAvailableShort": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Mettre à jour",
+  "updateWhatsNew": "Nouveautés",
+  "updateNewVersion": "Nouvelle version {version}",
+  "@updateNewVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateRecommended": "Une mise à jour recommandée est disponible. Installez-la dès que possible.",
+  "updateNewAvailable": "Une nouvelle version de l’application est disponible.",
+  "later": "Plus tard",
+  "pushGiveRejectReason": "Indiquez le motif du refus.",
+  "pushZoneApproved": "Demande de zone approuvée.",
+  "pushStayInformed": "Restez informé",
+  "pushPointRequests": "Les demandes de zone de votre équipe, à approuver directement depuis la notification.",
+  "pushPointAlerts": "Les alertes : retard, sortie de zone, GPS coupé.",
+  "pushPointAnswers": "La réponse à vos demandes de zone.",
+  "pushPointMissions": "Les nouvelles missions et les formulaires à corriger.",
+  "pushPointMessages": "Les messages et les paiements, même application fermée.",
+  "pushEnable": "Activer les notifications",
+  "openSettings": "Ouvrir les réglages",
+  "understood": "J’ai compris",
+  "see": "Voir",
+  "daysPlural": "{count,plural, one{{count} jour} other{{count} jours}}",
+  "@daysPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formsPlural": "{count,plural, one{{count} formulaire} other{{count} formulaires}}",
+  "@formsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formsSentPlural": "{count,plural, one{{count} formulaire envoyé} other{{count} formulaires envoyés}}",
+  "@formsSentPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rejectedPlural": "{count,plural, one{{count} rejeté} other{{count} rejetés}}",
+  "@rejectedPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "locBlockedTitle": "Position bloquée par le navigateur",
+  "locBlockedWebMsg": "Autorisez la position pour ce site : touchez le cadenas à gauche de l’adresse, puis « Position » → Autoriser. Rechargez ensuite la page.",
+  "locEnableTitle": "Activez la localisation",
+  "locServiceDisabledMsg": "La localisation du téléphone est désactivée. Activez-la pour démarrer votre journée.",
+  "locDeniedTitle": "Autorisation refusée",
+  "locDeniedMsg": "Autorisez l’accès à la position dans les réglages de l’application pour démarrer votre journée.",
+  "locShareTitle": "Partage de votre position",
+  "locShareWithPause": "Votre position est partagée avec {structure} uniquement pendant votre journée, pauses comprises.",
+  "@locShareWithPause": {
+    "placeholders": {
+      "structure": {
+        "type": "String"
+      }
+    }
+  },
+  "locShareNoPause": "Votre position est partagée avec {structure} uniquement pendant votre journée, hors pauses.",
+  "@locShareNoPause": {
+    "placeholders": {
+      "structure": {
+        "type": "String"
+      }
+    }
+  },
+  "locTrackingStops": "Le suivi s’arrête dès que vous terminez votre journée.",
+  "locWebNote": "Version web : la position n’est partagée que tant que cette page reste ouverte et l’écran allumé. Pour le suivi écran éteint, utilisez l’app mobile.",
+  "locNotifNote": "Une notification reste visible tant que le suivi est actif.",
+  "locAllowContinue": "Autoriser et continuer",
+  "zoneConfirmed": "Zone {name} confirmée",
+  "@zoneConfirmed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "zoneRequestSent": "Demande envoyée : votre responsable doit valider la zone {name}",
+  "@zoneRequestSent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "zoneWhereToday": "Où travaillez-vous aujourd’hui ?",
+  "zoneChooseWithPlaces": "Choisissez une zone qui a encore des places.",
+  "zoneNoGroup": "Vous n’êtes rattaché à aucun groupe. Contactez votre responsable pour obtenir des zones.",
+  "zoneNoneAssigned": "Aucune zone ne vous est attribuée pour le moment.",
+  "zonePlacesUnlimited": "Places illimitées",
+  "zoneFull": "Complète",
+  "zonePlacesLeft": "{count,plural, one{{count} place libre sur {capacity}} other{{count} places libres sur {capacity}}}",
+  "@zonePlacesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "capacity": {
+        "type": "int"
+      }
+    }
+  },
+  "zoneSemCurrent": ", votre zone actuelle",
+  "zoneValidationPossible": " · validation possible",
+  "zoneNoMission": "Aucune mission dans cette zone",
+  "goalManual": "Validation par votre chef",
+  "goalTotal": "{value} au total",
+  "@goalTotal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "goalForms": "{value} formulaires",
+  "@goalForms": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "objective": "Objectif",
+  "toReach": "À atteindre",
+  "progress": "Progression",
+  "progressValue": "{current} sur {target} · {percent} %",
+  "@progressValue": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "dueDate": "Échéance",
+  "formToFill": "Formulaire à remplir",
+  "zoneStartHint": "Choisissez cette zone puis démarrez votre journée pour envoyer vos formulaires.",
+  "outsideZoneSince": "Hors de {zone} depuis {since}",
+  "@outsideZoneSince": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      },
+      "since": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideZoneDistance": ", à {meters}",
+  "@outsideZoneDistance": {
+    "placeholders": {
+      "meters": {
+        "type": "String"
+      }
+    }
+  },
+  "leadWarnedYes": "Votre responsable a été prévenu.",
+  "leadWarnedNo": "Votre responsable sera prévenu au-delà de {minutes} min.",
+  "@leadWarnedNo": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "positionWaiting": "Position en attente",
+  "outsideSince": "Hors zone depuis {since}",
+  "@outsideSince": {
+    "placeholders": {
+      "since": {
+        "type": "String"
+      }
+    }
+  },
+  "inYourZone": "Dans votre zone",
+  "zoneCardSemantics": "Ma zone, {zone} : {label}. Ouvrir la carte",
+  "@zoneCardSemantics": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "noZoneToday": "Aucune zone pour aujourd’hui",
+  "recenter": "Recentrer",
+  "mapStyle": "Style de la carte",
+  "weekShortcutSummary": "{hours} · {days} · {forms}",
+  "@weekShortcutSummary": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      },
+      "forms": {
+        "type": "String"
+      }
+    }
+  },
+  "weekPrevious": "Semaine précédente",
+  "weekNext": "Semaine suivante",
+  "thisWeek": "Cette semaine",
+  "weekWorkedTime": "TEMPS TRAVAILLÉ",
+  "weekNoDay": "aucune journée",
+  "weekOfTarget": "sur {hours} visées",
+  "@weekOfTarget": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "weekObjectivePct": "{days,plural, one{{percent} % de l’objectif de votre {days} jour travaillé ({perDay} par jour)} other{{percent} % de l’objectif de vos {days} jours travaillés ({perDay} par jour)}}",
+  "@weekObjectivePct": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      },
+      "perDay": {
+        "type": "String"
+      }
+    }
+  },
+  "daysLabel": "Jours",
+  "workedHint": "travaillés",
+  "formsLabel": "Formulaires",
+  "sentHint": "envoyés",
+  "averageLabel": "Moyenne",
+  "perDayHint": "par jour",
+  "weekMissionsHeader": "Mes missions de la semaine",
+  "dayByDay": "Jour par jour",
+  "weekSameAsPrevious": "Autant que la semaine précédente",
+  "weekVsPrevious": "{delta} par rapport à la semaine précédente",
+  "@weekVsPrevious": {
+    "placeholders": {
+      "delta": {
+        "type": "String"
+      }
+    }
+  },
+  "weekHoursSemantics": "Heures par jour : {list}",
+  "@weekHoursSemantics": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursPerDay": "Heures par jour",
+  "objectiveHours": "Objectif {hours}",
+  "@objectiveHours": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "myDay": "Ma journée",
+  "trackingInterrupted": "Suivi interrompu pendant {duration} (page quittée ou écran éteint). Il a repris.",
+  "@trackingInterrupted": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "startNeedLocation": "L’accès à la position est nécessaire pour démarrer la journée.",
+  "dayResumed": "Journée reprise : votre temps continue.",
+  "dayStarted": "Journée démarrée. Bon courage !",
+  "endDayTitle": "Terminer la journée ?",
+  "endDayMessage": "Le partage de votre position s’arrête et votre place dans la zone est libérée.",
+  "endDayConfirm": "Terminer ma journée",
+  "dayEnded": "Journée terminée. Merci !",
+  "pauseStarted": "Pause commencée",
+  "resumeGood": "Bonne reprise !",
+  "dayActive": "Journée en cours",
+  "dayPaused": "En pause",
+  "dayInterrupted": "Journée interrompue",
+  "dayNotStarted": "Journée non démarrée",
+  "dayReadyToStart": "Prêt à démarrer",
+  "workedSemantics": "Temps travaillé : {worked} sur {target}",
+  "@workedSemantics": {
+    "placeholders": {
+      "worked": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "ofTarget": "sur {target}",
+  "@ofTarget": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyWorkedToday": "Déjà travaillé aujourd’hui",
+  "endedAtResumeZone": "Terminée à {time}. Choisissez votre zone pour la reprendre.",
+  "@endedAtResumeZone": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "endedAtNoCount": "Terminée à {time}. La coupure ne compte pas.",
+  "@endedAtNoCount": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayObjective": "Objectif du jour",
+  "fieldTime": "{target} de terrain",
+  "@fieldTime": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseZoneToStart": "Choisissez votre zone pour commencer.",
+  "startWhenInZone": "Démarrez en arrivant dans votre zone.",
+  "metricStart": "Début",
+  "metricPauses": "Pauses",
+  "metricRemaining": "Restant",
+  "gpsOffTitle": "Position non partagée",
+  "gpsUnavailable": "GPS indisponible",
+  "toCheck": "À vérifier",
+  "batterySaver": "Économie de batterie",
+  "trackingLight": "Suivi allégé · {pct} %",
+  "@trackingLight": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
+  "positionShared": "Position partagée",
+  "searching": "Recherche…",
+  "offline": "Hors connexion",
+  "pendingWaiting": "{count} en attente",
+  "@pendingWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataKept": "Données gardées",
+  "sending": "Envoi en cours",
+  "dataSent": "Données envoyées",
+  "upToDate": "À jour",
+  "trackingHeader": "Suivi",
+  "webTrackingFooter": "Version web : gardez cette page ouverte et l’écran allumé pendant votre journée. Pour le suivi écran éteint, utilisez l’app mobile.",
+  "zoneOfDay": "Zone du jour",
+  "yourZone": "votre zone",
+  "keepZonePending": "Vous gardez {zone} en attendant la réponse de votre responsable.",
+  "@keepZonePending": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "managerNotifiedDecision": "Votre responsable a été prévenu. La décision s’affichera ici.",
+  "zoneRequested": "Zone demandée",
+  "zoneWord": "Zone",
+  "awaitingApproval": "En attente de validation",
+  "change": "Changer",
+  "cancelRequest": "Annuler la demande",
+  "messageLabel": "Message",
+  "closeMessage": "Fermer le message",
+  "pause": "Pause",
+  "endLabel": "Terminer",
+  "resumeLabel": "Reprendre",
+  "approvalPending": "Validation en attente",
+  "chooseMyZone": "Choisir ma zone",
+  "mobileOnlyNote": "Votre structure demande un suivi continu, même écran éteint : démarrez votre journée depuis l’app mobile PerformX.",
+  "startOnMobile": "Journée à démarrer sur l’app mobile",
+  "resumeMyDay": "Reprendre ma journée",
+  "startMyDay": "Démarrer ma journée",
+  "measureStock": "Stock",
+  "measurePrice": "Prix de vente",
+  "measureSold": "Vendu",
+  "measureLosses": "Pertes",
+  "measureOrdered": "Commandé",
+  "fieldYes": "Oui",
+  "fieldNo": "Non",
+  "photoAttached": "Photo jointe",
+  "productsReadCount": "{n,plural, one{{n} produit relevé} other{{n} produits relevés}}",
+  "@productsReadCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "rupturesSuffix": " · {n,plural, one{{n} rupture} other{{n} ruptures}}",
+  "@rupturesSuffix": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "readingsDone": "{done,plural, one{{done}/{total} relevé} other{{done}/{total} relevés}}",
+  "@readingsDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "readAtLeastOne": "Relevez au moins un produit",
+  "noProductToRead": "Aucun produit à relever : le catalogue est vide.",
+  "searchProduct": "Rechercher un produit",
+  "competitor": "Concurrent",
+  "competitorTag": "concurrent",
+  "aiSuggested": "Proposé par l’IA, à vérifier",
+  "present": "Présent",
+  "outOfStock": "Rupture",
+  "outOfStockLong": "En rupture",
+  "byPackaging": "En {name}s",
+  "@byPackaging": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "oneUnitLess": "Une {unit} de moins",
+  "@oneUnitLess": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "oneUnitMore": "Une {unit} de plus",
+  "@oneUnitMore": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "answers": "Réponses",
+  "noPhoto": "Pas de photo.",
+  "productFallback": "Produit",
+  "unitFallback": "Unité",
+  "noProductRead": "Aucun produit relevé.",
+  "newMission": "Nouvelle mission",
+  "missionsInProgress": "{count} en cours",
+  "@missionsInProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "segmentOpen": "En cours ({count})",
+  "@segmentOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "segmentDone": "Terminées ({count})",
+  "@segmentDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noMissionInFilter": "Aucune mission dans ce filtre.",
+  "noMissionDone": "Aucune mission terminée.",
+  "noMissionOpen": "Aucune mission en cours.\nVos missions apparaîtront ici.",
+  "statusTodo": "À faire",
+  "statusInProgress": "En cours",
+  "statusAchieved": "Atteint",
+  "statusFailed": "Échouée",
+  "inMyZone": "Dans ma zone",
+  "toDoIn": "À faire à {zone}",
+  "@toDoIn": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "noMissionInZoneToday": "Aucune mission dans votre zone aujourd’hui",
+  "otherZones": "Autres zones",
+  "toDoInLow": "à faire à {zones}",
+  "@toDoInLow": {
+    "placeholders": {
+      "zones": {
+        "type": "String"
+      }
+    }
+  },
+  "deactivated": "Désactivée",
+  "personal": "Personnelle",
+  "managerApproval": "Validation du responsable",
+  "xOfY": "{current} sur {target}",
+  "@xOfY": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "beforeDate": "avant le {date}",
+  "@beforeDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "missionSemantics": "{title}, {status}, {percent} %",
+  "@missionSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "scopeAll": "Toutes",
+  "scopeMine": "À moi",
+  "scopeContributed": "Mes participations",
+  "rejectionDayRequired": "Démarrez votre journée dans la zone de la mission, puis renvoyez-le.",
+  "rejectionWrongZone": "Renvoyez-le pendant une journée dans une zone de la mission.",
+  "rejectionInvalidForm": "Corrigez les champs signalés puis renvoyez-le.",
+  "rejectionMissionClosed": "La mission est close : il ne peut plus être envoyé. Supprimez-le.",
+  "rejectionNotFound": "La mission n’est plus disponible pour vous. Supprimez-le.",
+  "rejectionVisitFormNotAllowed": "Ce formulaire n’est plus proposé pour les visites. Supprimez-le.",
+  "rejectionTooFar": "Retournez devant le point de vente, puis renvoyez-le.",
+  "rejectionDefault": "Corrigez-le puis renvoyez-le, ou supprimez-le.",
+  "rejectedFormsBanner": "{n,plural, one{{n} formulaire refusé : à corriger ou supprimer.} other{{n} formulaires refusés : à corriger ou supprimer.}}",
+  "@rejectedFormsBanner": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noRejectedForm": "Aucun formulaire refusé.",
+  "rejectedFormsTitle": "Formulaires refusés",
+  "rejectedFormsIntro": "Le serveur ne les a pas acceptés. Ils sont gardés sur votre téléphone tant que vous ne les avez pas corrigés ou supprimés.",
+  "submittedAtOn": "Saisi le {date} à {time}",
+  "@submittedAtOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectedWord": "Refusé",
+  "deleteLabel": "Supprimer",
+  "correctLabel": "Corriger",
+  "newOutlet": "Nouveau point de vente",
+  "myRoute": "Ma tournée ({count} à visiter)",
+  "@myRoute": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notYetVisited": "Pas encore visités",
+  "toVisit": "À visiter",
+  "visitedCount": "Visités ({count})",
+  "@visitedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listView": "Liste",
+  "mapView": "Carte",
+  "noVisitYet": "Pas encore de visite : touchez « Visiter » en haut de la fiche.",
+  "allVisited": "Tous les points de vente ont été visités. Bravo !",
+  "visitsCount": "{n,plural, one{{n} visite} other{{n} visites}}",
+  "@visitsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dateAtTime": "{date} à {time}",
+  "@dateAtTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "toLocate": "À localiser",
+  "saveLabel": "Enregistrer",
+  "createLabel": "Créer",
+  "choose": "Choisir",
+  "editMission": "Modifier la mission",
+  "chooseAtLeastOneZone": "Choisissez au moins une zone où la mission se fait",
+  "chooseFormType": "Choisissez le type de formulaire",
+  "chooseGroup": "Choisissez le groupe",
+  "chooseAgent": "Choisissez l’agent",
+  "chooseSumField": "Choisissez le champ à additionner",
+  "missionCreated": "Mission créée : l’équipe la voit dès maintenant",
+  "missionUpdated": "Mission mise à jour",
+  "dueHelp": "Échéance de la mission",
+  "missionWord": "Mission",
+  "titleLabel": "Titre",
+  "giveTitle": "Donnez un titre",
+  "instructions": "Consignes",
+  "formWord": "Formulaire",
+  "formFooter": "Les agents remplissent ce formulaire à chaque visite ou action.",
+  "typeLabel": "Type",
+  "formTypeTitle": "Type de formulaire",
+  "forWhom": "Pour qui",
+  "footerGroup": "Objectif d’équipe : tous les agents du groupe y contribuent.",
+  "footerOpen": "Tous les agents qui choisissent une de ses zones peuvent y contribuer.",
+  "footerAgent": "Seul cet agent voit la mission.",
+  "assignGroup": "Un groupe",
+  "assignAgent": "Un agent",
+  "assignOpen": "Ouverte",
+  "agentLabel": "Agent",
+  "whereLabel": "Où",
+  "whereFooter": "L’agent voit la mission en choisissant l’une de ces zones et y envoie ses formulaires.",
+  "zonesOffline": "Zones indisponibles hors connexion",
+  "noZoneForChoice": "Aucune zone disponible pour ce choix",
+  "methodFixedFooter": "La méthode de calcul ne change plus une fois la mission créée.",
+  "manualFooter": "Vous déclarez vous-même la mission atteinte ou échouée.",
+  "autoFooter": "La progression se calcule seule avec les formulaires acceptés.",
+  "measure": "Mesure",
+  "measureTitle": "Mesure de la progression",
+  "sumField": "Champ additionné",
+  "sumFieldTitle": "Champ à additionner",
+  "totalTarget": "Total visé",
+  "positiveTarget": "Indiquez une cible positive",
+  "removeDueDate": "Retirer l’échéance",
+  "noFormType": "Aucun type de formulaire : demandez à l’administrateur d’en créer un.",
+  "methodCount": "Nombre de formulaires",
+  "methodFieldSum": "Somme d’un champ",
+  "methodManual": "Validation par le chef",
+  "aiPrefilled": "{count,plural, one{{count} produit pré-rempli par l’IA : vérifiez le relevé.} other{{count} produits pré-remplis par l’IA : vérifiez le relevé.}}",
+  "@aiPrefilled": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "discardDraftTitle": "Effacer le brouillon ?",
+  "discardDraftMsg": "Les valeurs saisies et les photos prises seront perdues.",
+  "discard": "Effacer",
+  "completeFlagged": "Complétez les champs signalés.",
+  "formSent": "Formulaire envoyé.",
+  "formSavedOffline": "Formulaire enregistré sur le téléphone. Il sera envoyé dès le retour du réseau.",
+  "correctForm": "Corriger le formulaire",
+  "visitWord": "Visite",
+  "newForm": "Nouveau formulaire",
+  "rejectedReason": "Refusé : {reason}",
+  "@rejectedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "draftResumed": "Brouillon repris ({ago}).",
+  "@draftResumed": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      }
+    }
+  },
+  "requiredFieldsDraft": "Les champs marqués * sont obligatoires. Votre saisie est gardée en brouillon au fur et à mesure.",
+  "requiredFields": "Les champs marqués * sont obligatoires.",
+  "noFieldToFill": "Aucun champ à remplir : enregistrez pour valider votre visite.",
+  "enterNumber": "Saisissez un nombre",
+  "unsupportedField": "« {label} » : champ pas encore pris en charge par cette version de l’app. Mettez-la à jour pour le remplir.",
+  "@unsupportedField": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "chooseDate": "Choisir une date",
+  "analysisSlow": "L’analyse prend du temps : la photo sera analysée après l’envoi de la visite.",
+  "analysisOffline": "Pas de réseau : la photo sera analysée après l’envoi de la visite.",
+  "cameraUnavailable": "Appareil photo indisponible : autorisez-le dans les réglages du téléphone.",
+  "photoRequired": "Photo obligatoire",
+  "photoTakenOpen": "Photo prise, ouvrir en grand",
+  "photoTaken": "Photo prise",
+  "takenAt": "Prise à {time}",
+  "@takenAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "accuracySuffix": ", position à {meters} m près",
+  "@accuracySuffix": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "takenAtNoGps": "Prise à {time}, sans position (GPS indisponible)",
+  "@takenAtNoGps": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "retake": "Reprendre",
+  "removeLabel": "Retirer",
+  "locating": "Position en cours…",
+  "takePhoto": "Prendre la photo",
+  "measuringPosition": "Mesure de la position…",
+  "outletWord": "Point de vente",
+  "positionWillSave": "Sa position sera enregistrée avec votre visite.",
+  "positionNotFound": "Position introuvable : activez la localisation pour calculer la tournée.",
+  "tooFarMsg": "Vous êtes à {distance} : rapprochez-vous ({radius} m au plus).",
+  "@tooFarMsg": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      },
+      "radius": {
+        "type": "int"
+      }
+    }
+  },
+  "onSiteMsg": "Vous êtes sur place (à {distance}).",
+  "@onSiteMsg": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "refresh": "Actualiser",
+  "outletStatusTitle": "Statut du point de vente",
+  "outletStatusHint": "Changez-le si la situation a évolué (ex. première commande : client actif).",
+  "outletComment": "Commentaire sur le point de vente (facultatif)",
+  "aiAnalyzing": "L’IA analyse le rayon… Vous pouvez continuer à remplir la visite.",
+  "shelfScore": "Score du rayon : {score} / 100",
+  "@shelfScore": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      }
+    }
+  },
+  "aiReadingPrefilled": "Relevé des produits pré-rempli par l’IA : vérifiez-le avant d’enregistrer.",
+  "aiUnavailable": "IA indisponible",
+  "noAnalysis": "Pas d’analyse : {reason}.",
+  "@noAnalysis": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "analysisFailed": "L’analyse a échoué : remplissez le relevé vous-même.",
+  "analyzeShelf": "Analyser le rayon avec l’IA",
+  "rerunAnalysis": "Relancer l’analyse",
+  "aiExplain": "L’IA repère les produits, compte les faces et lit les prix : le relevé est pré-rempli.",
+  "editLabel": "Modifier",
+  "editSubtitle": "Titre, consignes, cible, échéance",
+  "declareReached": "Déclarer atteinte",
+  "declareFailed": "Déclarer échouée",
+  "deactivate": "Désactiver",
+  "reactivate": "Réactiver",
+  "deactivateSub": "Les agents ne la voient plus ; rien n’est perdu",
+  "reactivateSub": "Les agents la voient à nouveau",
+  "deleteMission": "Supprimer la mission",
+  "missionReachedQ": "Mission atteinte ?",
+  "missionFailedQ": "Mission échouée ?",
+  "reachedMsg": "L’équipe sera prévenue et la mission passera dans « Terminées ».",
+  "failedMsg": "La mission sera close comme non atteinte.",
+  "deleteMissionQ": "Supprimer la mission ?",
+  "deleteMissionMsg": "La suppression est définitive. Si des formulaires ont déjà été envoyés, désactivez-la plutôt.",
+  "missionDeleted": "Mission supprimée",
+  "missionMarkedReached": "Mission déclarée atteinte",
+  "missionMarkedFailed": "Mission déclarée échouée",
+  "missionDeactivated": "Mission désactivée",
+  "missionReactivated": "Mission réactivée",
+  "hasDependencies": "Des formulaires ont déjà été reçus : désactivez la mission plutôt que de la supprimer.",
+  "manageMission": "Gérer la mission",
+  "teamGoal": "Objectif d’équipe",
+  "overview": "Aperçu",
+  "myForms": "Mes formulaires",
+  "methodFooterCount": "Chaque formulaire envoyé compte pour 1.",
+  "methodFooterSum": "Les montants saisis sont additionnés.",
+  "methodFooterOutlets": "Chaque point de vente visité compte une fois, sur place uniquement.",
+  "methodFooterManual": "Votre responsable valide l’atteinte de l’objectif.",
+  "progressSemantics": "Progression : {percent} %",
+  "@progressSemantics": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "manualLabel": "manuel",
+  "outletsToVisit": "Points de vente à visiter",
+  "outletsOfMission": "Points de vente de la mission",
+  "visitedOfTotal": "{current,plural, one{{current} visité sur {target}} other{{current} visités sur {target}}}",
+  "@visitedOfTotal": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "details": "Détails",
+  "validation": "Validation",
+  "zonesLabel": "Zones",
+  "remuneration": "Rémunération",
+  "ownToMission": "Propre à la mission",
+  "earningsHeader": "Ce que rapporte cette mission",
+  "earningsFooterMission": "Conditions propres à cette mission. Vos gains de la période sont dans « Mes gains ».",
+  "earningsFooterType": "Conditions du type de mission. Vos gains de la période sont dans « Mes gains ».",
+  "earningsFooterGrid": "Selon votre grille de rémunération. Vos gains de la période sont dans « Mes gains ».",
+  "perAcceptedForm": "Par formulaire accepté",
+  "commission": "Commission",
+  "commissionValue": "{pct} % des montants",
+  "@commissionValue": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "bonusAt": "Prime à {threshold} % de l’objectif",
+  "@bonusAt": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "formsUnit": "{count,plural, one{formulaire} other{formulaires}}",
+  "@formsUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myContribution": "Ma contribution",
+  "contributionEmpty": "Vos formulaires validés compteront ici.",
+  "shareOfTeam": "{share} % de la progression de l’équipe",
+  "@shareOfTeam": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      }
+    }
+  },
+  "contributions": "Contributions",
+  "tapAgentToSee": "Touchez un agent pour voir ses formulaires.",
+  "formRejected": "Formulaire rejeté, l’agent a été prévenu",
+  "closeAll": "Tout fermer",
+  "openAll": "Tout ouvrir",
+  "pendingToSend": "En attente d’envoi",
+  "enteredAt": "Saisi à {time}",
+  "@enteredAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "pending": "En attente",
+  "noFormForFilters": "Aucun formulaire pour ces filtres.",
+  "noFormYet": "Aucun formulaire pour le moment.",
+  "clearFilters": "Effacer les filtres",
+  "today": "Aujourd’hui",
+  "yesterday": "Hier",
+  "allAgents": "Tous les agents",
+  "period": "Période",
+  "allStatuses": "Tous les statuts",
+  "statusValid": "Valides",
+  "statusRejected": "Rejetés",
+  "statusLabel": "Statut",
+  "formSingular": "Formulaire",
+  "rejectThisForm": "Rejeter ce formulaire",
+  "rejectForm": "Rejeter le formulaire",
+  "rejectFormMsg": "Il ne comptera plus dans la progression. L’agent verra le motif.",
+  "reason": "Motif",
+  "reasonHint": "Ex. : visite en double",
+  "reject": "Rejeter",
+  "cancel": "Annuler",
+  "fixAndResend": "Corriger et renvoyer",
+  "deleteThisForm": "Supprimer ce formulaire",
+  "missionClosed": "Cette mission est clôturée : elle ne reçoit plus de formulaires.",
+  "missionExpired": "L’échéance de cette mission est dépassée : elle ne reçoit plus de formulaires.",
+  "missionOtherZone": "Cette mission se fait à : {zones}. Vous travaillez aujourd’hui dans une autre zone.",
+  "@missionOtherZone": {
+    "placeholders": {
+      "zones": {
+        "type": "String"
+      }
+    }
+  },
+  "startDayToSend": "Démarrez votre journée pour envoyer un formulaire.",
+  "startDayToSendIn": "Démarrez votre journée à {zones} pour envoyer un formulaire.",
+  "@startDayToSendIn": {
+    "placeholders": {
+      "zones": {
+        "type": "String"
+      }
+    }
+  },
+  "visitOutlet": "Visiter un point de vente",
+  "resumeDraft": "Reprendre mon brouillon",
+  "draftStarted": "Brouillon commencé {ago} · {filled,plural, one{{filled} champ rempli} other{{filled} champs remplis}}",
+  "@draftStarted": {
+    "placeholders": {
+      "ago": {
+        "type": "String"
+      },
+      "filled": {
+        "type": "int"
+      }
+    }
+  },
+  "outletStatusNew": "Nouveau",
+  "outletStatusProspect": "Prospect",
+  "outletStatusActive": "Client actif",
+  "outletStatusInactive": "Inactif",
+  "outletStatusClosed": "Fermé",
+  "neverVisited": "Jamais visité",
+  "visitedToday": "Visité aujourd’hui",
+  "openLarge": "ouvrir en grand",
+  "photoNotLoaded": "Photo non chargée, toucher pour réessayer",
+  "tapToRetry": "Toucher pour réessayer",
+  "overdue": "En retard",
+  "nothingYet": "Rien pour le moment.",
+  "seeAll": "Voir tout",
+  "noVisitFormYet": "Aucun formulaire de visite n’est encore proposé. Demandez à votre administrateur de les choisir (site web : Points de vente → ⋯ → Formulaires de visite).",
+  "whichFormToFill": "Quel formulaire remplir ?",
+  "visitedDaysAgo": "Visité il y a {days} j",
+  "@visitedDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "addWord": "Ajouter",
+  "clearWord": "Effacer",
+  "allWord": "Tous",
+  "outletSearchHint": "Nom, gérant, téléphone, repère",
+  "teamStats": "Statistiques de l’équipe",
+  "teamStatsSub": "Formulaires, ventes, ruptures et prix de l’équipe",
+  "competitorProductsReported": "Produits concurrents signalés",
+  "competitorAbsentHint": "Un concurrent absent du catalogue ? Signalez-le",
+  "noOutletMatch": "Aucun point de vente ne correspond",
+  "noOutlet": "Aucun point de vente",
+  "changeSearchOrFilter": "Changez la recherche ou le filtre.",
+  "addOutletHint": "Touchez « Ajouter » devant un commerce pour l’enregistrer avec sa position.",
+  "outletNotSaved": "« {name} » n’a pas été enregistré",
+  "@outletNotSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "anotherOutletSend": "C’est un autre commerce : envoyer",
+  "outletCountSubtitle": "{count,plural, one{{count} point de vente} other{{count} points de vente}}",
+  "@outletCountSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outletsOverdueSub": "{count,plural, one{{count} point de vente en retard de visite} other{{count} points de vente en retard de visite}}",
+  "@outletsOverdueSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pendingOutletsWaiting": "{count,plural, one{{count} enregistrement en attente d’envoi : il partira au retour du réseau.} other{{count} enregistrements en attente d’envoi : ils partiront au retour du réseau.}}",
+  "@pendingOutletsWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "myRouteTitle": "Ma tournée",
+  "noOverdueOutlet": "Aucun de vos points de vente n’est en retard de visite. Bravo !",
+  "allMissionOutletsVisited": "Tous les points de vente de cette mission ont été visités.",
+  "stopsCount": "{count,plural, one{{count} étape} other{{count} étapes}}",
+  "@stopsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "routeWalkVisit": "Environ {travel} de trajet à pied et {visit} de visites",
+  "@routeWalkVisit": {
+    "placeholders": {
+      "travel": {
+        "type": "String"
+      },
+      "visit": {
+        "type": "String"
+      }
+    }
+  },
+  "routeClosest": "Les {shown} plus proches sur {total} à visiter.",
+  "@routeClosest": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "openInGoogleMaps": "Ouvrir l’itinéraire dans Google Maps",
+  "googleMapsFirst10": "Google Maps affiche les 10 premières étapes.",
+  "atDistance": "à {d}",
+  "@atDistance": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "visitVerb": "Visiter",
+  "distancesAsCrow": "Distances à vol d’oiseau : le trajet réel est un peu plus long.",
+  "stopSemantics": "Étape {order} : {name}",
+  "@stopSemantics": {
+    "placeholders": {
+      "order": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storefrontOf": "Devanture de {name}",
+  "@storefrontOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "outOfZoneWord": "Hors zone",
+  "sinceDate": "depuis le {date}",
+  "@sinceDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sellWord": "Vendre",
+  "orderWord": "Commander",
+  "callWord": "Appeler",
+  "competitorWord": "Concurrent",
+  "directionsWord": "Itinéraire",
+  "locateWord": "Localiser",
+  "locateHint": "À localiser : devant le commerce, touchez « Localiser » pour enregistrer sa position.",
+  "informationWord": "Informations",
+  "managerPhoneLandmark": "Gérant, téléphone, repère…",
+  "managerWord": "Gérant",
+  "phoneWord": "Téléphone",
+  "landmarkWord": "Repère",
+  "followedBy": "Suivi par",
+  "noManagerZone": "Sans responsable (agents de la zone)",
+  "addedBy": "Ajouté par",
+  "statusHistory": "Historique du statut",
+  "seeAllHistory": "Voir tout l’historique ({count})",
+  "@seeAllHistory": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commentAdded": "Commentaire ajouté.",
+  "statusSet": "Statut : {label}.",
+  "@statusSet": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "locateFailed": "Position introuvable : activez la localisation.",
+  "positionSaved": "Position enregistrée.",
+  "savedOnPhoneQueued": "Enregistré sur le téléphone : envoyé au retour du réseau.",
+  "changeStatusTitle": "Changer le statut",
+  "currentTag": "(actuel)",
+  "commentOptional": "Commentaire (facultatif)",
+  "commentHintStatus": "Ex. : première commande passée",
+  "saveWord": "Enregistrer",
+  "visitThisOutlet": "Visiter ce point de vente",
+  "defaultFrequency": "Fréquence par défaut de la structure",
+  "everyNDays": "Tous les {days} jours",
+  "@everyNDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "visitFrequencySaved": "Fréquence de visite enregistrée.",
+  "overdueBy": "{late,plural, one{En retard de {late} jour (tous les {freq} j)} other{En retard de {late} jours (tous les {freq} j)}}",
+  "@overdueBy": {
+    "placeholders": {
+      "late": {
+        "type": "int"
+      },
+      "freq": {
+        "type": "int"
+      }
+    }
+  },
+  "nextVisitBefore": "Prochaine visite avant le {date} (tous les {freq} j)",
+  "@nextVisitBefore": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "freq": {
+        "type": "int"
+      }
+    }
+  },
+  "visitFrequency": "Fréquence de visite",
+  "addedWord": "Ajouté",
+  "noteWord": "Note",
+  "completeMarkedFields": "Complétez les champs signalés.",
+  "positionNotFoundRefresh": "Position introuvable : activez la localisation puis touchez « Actualiser ».",
+  "savedOnPhoneWillSend": "Enregistré sur le téléphone : il sera envoyé au retour du réseau.",
+  "outletSaved": "Point de vente enregistré.",
+  "outletAdded": "Point de vente ajouté.",
+  "isItOneOfThese": "Est-ce l’un de ceux-ci ?",
+  "similarOutletNearby": "Un point de vente semblable existe déjà tout près.",
+  "thatsIt": "C’est lui",
+  "noAnotherShop": "Non, c’est un autre commerce",
+  "outletNameLabel": "Nom du point de vente *",
+  "outletNameHint": "Ex. : Boutique Awa",
+  "nameRequired": "Nom obligatoire",
+  "shopType": "Type de commerce",
+  "whichShopType": "Quel type de commerce ?",
+  "shopTypeHint": "Ex. : Quincaillerie",
+  "summaryPhone": "téléphone",
+  "summaryLandmark": "repère",
+  "summarySheet": "fiche",
+  "summaryStatus": "statut",
+  "managerNameLabel": "Nom du gérant",
+  "managerPhoneLabel": "Téléphone du gérant",
+  "landmarkHint": "Ex. : en face de la pharmacie du marché",
+  "saveInFrontHint": "Enregistrez devant le commerce : sa position est celle du téléphone.",
+  "moreDetailsOptional": "Plus de détails (facultatif)",
+  "storefront": "Devanture",
+  "photoWord": "Photo",
+  "retakeStorefront": "Reprendre la photo de la devanture",
+  "takeStorefront": "Prendre la photo de la devanture",
+  "positionNotFoundBare": "Position introuvable",
+  "positionSavedAccuracy": "Position enregistrée (à {accuracy} m près)",
+  "@positionSavedAccuracy": {
+    "placeholders": {
+      "accuracy": {
+        "type": "int"
+      }
+    }
+  },
+  "positionApproxAccuracy": "Position approximative (à {accuracy} m près) : sortez à découvert",
+  "@positionApproxAccuracy": {
+    "placeholders": {
+      "accuracy": {
+        "type": "int"
+      }
+    }
+  },
+  "refreshWord": "Actualiser",
+  "otherEllipsis": "Autre…",
+  "productsCount": "{count,plural, one{{count} produit} other{{count} produits}}",
+  "@productsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outOfStockCount": "{count} en rupture",
+  "@outOfStockCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noStockout": "aucune rupture",
+  "readOnDate": "relevé le {date}",
+  "@readOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "productsRead": "Produits relevés",
+  "readingsOffline": "Relevés indisponibles hors connexion.",
+  "noReadingYet": "Aucun relevé pour le moment : faites une visite avec un formulaire de relevé pour noter la présence, le stock et le prix des produits.",
+  "seeAllProducts": "Voir les {count} produits",
+  "@seeAllProducts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allCount": "Tous ({count})",
+  "@allCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outOfStockParen": "En rupture ({count})",
+  "@outOfStockParen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ourProductsCount": "Nos produits ({count})",
+  "@ourProductsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "competitorsCount": "Concurrents ({count})",
+  "@competitorsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noProductHere": "Aucun produit ici.",
+  "lastVisits": "Dernières visites",
+  "visitsPlus30": "30+ visites",
+  "lastVisitOn": "dernière le {date}",
+  "@lastVisitOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "visitPhoto": "Photo de la visite",
+  "rejectedLower": "rejetée",
+  "seeAllVisits": "Voir toutes les visites",
+  "firstVisitNow": "Faire la première visite maintenant ?",
+  "firstVisitMessage": "Vous êtes devant le commerce : relevez dès maintenant les produits, le stock et les prix.",
+  "freeVisitForm": "Visite libre · {name}",
+  "@freeVisitForm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "visitsHistory": "Historique des visites",
+  "myVisits": "Mes visites",
+  "wholeTeam": "Toute l’équipe",
+  "youHaventVisited": "Vous n’avez pas encore visité ce point de vente.",
+  "noVisitYetShort": "Pas encore de visite.",
+  "seeMore": "Voir plus",
+  "readingsCount": "{count,plural, one{{count} produit relevé} other{{count} produits relevés}}",
+  "@readingsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "visitRejected": "Visite rejetée : {reason}",
+  "@visitRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "teamForms": "Formulaires de l’équipe",
+  "statsFromForms": "D’après les formulaires remplis (visites et missions), champ par champ.",
+  "noFormInPeriod": "Aucun formulaire envoyé sur la période. Les chiffres apparaissent dès les premières visites ou missions.",
+  "acceptedFormsOnly": "Formulaires acceptés seulement : un formulaire rejeté ne compte pas.",
+  "formsCount": "{count,plural, one{{count} formulaire} other{{count} formulaires}}",
+  "@formsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seeQuestions": "Voir les {count} questions",
+  "@seeQuestions": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seeLess": "Voir moins",
+  "repliesOutOf": "{answered,plural, one{{answered} réponse sur {total}} other{{answered} réponses sur {total}}}",
+  "@repliesOutOf": {
+    "placeholders": {
+      "answered": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "average": "moyenne {n}",
+  "@average": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "fromTo": "de {min} à {max}",
+  "@fromTo": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "yesRate": "{rate} % de Oui",
+  "@yesRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "yesNoCounts": "Oui {yes} · Non {no}",
+  "@yesNoCounts": {
+    "placeholders": {
+      "yes": {
+        "type": "String"
+      },
+      "no": {
+        "type": "String"
+      }
+    }
+  },
+  "photosCount": "{count,plural, one{{count} photo} other{{count} photos}}",
+  "@photosCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "takenOutOf": "{total,plural, one{prises sur {total} formulaire} other{prises sur {total} formulaires}}",
+  "@takenOutOf": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "freeAnswers": "Réponses libres : à lire dans l’historique des visites.",
+  "stockoutRatio": "rupture {out}/{checked}",
+  "@stockoutRatio": {
+    "placeholders": {
+      "out": {
+        "type": "int"
+      },
+      "checked": {
+        "type": "int"
+      }
+    }
+  },
+  "avgStock": "stock moyen {q}",
+  "@avgStock": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "avgPrice": "prix moyen {p}",
+  "@avgPrice": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "soldQty": "vendu {q}",
+  "@soldQty": {
+    "placeholders": {
+      "q": {
+        "type": "String"
+      }
+    }
+  },
+  "last7Days": "7 derniers jours",
+  "last30Days": "30 derniers jours",
+  "salesWord": "Ventes",
+  "visitsWord": "Visites",
+  "productsWord": "Produits",
+  "fromDeliveredPaid": "D’après les commandes livrées ou payées.",
+  "ourProductsSold": "Nos produits vendus",
+  "fromVisitReadings": "D’après les relevés de visite : ce que l’agent voit dans les commerces, pour nos produits et ceux des concurrents.",
+  "noProductReadingPeriod": "Aucun relevé produit sur la période. Pour suivre les ruptures et les prix, faites une visite avec un formulaire qui contient un « Relevé par produit ».",
+  "resoldByShops": "Revendu par les commerces",
+  "ourProductsShort": "Nos produits",
+  "competitorsShort": "Concurrents",
+  "fromResaleVisit": "D’après la revente constatée en visite (mesure « Vendu » des relevés).",
+  "noOrderDeliveredPeriod": "Aucune commande livrée ou payée sur la période : une commande compte comme vente une fois livrée.",
+  "competitorSalesHint": "Les ventes des concurrents se suivent avec les relevés produits en visite.",
+  "noOwnResale": "Aucune revente de nos produits relevée sur la période.",
+  "noCompetitorResale": "Aucune revente de la concurrence relevée sur la période (mesure « Vendu » des relevés).",
+  "mostOrdered": "Les plus commandés",
+  "mostSold": "Les plus vendus",
+  "leastOrdered": "Les moins commandés",
+  "leastSold": "Les moins vendus",
+  "soldWord": "Vendu",
+  "deliveredOrPaid": "{count,plural, one{{count} livrée ou payée} other{{count} livrées ou payées}}",
+  "@deliveredOrPaid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectedWord": "Encaissé",
+  "toCollectAmount": "À encaisser : {amount}",
+  "@toCollectAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "toDeliverWord": "À livrer",
+  "cancelledWord": "Annulées",
+  "stockoutRateLabel": "Taux de rupture",
+  "percentValue": "{rate} %",
+  "@percentValue": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "outOfReadings": "{a} sur {b} relevés",
+  "@outOfReadings": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      }
+    }
+  },
+  "visitsWithReading": "{n} visites avec relevé",
+  "@visitsWithReading": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "resoldOurs": "Revendu (nos produits)",
+  "competitionValue": "Concurrence : {v}",
+  "@competitionValue": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "lossesWord": "Pertes",
+  "unitsOurs": "unités (nos produits)",
+  "currentStockouts": "Ruptures en cours",
+  "noCurrentStockout": "Aucune rupture en cours sur la période.",
+  "seeStockouts": "Voir les {count} ruptures",
+  "@seeStockouts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mostOftenOut": "Produits les plus souvent en rupture",
+  "rateRatio": "{rate} % ({out}/{checked})",
+  "@rateRatio": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "out": {
+        "type": "String"
+      },
+      "checked": {
+        "type": "String"
+      }
+    }
+  },
+  "priceVsCompetition": "Prix face à la concurrence",
+  "usPrice": "Nous : {v} FCFA",
+  "@usPrice": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "competitionPrice": "Concurrence : {v} FCFA",
+  "@competitionPrice": {
+    "placeholders": {
+      "v": {
+        "type": "String"
+      }
+    }
+  },
+  "samePrice": "Même prix moyen",
+  "wePricier": "Nous sommes {pct} % plus chers",
+  "@wePricier": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "weCheaper": "Nous sommes {pct} % moins chers",
+  "@weCheaper": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
+  "ourProduct": "Notre produit",
+  "noSaleDeliveredPaid": "Aucune vente livrée ou payée",
+  "soldOfWhichCollected": "{sold} vendus, dont {paid} encaissés",
+  "@soldOfWhichCollected": {
+    "placeholders": {
+      "sold": {
+        "type": "String"
+      },
+      "paid": {
+        "type": "String"
+      }
+    }
+  },
+  "noFormSent": "Aucun formulaire envoyé",
+  "noStockoutSpotted": "Aucune rupture repérée",
+  "stockoutsSpotted": "{count,plural, one{{count} rupture repérée en rayon} other{{count} ruptures repérées en rayon}}",
+  "@stockoutsSpotted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inBriefDays": "En bref, sur {days} jours",
+  "@inBriefDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reportProduct": "Signaler un produit",
+  "reportIntro": "Un produit concurrent que vous voyez dans un commerce n’est pas au catalogue ? Signalez-le : l’administrateur l’ajoute, puis vous pourrez le relever pendant vos visites.",
+  "nothingReportedYet": "Vous n’avez encore rien signalé.",
+  "addedToCatalogue": "Ajouté au catalogue",
+  "notRetained": "Non retenu : {reason}",
+  "@notRetained": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "awaitingAdmin": "En attente de l’administrateur",
+  "notRetainedShort": "Non retenu",
+  "awaitingShort": "En attente",
+  "reportPrefix": "Signalement · {name}",
+  "@reportPrefix": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reportSavedQueued": "Signalement enregistré sur le téléphone : envoyé au retour du réseau.",
+  "thanksAdminReview": "Merci ! L’administrateur va l’examiner.",
+  "alreadyInCatalogue": "{label} est déjà au catalogue : inutile de le signaler. Relevez-le pendant vos visites (présence, stock, prix).",
+  "@alreadyInCatalogue": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "gotItWord": "Compris",
+  "describeCompetitor": "Un produit concurrent absent du catalogue : décrivez-le, l’administrateur l’ajoutera.",
+  "seenAtShop": "Vu chez {name}. Décrivez-le, l’administrateur l’ajoutera au catalogue.",
+  "@seenAtShop": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "productNameLabel": "Nom du produit *",
+  "productNameHint": "Ex. : Youzou Cola",
+  "newFormatOf": "Nouveau format de {name}",
+  "@newFormatOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notNewFormat": "Ce n’est pas un nouveau format",
+  "formatLabel": "Format",
+  "brandLabel": "Marque",
+  "categoryLabel": "Catégorie",
+  "categoryHint": "Ex. : Boissons",
+  "productPhoto": "Photo du produit",
+  "noteOptional": "Remarque (facultatif)",
+  "noteHint": "Ex. : vendu 250 FCFA, très demandé",
+  "sendReport": "Envoyer le signalement",
+  "alreadyInCatalogueQ": "Déjà au catalogue : est-ce l’un d’eux ?",
+  "otherFormat": "Autre format",
+  "noneMatchesNew": "Aucun ne correspond ? Continuez : c’est un nouveau produit.",
+  "signInTitle": "Connexion",
+  "signInSubtitle": "Avec le numéro de téléphone et le mot de passe fournis par votre structure.",
+  "phoneNumberLabel": "Numéro de téléphone",
+  "enterYourPhone": "Saisissez votre numéro de téléphone",
+  "showPassword": "Afficher le mot de passe",
+  "hidePassword": "Masquer le mot de passe",
+  "enterYourPassword": "Saisissez votre mot de passe",
+  "signInButton": "Se connecter",
+  "forgotPasswordNote": "Mot de passe oublié ou pas encore de compte ? Votre structure crée et réinitialise les accès.",
+  "appInstalledHome": "PerformX est installée sur votre écran d’accueil.",
+  "installPerformx": "Installer PerformX",
+  "installAppIntro": "PerformX s’ouvrira depuis l’écran d’accueil, en plein écran, comme une app.",
+  "installIosStep1": "Dans Safari, touchez Partager (le carré avec une flèche).",
+  "installIosStep2": "Choisissez « Sur l’écran d’accueil », puis « Ajouter ».",
+  "installAndroidStep1": "Ouvrez le menu du navigateur (⋮ ou ⋯).",
+  "installAndroidStep2": "Choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».",
+  "installCardSub": "Sur l’écran d’accueil, comme une app",
+  "installLinkLabel": "Installer l’app sur cet appareil",
+  "onboardSkip": "Passer",
+  "onboardNext": "Suivant",
+  "onboardStart": "Commencer",
+  "onboardPageOf": "Page {current} sur {total}",
+  "@onboardPageOf": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardLocationTitle": "Votre journée, en un geste",
+  "onboardLocationBody": "Démarrez votre journée dans votre zone : votre position est partagée avec votre équipe pendant le travail, jamais en dehors.",
+  "onboardMissionsTitle": "Vos missions sur le terrain",
+  "onboardMissionsBody": "Consultez vos objectifs, remplissez vos formulaires même sans réseau et suivez votre progression en direct.",
+  "onboardTeamTitle": "Toute l’équipe, en temps réel",
+  "onboardTeamBody": "Votre chef d’équipe vous accompagne : zones, alertes et messages arrivent aussitôt sur votre téléphone.",
+  "orderStatusTaken": "Prise",
+  "orderStatusDelivered": "Livrée",
+  "orderStatusPaid": "Payée",
+  "orderStatusCancelled": "Annulée",
+  "orderNoun": "Commande",
+  "ordersWord": "Commandes",
+  "totalWord": "Total",
+  "alreadyPaid": "Déjà payé",
+  "remainingToPay": "Reste à payer",
+  "markDelivered": "Marquer livrée",
+  "deliveredAndPaid": "Livrée et payée",
+  "markPaid": "Marquer payée",
+  "cancelOrder": "Annuler la commande",
+  "shareReceiptLabel": "Partager le reçu",
+  "reorderLabel": "Commander à nouveau",
+  "historyWord": "Historique",
+  "reasonHintOrder": "Ex. : le client a changé d’avis",
+  "theTruck": "le camion",
+  "atLeastOneQty": "Saisissez la quantité d’au moins un produit.",
+  "validateOrderQ": "Valider la commande ?",
+  "validateWord": "Valider",
+  "validateOrder": "Valider la commande",
+  "orderSavedQueued": "Commande enregistrée sur le téléphone : elle sera envoyée au retour du réseau.",
+  "noPriceListDefined": "Aucun type de client n’est défini : demandez à votre administrateur de fixer les prix.",
+  "orderNoteHint": "Ex. : livrer avant midi",
+  "thisOutlet": "ce point de vente",
+  "noOrderYet": "Pas encore de commande.",
+  "noOrderYetHint": "Pas encore de commande : touchez « Commander » en haut de la fiche.",
+  "orderNowStatus": "Commande {status}.",
+  "@orderNowStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelledReason": "Annulée : {reason}",
+  "@cancelledReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "directSaleFrom": "Vente directe depuis {van} : livrée sur place.",
+  "@directSaleFrom": {
+    "placeholders": {
+      "van": {
+        "type": "String"
+      }
+    }
+  },
+  "saleRef": "Vente {reference}",
+  "@saleRef": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "quotedComment": "« {comment} »",
+  "@quotedComment": {
+    "placeholders": {
+      "comment": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersWithName": "Commandes · {name}",
+  "@ordersWithName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "orderSavedRef": "Commande {reference} enregistrée.",
+  "@orderSavedRef": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "noPriceForType": "Aucun produit n’a de prix pour le type « {type} ». Demandez à votre administrateur de les fixer.",
+  "@noPriceForType": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "reorderIntro": "Reprise de {reference} : vérifiez les quantités. Les prix sont ceux du jour.",
+  "@reorderIntro": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "priceListPrompt": "Tarif {type} · saisissez les quantités commandées.",
+  "@priceListPrompt": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "validateMoney": "Valider · {amount}",
+  "@validateMoney": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "toDeliverN": "{open} à livrer",
+  "@toDeliverN": {
+    "placeholders": {
+      "open": {
+        "type": "int"
+      }
+    }
+  },
+  "lastOnDate": "dernière le {date}",
+  "@lastOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "seeAllOrders": "Voir les {count} commandes",
+  "@seeAllOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderConfirmMsg": "{count, plural, one{{count} produit pour {money} chez {outlet}.} other{{count} produits pour {money} chez {outlet}.}}",
+  "@orderConfirmMsg": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "money": {
+        "type": "String"
+      },
+      "outlet": {
+        "type": "String"
+      }
+    }
+  },
+  "orderGoneRemoved": "{count, plural, one{Plus proposé à ce point de vente, retiré : {list}.} other{Plus proposés à ce point de vente, retirés : {list}.}}",
+  "@orderGoneRemoved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "ordersCountLabel": "{count, plural, one{{count} commande} other{{count} commandes}}",
+  "@ordersCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "priceLabel": "Tarif {name}",
+  "@priceLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentCash": "Espèces",
+  "paymentMobileMoney": "Mobile money",
+  "paymentBank": "Virement",
+  "vanTabLoads": "Approvisionnements",
+  "vanTabTransfers": "Dépannages",
+  "vanTabLosses": "Casse ou perte",
+  "vanTabUnloads": "Retours au dépôt",
+  "scanColleagueCode": "Scanner le code du collègue",
+  "aimAtCode": "Visez le code affiché sur le téléphone du collègue.",
+  "saleNoun": "Vente",
+  "paymentNoun": "Paiement",
+  "returnToDepot": "Retour au dépôt",
+  "loadReceipt": "Réception du chargement",
+  "receiptShareText": "Reçu {reference} · {outlet}",
+  "@receiptShareText": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      },
+      "outlet": {
+        "type": "String"
+      }
+    }
+  },
+  "notEnoughInVan": "Pas assez de « {product} » dans le camion : {qty}.",
+  "@notEnoughInVan": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "paidOverTotal": "Le montant payé dépasse le total.",
+  "noCreditFullPay": "Ce client n’a pas droit au crédit : la vente doit être payée en entier.",
+  "creditAtMost": "Crédit possible pour ce client : {amount} au plus.",
+  "@creditAtMost": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "giveOutOfZoneReason": "Indiquez le motif de cette vente hors zone.",
+  "validateSaleQ": "Valider la vente ?",
+  "saleAtOutlet": "{money} chez {outlet}.",
+  "@saleAtOutlet": {
+    "placeholders": {
+      "money": {
+        "type": "String"
+      },
+      "outlet": {
+        "type": "String"
+      }
+    }
+  },
+  "paidWithMethod": "Payé : {money} ({method}).",
+  "@paidWithMethod": {
+    "placeholders": {
+      "money": {
+        "type": "String"
+      },
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "onCreditSentence": "À crédit : {amount}.",
+  "@onCreditSentence": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "validateSale": "Valider la vente",
+  "saleSavedQueued": "Vente enregistrée sur le téléphone : elle sera envoyée au retour du réseau.",
+  "saleSavedRef": "Vente {reference} enregistrée.",
+  "@saleSavedRef": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "noVanAssigned": "Aucun camion ne vous est affecté : vous ne pouvez pas vendre directement. Demandez à votre responsable.",
+  "noPriceForTypeShort": "Aucun produit n’a de prix pour le type « {type} ».",
+  "@noPriceForTypeShort": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "outOfSectorNoZone": "Client hors de votre secteur : vente possible seulement sur place, avec un motif. Vos chefs sont prévenus.",
+  "outOfSectorZone": "Client hors de votre secteur (zone {zone}) : vente possible seulement sur place, avec un motif. Vos chefs sont prévenus.",
+  "@outOfSectorZone": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "outOfZoneReasonLabel": "Motif de la vente hors zone *",
+  "outOfZoneReasonHint": "Ex. : rupture urgente, son commercial est absent",
+  "salePricePrompt": "Tarif {type} · {van}. Saisissez les quantités vendues.",
+  "@salePricePrompt": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      },
+      "van": {
+        "type": "String"
+      }
+    }
+  },
+  "vanNoProductForClient": "Votre camion ne contient aucun produit proposé à ce client.",
+  "pricePerUnitVan": "{price} / {unit} · camion : {qty}",
+  "@pricePerUnitVan": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentTotal": "Paiement · total {amount}",
+  "@paymentTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidNow": "Payé maintenant",
+  "onCreditAmount": "À crédit : {amount}",
+  "@onCreditAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paidInFull": "Payée en entier",
+  "noCreditForClient": "Ce client n’a pas droit au crédit.",
+  "creditAvailable": "Crédit possible : {amount}",
+  "@creditAvailable": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyOwes": " · doit déjà {amount}",
+  "@alreadyOwes": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sellToClient": "Vendre à un client",
+  "clientName": "Nom du client",
+  "theClosest": "Les plus proches",
+  "resultsWord": "Résultats",
+  "noClientNearby": "Aucun de vos clients n’est proche. Cherchez-le par son nom.",
+  "noClientMatch": "Aucun de vos clients ne correspond.",
+  "outOfSectorSale": "Client d’un autre secteur ? Vente hors zone",
+  "creditAndPayments": "Crédit et paiements",
+  "owesWord": "Doit",
+  "creditPossible": "Crédit possible",
+  "noCredit": "Pas de crédit",
+  "creditLimitLabel": "Plafond : {amount}",
+  "@creditLimitLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "collectPayment": "Encaisser un paiement",
+  "enterAmountReceived": "Saisissez le montant reçu.",
+  "clientOwesOnly": "Le client ne doit que {amount} : vérifiez le montant.",
+  "@clientOwesOnly": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentSavedQueued": "Paiement enregistré sur le téléphone : envoyé au retour du réseau.",
+  "paymentSavedAmount": "Paiement de {amount} enregistré.",
+  "@paymentSavedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentOf": "Paiement de {name}",
+  "@paymentOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "owesSettleOldest": "Doit {amount} : le paiement règle ses ventes, les plus anciennes d’abord.",
+  "@owesSettleOldest": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "amountReceived": "Montant reçu",
+  "savePayment": "Enregistrer le paiement",
+  "myVanTitle": "Mon camion",
+  "noVanHome": "Aucun camion ne vous est affecté. Demandez à votre responsable de vous en confier un.",
+  "theDepot": "le dépôt",
+  "outOfZoneSale": "Vente hors zone",
+  "vanHistorySub": "Ventes, approvisionnements, dépannages, casse, retours",
+  "otherActions": "Autres actions",
+  "requestTransfer": "Demander un dépannage",
+  "loadToConfirm": "Chargement à confirmer",
+  "checkAndConfirm": "Vérifier et confirmer",
+  "onCredit": "À crédit",
+  "handInCashHint": "Remettez l’argent liquide à votre responsable en fin de journée.",
+  "inTheTruck": "Dans le camion",
+  "truckEmpty": "Le camion est vide. Votre responsable prépare votre chargement depuis le dépôt.",
+  "allSold": "Tout est vendu : bravo ! Votre responsable peut recharger le camion.",
+  "noProductMatch": "Aucun produit ne correspond.",
+  "soldOverStock": "En rouge : vendu plus que le stock connu. Votre responsable vérifiera.",
+  "soonEmpty": "Bientôt vide",
+  "soldOutWord": "Épuisé",
+  "allSoldToday": "Tout vendu aujourd’hui",
+  "dayRemaining": "Reste de la journée",
+  "confirmReceiptQ": "Confirmer la réception ?",
+  "confirmWord": "Confirmer",
+  "receiptSavedQueued": "Réception enregistrée : elle sera envoyée au retour du réseau.",
+  "loadReceived": "Chargement reçu : votre stock est à jour.",
+  "loadAlreadyDone": "Ce chargement est déjà traité.",
+  "loadNoteHint": "Ex. : 2 bouteilles cassées",
+  "confirmReceipt": "Confirmer la réception",
+  "giveLossReason": "Indiquez le motif : casse, vol, produit périmé…",
+  "declareOverStock": "Vous déclarez plus que le stock du camion : vérifiez.",
+  "declareBreakageQ": "Déclarer la casse ?",
+  "declareReturnQ": "Déclarer le retour ?",
+  "managerConfirmsDepot": "Votre responsable confirmera à l’arrivée au dépôt.",
+  "breakageDeclared": "Casse déclarée : votre stock est à jour.",
+  "returnDeclared": "Retour déclaré : en attente de confirmation au dépôt.",
+  "lossIntro": "Produits cassés, perdus, volés ou périmés : ils sortent de votre stock.",
+  "unloadIntro": "Ce que vous rapportez au dépôt. Tout le stock restant est proposé : retirez ce que vous gardez.",
+  "depotWord": "Dépôt",
+  "lossNoteHint": "Ex. : casier tombé du camion",
+  "unloadNoteHint": "Ex. : invendus du jour",
+  "declareBreakage": "Déclarer la casse",
+  "declareReturn": "Déclarer le retour",
+  "declareWord": "Déclarer",
+  "returnPending": "Retour vers {depot} déclaré à {time} : en attente de confirmation par votre responsable.",
+  "@returnPending": {
+    "placeholders": {
+      "depot": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "toHandIn": "À remettre : {amount}",
+  "@toHandIn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "remainingOf": "reste {remaining} sur {total}",
+  "@remainingOf": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "fromAtTime": "Depuis {from} · {time}",
+  "@fromAtTime": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "productQty": "{product} : {qty}",
+  "@productQty": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "countArrived": "Depuis {from}. Comptez ce qui est arrivé ; corrigez une quantité s’il manque quelque chose.",
+  "@countArrived": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "sentQty": "Envoyé : {qty}",
+  "@sentQty": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "inTruckQty": "Dans le camion : {qty}",
+  "@inTruckQty": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "soldOutToday": "Épuisés aujourd’hui ({count})",
+  "@soldOutToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "queuedOps": "{count, plural, one{{count} opération en attente d’envoi : le stock affiché en tient déjà compte.} other{{count} opérations en attente d’envoi : le stock affiché en tient déjà compte.}}",
+  "@queuedOps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "todaySales": "{count, plural, one{Aujourd’hui · {count} vente} other{Aujourd’hui · {count} ventes}}",
+  "@todaySales": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allArrived": "{count, plural, one{Tout est arrivé : {count} produit entre dans votre camion.} other{Tout est arrivé : {count} produits entrent dans votre camion.}}",
+  "@allArrived": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gapsReported": "{count, plural, one{{count} écart signalé à votre responsable.} other{{count} écarts signalés à votre responsable.}}",
+  "@gapsReported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productsLeaveVan": "{count, plural, one{{count} produit sort de votre camion.} other{{count} produits sortent de votre camion.}}",
+  "@productsLeaveVan": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "transferStatusOpen": "Ouverte",
+  "transferStatusCovered": "Couverte",
+  "transferStatusDone": "Terminée",
+  "transferStatusClosed": "Close",
+  "transferStatusExpired": "Expirée",
+  "transfersInProgress": "Dépannages en cours",
+  "showMyCode": "Montrer mon code",
+  "closeRequestQ": "Clore la demande ?",
+  "closeRequestMsg": "Vos collègues ne viendront plus. Ce qui a déjà été remis reste dans votre camion.",
+  "iHaveWhatINeed": "J’ai ce qu’il me faut",
+  "requestClosed": "Demande close.",
+  "handoverScanCode": "Remettre (scanner son code)",
+  "abandonPartQ": "Abandonner votre part ?",
+  "abandonPartMsg": "Elle sera de nouveau proposée aux autres collègues.",
+  "abandonWord": "Abandonner",
+  "partAbandoned": "Part abandonnée.",
+  "cantGoAnymore": "Je ne peux plus y aller",
+  "otherTeamApprove": "Autre équipe : votre chef validera.",
+  "takePart": "Prendre une part",
+  "myTransferCode": "Mon code de dépannage",
+  "transferCodeHint": "Faites-le scanner par le collègue qui vous remet les produits : votre stock se met à jour.",
+  "transferCodeQrLabel": "Code QR de votre demande de dépannage",
+  "requestSentNearby": "Demande envoyée à vos collègues proches. Montrez votre code à ceux qui viennent.",
+  "requestIntro": "Ce qu’il vous faut : vos collègues proches qui l’ont sont prévenus, et chacun peut vous en apporter une partie.",
+  "transferNoteHint": "Ex. : rupture chez la Supérette",
+  "sendRequest": "Envoyer la demande",
+  "sayWhatYouBring": "Indiquez ce que vous pouvez apporter.",
+  "proposalSentApproval": "Proposition envoyée : votre chef doit la valider avant la remise.",
+  "takeIntro": "Ce que vous pouvez apporter. Le reste reste proposé aux autres collègues.",
+  "takeThisPart": "Prendre cette part",
+  "sayWhatYouHandover": "Indiquez ce que vous remettez.",
+  "notTransferCode": "Ce code n’est pas un code de dépannage PerformX. Scannez le code affiché par votre collègue.",
+  "scanAndHandover": "Scanner le code et remettre",
+  "positionNotFoundSearch": "Position introuvable : activez la localisation, ou cherchez le client par son nom.",
+  "outOfZoneSearchIntro": "Un client hors de votre secteur a besoin d’un produit en urgence ? Trouvez-le, rendez-vous chez lui et vendez sur place, en indiquant le motif. Vos chefs sont prévenus.",
+  "clientsAroundMe": "Clients autour de moi",
+  "noClientFound": "Aucun client trouvé.",
+  "inYourArea": "dans votre secteur",
+  "awaitingBossApproval": " · en attente de l’accord de votre chef",
+  "myRequestStatus": "Ma demande · {status}",
+  "@myRequestStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "lineReceivedOf": "{name} : {given} reçu sur {requested}",
+  "@lineReceivedOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "given": {
+        "type": "String"
+      },
+      "requested": {
+        "type": "String"
+      }
+    }
+  },
+  "stillSought": " · {remaining} encore cherché",
+  "@stillSought": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      }
+    }
+  },
+  "otherTeamProposes": "{name} (autre équipe) propose {summary} : en attente de son chef.",
+  "@otherTeamProposes": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "arrivesWith": "{name} arrive avec {summary}.",
+  "@arrivesWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "helpColleague": "Dépanner {name}",
+  "@helpColleague": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reservedUntilSuffix": " · réservé jusqu’à {time}",
+  "@reservedUntilSuffix": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "atDistanceParen": " (à {distance})",
+  "@atDistanceParen": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "needsColon": "{who} a besoin de :",
+  "@needsColon": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      }
+    }
+  },
+  "qtyTimesHave": "{qty} × {name} · vous en avez {have}",
+  "@qtyTimesHave": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "have": {
+        "type": "String"
+      }
+    }
+  },
+  "partReserved": "Part réservée pour 1 h. Allez remettre les produits et scannez le code de {name}.",
+  "@partReserved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "inYourTruck": "Dans votre camion : {qty}",
+  "@inYourTruck": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "missingHave": "Il manque {remaining} · vous en avez {have}",
+  "@missingHave": {
+    "placeholders": {
+      "remaining": {
+        "type": "String"
+      },
+      "have": {
+        "type": "String"
+      }
+    }
+  },
+  "handedOverTo": "Remis à {name} : votre stock et le sien sont à jour.",
+  "@handedOverTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverTo": "Remettre à {name}",
+  "@handoverTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "handoverIntro": "Vérifiez ce que vous remettez (au plus votre part), puis scannez le code affiché sur le téléphone de {name}.",
+  "@handoverIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourPart": "Votre part : {qty}",
+  "@yourPart": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "zonePrefix": "Zone {zone}",
+  "@zonePrefix": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "noteFieldLabel": "Note (facultatif)",
+  "vanHistoryTitle": "Historique du camion",
+  "allProducts": "Tous les produits",
+  "allClients": "Tous les clients",
+  "allPayments": "Tous les paiements",
+  "paidPlural": "Payées",
+  "toConfirm": "À confirmer",
+  "confirmedPlural": "Confirmés",
+  "cancelledMascPlural": "Annulés",
+  "pendingWord": "En attente",
+  "validatedPlural": "Validés",
+  "directionWord": "Sens",
+  "receivedAndGiven": "Reçus et donnés",
+  "receivedMine": "Reçus (mes demandes)",
+  "givenToColleagues": "Donnés (aux collègues)",
+  "stateWord": "État",
+  "allStates": "Tous les états",
+  "inProgressWord": "En cours",
+  "finishedPlural": "Terminés",
+  "periodWord": "Période",
+  "chooseDates": "Choisir les dates…",
+  "clientWord": "Client",
+  "soldInPeriod": "Vendu sur la période",
+  "receivedInPeriod": "Reçu sur la période",
+  "leftTheTruck": "Sorti du camion",
+  "returnedToDepot": "Rendu au dépôt",
+  "transfersInPeriod": "Dépannages de la période",
+  "fewerProducts": "Moins de produits",
+  "receivedWithGap": "Reçu avec écart",
+  "receivedWord": "Reçu",
+  "awaitingManager": "En attente du responsable",
+  "validatedWord": "Validé",
+  "cancelledMascWord": "Annulé",
+  "myTransferRequest": "Ma demande de dépannage",
+  "waitingToSend": "En attente d’envoi",
+  "sentThenCounted": "Envoyé dès le retour du réseau, puis compté dans les totaux.",
+  "requestedHeader": "Demandé",
+  "colleaguesHeader": "Collègues",
+  "noSales": "Aucune vente",
+  "noLoads": "Aucun approvisionnement",
+  "noTransfers": "Aucun dépannage",
+  "noLossesEmpty": "Aucune casse ni perte",
+  "noUnloads": "Aucun retour au dépôt",
+  "salesPlural": "{count, plural, one{{count} vente} other{{count} ventes}}",
+  "@salesPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelledFemPlural": "{count, plural, one{{count} annulée} other{{count} annulées}}",
+  "@cancelledFemPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loadsPlural": "{count, plural, one{{count} chargement} other{{count} chargements}}",
+  "@loadsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "declarationsPlural": "{count, plural, one{{count} déclaration} other{{count} déclarations}}",
+  "@declarationsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "returnsPlural": "{count, plural, one{{count} retour} other{{count} retours}}",
+  "@returnsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestsPlural": "{count, plural, one{{count} demande} other{{count} demandes}}",
+  "@requestsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "colleaguesHelpedPlural": "{count, plural, one{{count} collègue aidé} other{{count} collègues aidés}}",
+  "@colleaguesHelpedPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seeMoreCount": "Voir plus ({count} de plus)",
+  "@seeMoreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "collectedAmount": "Encaissé {amount}",
+  "@collectedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "onCreditAmountNoColon": "À crédit {amount}",
+  "@onCreditAmountNoColon": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "receivedQty": "Reçu {qty}",
+  "@receivedQty": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "givenQty": "Donné {qty}",
+  "@givenQty": {
+    "placeholders": {
+      "qty": {
+        "type": "String"
+      }
+    }
+  },
+  "onCreditRemaining": "À crédit : reste {amount}",
+  "@onCreditRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonColon": "Motif : {reason}",
+  "@reasonColon": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "loadFrom": "Chargement depuis {from}",
+  "@loadFrom": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      }
+    }
+  },
+  "returnTo": "Retour vers {to}",
+  "@returnTo": {
+    "placeholders": {
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "transferFrom": "Dépannage de {name}",
+  "@transferFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mySharePrefix": "Ma part : {summary}",
+  "@mySharePrefix": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "receivedFrom": "Reçu de {names}",
+  "@receivedFrom": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyFiltered": "{what} avec ces filtres sur la période.",
+  "@emptyFiltered": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyPeriod": "{what} sur la période.",
+  "@emptyPeriod": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "announcedReceived": "Annoncé {announced} · reçu {received}",
+  "@announcedReceived": {
+    "placeholders": {
+      "announced": {
+        "type": "String"
+      },
+      "received": {
+        "type": "String"
+      }
+    }
+  },
+  "noteColon": "Note : {note}",
+  "@noteColon": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmedOn": "Confirmé le {date} à {time}",
+  "@confirmedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "validatedByOn": "Validé par {name} le {date}",
+  "@validatedByOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "requestedHandedOver": "Demandé {requested} · remis {given}",
+  "@requestedHandedOver": {
+    "placeholders": {
+      "requested": {
+        "type": "String"
+      },
+      "given": {
+        "type": "String"
+      }
+    }
+  },
+  "noZoneWord": "Sans zone",
+  "outsideHisZone": "Hors de sa zone",
+  "outsideZoneMin": "Hors zone · {minutes} min",
+  "@outsideZoneMin": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "outsideZoneHm": "Hors zone · {hours} h {minutes}",
+  "@outsideZoneHm": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "mapStyleStandard": "Standard",
+  "mapStyleSobre": "Sobre",
+  "mapStyleSombre": "Sombre",
+  "mapStyleHumanitaire": "Humanitaire",
+  "styleWord": "Style",
+  "showHeader": "Afficher",
+  "zonesWord": "Zones",
+  "zonesSubtitle": "Contours et noms des zones",
+  "agentNames": "Noms des agents",
+  "underEachPin": "Sous chaque pastille",
+  "alertsOnlyWord": "Alertes seulement",
+  "alertsOnlySub": "Hors zone, signal perdu, position simulée",
+  "styleOf": "Style {name}",
+  "@styleOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsWord": "Alertes",
+  "dayReport": "Bilan du jour",
+  "messageToTeam": "Message à l’équipe",
+  "zoneRequestsSemanticsNone": "Demandes de zone : aucune en attente",
+  "zoneRequestsSemantics": "Demandes de zone : {count} à valider",
+  "@zoneRequestsSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "zoneRequests": "Demandes de zone",
+  "noRequestWaiting": "Aucune demande en attente",
+  "toApproveCount": "{count} à valider",
+  "@toApproveCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toWatch": "À surveiller",
+  "allAlerts": "Toutes les alertes",
+  "notOnDutyYet": "Pas encore en journée",
+  "noAgentYet": "Aucun agent dans votre équipe pour le moment.",
+  "signalLost": "Signal perdu",
+  "simulatedPosition": "Position simulée",
+  "noPosition": "aucune position",
+  "callName": "Appeler {name}",
+  "@callName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "agentAssignedTo": "{name} est affecté(e) à {zone}. L’agent a été prévenu.",
+  "@agentAssignedTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
+  "onDutySince": "En journée depuis {time}",
+  "@onDutySince": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "signalLostMsg": "Aucune position récente : GPS coupé, application fermée ou réseau absent.",
+  "simulatedPositionMsg": "Le téléphone signale une position simulée (application de faux GPS).",
+  "outsideZoneMsg": "La dernière position est en dehors de sa zone.",
+  "lastPosition": "Dernière position",
+  "batteryWord": "Batterie",
+  "seeOnMap": "Voir sur la carte",
+  "changeZone": "Changer de zone",
+  "newZone": "Nouvelle zone",
+  "fullWord": "Complète",
+  "unlimitedWord": "Illimitée",
+  "placesLeftPlural": "{count, plural, one{{count} place} other{{count} places}}",
+  "@placesLeftPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onDutyCount": "{count} en journée",
+  "@onDutyCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertsPlural": "{count, plural, one{{count} alerte} other{{count} alertes}}",
+  "@alertsPlural": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seeWholeTeam": "Voir toute l’équipe",
+  "mapStyleOptions": "Style et options de la carte",
+  "agentsOnDuty": "Agents en journée",
+  "noAlertAllGood": "Aucune alerte : tout va bien.",
+  "noAgentOnDuty": "Aucun agent en journée pour le moment.",
+  "closeWord": "Fermer",
+  "hideRoute": "Masquer le trajet",
+  "dayRoute": "Itinéraire du jour",
+  "startWord": "Début",
+  "noneWord": "Aucune",
+  "distanceTravelled": "Distance parcourue",
+  "pointsRecorded": "Points enregistrés",
+  "agentWithAlert": "{name}, {alert}",
+  "@agentWithAlert": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "alert": {
+        "type": "String"
+      }
+    }
+  },
+  "zoomIn": "Zoomer",
+  "zoomOut": "Dézoomer",
+  "immobileWord": "Immobile",
+  "lowBattery": "Batterie faible",
+  "dayNotStartedAlert": "Journée pas démarrée",
+  "securityAlert": "Alerte sécurité",
+  "alertWord": "Alerte",
+  "batteryPercent": "Batterie {percent} %",
+  "@batteryPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "outsideZoneDist": "Hors zone · {dist}",
+  "@outsideZoneDist": {
+    "placeholders": {
+      "dist": {
+        "type": "String"
+      }
+    }
+  },
+  "notStartedShort": "Pas démarrée",
+  "noPositionReceived": "Aucune position reçue",
+  "lastPositionAtTime": "Dernière position à {time}",
+  "@lastPositionAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "webLeftSuffix": " · version web quittée ou écran éteint",
+  "withinRadiusSince": "Dans un rayon de {radius} m depuis {time}",
+  "@withinRadiusSince": {
+    "placeholders": {
+      "radius": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "batteryAt": "Batterie à {percent} %",
+  "@batteryAt": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "impossibleMove": "Déplacement impossible : {km} km en {seconds} s",
+  "@impossibleMove": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "fakeGpsApp": "Application de fausse position GPS",
+  "outsideZoneUpTo": "Hors de {zone}, jusqu’à {dist}",
+  "@outsideZoneUpTo": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      },
+      "dist": {
+        "type": "String"
+      }
+    }
+  },
+  "hisZoneWord": "sa zone",
+  "expectedStartAt": "Début attendu à {time}",
+  "@expectedStartAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "helpRequest": "Demande d’aide",
+  "positionUnavailable": "position indisponible",
+  "cancelledByAgent": "annulée par l’agent",
+  "closedQuote": "close : « {note} »",
+  "@closedQuote": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "reclosedWord": "Refermées",
+  "agentsToWatch": "{count, plural, one{{count} agent à surveiller} other{{count} agents à surveiller}}",
+  "@agentsToWatch": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "takenCareSuffix": " · {count} pris en charge",
+  "@takenCareSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastSevenDays": "Les 7 derniers jours",
+  "noOpenAlerts": "Aucune alerte en cours",
+  "noClosedAlerts": "Aucune alerte refermée",
+  "allGoodField": "Tout va bien sur le terrain.",
+  "nothingSevenDays": "Rien sur les 7 derniers jours.",
+  "sinceDuration": "Depuis {d}",
+  "@sinceDuration": {
+    "placeholders": {
+      "d": {
+        "type": "String"
+      }
+    }
+  },
+  "agentAlertsSemantics": "{name} : {chips}. Ouvrir le détail",
+  "@agentAlertsSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "chips": {
+        "type": "String"
+      }
+    }
+  },
+  "handlingBy": "{name} s’en occupe · {time}",
+  "@handlingBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "alertsTakenCare": "Alertes prises en charge",
+  "alertClosedInformed": "Alerte close : l’agent est informé",
+  "handlingSince": "{name} s’en occupe depuis {time}",
+  "@handlingSince": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "noteQuoteSuffix": " : « {note} »",
+  "@noteQuoteSuffix": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "whatYouDidOptional": "Ce que vous avez fait (facultatif)",
+  "ackNoteHint": "Ex. Appelé : en rendez-vous client",
+  "iHandleIt": "Je m’en occupe",
+  "seePosition": "Voir la position",
+  "closeAlertSafe": "Clore l’alerte (agent en sécurité)",
+  "prevDay": "Jour précédent",
+  "nextDay": "Jour suivant",
+  "notStartedYet": "Pas encore démarré",
+  "absentsWord": "Absents",
+  "daysWord": "Journées",
+  "noAgentInTeam": "Aucun agent dans votre équipe.",
+  "agentsOnOrLeft": "agents en journée ou partis",
+  "agentsWorked": "agents ont travaillé",
+  "timeWorked": "Temps travaillé",
+  "formsWord": "Formulaires",
+  "formsRejectedLabel": "{count, plural, one{Formulaires · {count} rejeté} other{Formulaires · {count} rejetés}}",
+  "@formsRejectedLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "zoneExits": "Sorties de zone",
+  "lateCount": "{count} en retard",
+  "@lateCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysNotClosed": "{count, plural, one{{count} journée non clôturée} other{{count} journées non clôturées}}",
+  "@daysNotClosed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noDay": "Pas de journée",
+  "inProgressLower": "en cours",
+  "formsCountShort": "{count, plural, one{{count} formulaire} other{{count} formulaires}}",
+  "@formsCountShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lateWord": "En retard",
+  "notClosedWord": "Non clôturée",
+  "zoneExitsCount": "{count, plural, one{{count} sortie de zone} other{{count} sorties de zone}}",
+  "@zoneExitsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursPercent": "{hours} · {percent} %",
+  "@hoursPercent": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "whatsappName": "WhatsApp {name}",
+  "@whatsappName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "messageSentTo": "{count, plural, one{Message envoyé à {count} agent} other{Message envoyé à {count} agents}}",
+  "@messageSentTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eachAgentNotified": "Chaque agent le reçoit en notification dans l’application.",
+  "messageWord": "Message",
+  "messageHint": "Ex. Réunion à 17 h au bureau du Plateau.",
+  "wholeTeamCount": "Toute l’équipe ({count})",
+  "@wholeTeamCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chooseWord": "Choisir",
+  "sendWord": "Envoyer",
+  "requestsTitle": "Demandes",
+  "zoneChoicesToApprove": "{count} choix de zone à valider",
+  "@zoneChoicesToApprove": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allUpToDate": "Tout est à jour.\nLes demandes de vos agents apparaîtront ici.",
+  "zoneApprovedFor": "Zone {zone} validée pour {agent}",
+  "@zoneApprovedFor": {
+    "placeholders": {
+      "zone": {
+        "type": "String"
+      },
+      "agent": {
+        "type": "String"
+      }
+    }
+  },
+  "requestRefused": "Demande refusée",
+  "expiredWord": "Expire",
+  "expiresInMin": "Expire dans {minutes} min",
+  "@expiresInMin": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "changeToward": "Changement vers",
+  "refuseWord": "Refuser",
+  "refuseRequest": "Refuser la demande",
+  "agentWillChooseOther": "{name} sera prévenu et choisira une autre zone.",
+  "@agentWillChooseOther": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonOptional": "Motif (facultatif)",
+  "dayXofY": "Jour {day} sur {total}",
+  "@dayXofY": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "noGainYet": "Aucun gain pour l’instant",
+  "estimateCaption": "Estimation · {period}",
+  "@estimateCaption": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "calculatedLive": "Calculée en direct à partir de votre activité",
+  "noPayGridYou": "Aucune grille de rémunération ne vous est encore attribuée. Rapprochez-vous de votre responsable.",
+  "periodDetail": "Détail de la période",
+  "estimatedTotal": "Total estimé",
+  "finalAmountNote": "Le montant définitif est fixé quand votre structure valide la paie, ajustements compris.",
+  "validatedPays": "Paies validées",
+  "paidOutsideApp": "Votre structure vous paie en dehors de l’application (Mobile Money, banque).",
+  "noValidatedPay": "Aucune paie validée pour l’instant",
+  "paidOn": "Payée le {date}",
+  "@paidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "validatedAwaitingPayment": "Validée, en attente de paiement",
+  "payOf": "Paie de {period}",
+  "@payOf": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "toPayWord": "À payer",
+  "calculatedGains": "Gains calculés",
+  "subtotal": "Sous-total",
+  "adjustments": "Ajustements",
+  "netToPay": "Net à payer",
+  "referenceWord": "Référence",
+  "teamCaption": "Équipe · {period}",
+  "@teamCaption": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "agentsLiveEstimate": "{count, plural, one{{count} agent · estimation en direct} other{{count} agents · estimation en direct}}",
+  "@agentsLiveEstimate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agentsNoGrid": "{count, plural, one{{count} agent n’a pas de grille de rémunération : signalez-le à l’administrateur.} other{{count} agents n’ont pas de grille de rémunération : signalez-le à l’administrateur.}}",
+  "@agentsNoGrid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "agentsWord": "Agents",
+  "currentPeriodEstimate": "Estimation de la période en cours, mise à jour en direct.",
+  "noAgentInTeamShort": "Aucun agent dans votre équipe",
+  "noGridWord": "Sans grille",
+  "estimatedDetail": "Détail estimé",
+  "payToApprove": "Paie de {run} · à valider",
+  "@payToApprove": {
+    "placeholders": {
+      "run": {
+        "type": "String"
+      }
+    }
+  },
+  "proposeBeforeValidation": "Proposez une prime ou une retenue avant la validation : l’administrateur décide, l’agent est prévenu.",
+  "proposalsPending": "{count, plural, one{{count} proposition en attente} other{{count} propositions en attente}}",
+  "@proposalsPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adjustedWord": "ajusté",
+  "proposeWord": "Proposer",
+  "proposalSentAdmin": "Proposition envoyée à l’administrateur",
+  "bonusWord": "Prime",
+  "deductionWord": "Retenue",
+  "amountWord": "Montant",
+  "reasonSeenByAgent": "Motif (vu par l’agent)",
+  "adjustmentReasonHint": "Ex. Meilleur résultat de l’équipe",
+  "proposeBonus": "Proposer la prime",
+  "proposeDeduction": "Proposer la retenue",
+  "alreadyProposed": "Déjà proposé",
+  "approvedWord": "Approuvé",
+  "refusedWord": "Refusé",
+  "faceIdFingerprint": "Face ID / empreinte",
+  "verificationCancelled": "Vérification annulée ou refusée.",
+  "appLocked": "Application verrouillée",
+  "unlockWith": "Déverrouiller avec {method}",
+  "@unlockWith": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "fingerprintWord": "empreinte",
+  "verificationFailed": "Vérification non aboutie : le déverrouillage n’est pas activé.",
+  "securityWord": "Sécurité",
+  "biometricFooter": "L’app demande {method} à son ouverture et après 2 minutes en arrière-plan. Le code du téléphone reste possible en secours.",
+  "@biometricFooter": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      }
+    }
+  },
+  "triggerSafetyAlertQ": "Déclencher une alerte sécurité ?",
+  "chiefNotifiedImmediately": "Votre chef et votre structure seront prévenus immédiatement, avec votre position.",
+  "alertVerb": "Alerter",
+  "safetyAlertInProgressOpen": "Alerte sécurité en cours. Ouvrir",
+  "alertWaitingNetwork": "Alerte en attente du réseau",
+  "safetyAlertInProgress": "Alerte sécurité en cours",
+  "notifiesChiefOrg": "Prévient votre chef et votre structure",
+  "holdMore": "Maintenez encore…",
+  "inDangerHold": "En danger ? Maintenez 2 secondes pour prévenir votre chef et votre structure.",
+  "sendingAlert": "Envoi de l’alerte…",
+  "noNetwork": "Pas de réseau",
+  "alertSent": "Alerte envoyée",
+  "noAlertInProgress": "Aucune alerte en cours",
+  "alertWillSendOnNetwork": "L’alerte partira dès le retour du réseau. Appelez directement si vous le pouvez.",
+  "chiefNotified": "Votre chef et votre structure sont prévenus.",
+  "positionAttached": "Votre position est jointe à l’alerte.",
+  "alertClosedOrCancelled": "Votre alerte a été close ou annulée.",
+  "handlingByName": "{name} s’en occupe",
+  "@handlingByName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sentAt": "Envoyée à {time}",
+  "@sentAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "positionSent": "Position transmise",
+  "positionUnavailableCap": "Position indisponible",
+  "accuracyMeters": "À {meters} m près",
+  "@accuracyMeters": {
+    "placeholders": {
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
+  "callLeadName": "Appeler {name} (mon chef)",
+  "@callLeadName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sendMyPosition": "Envoyer ma position actuelle",
+  "positionSentMsg": "Position envoyée",
+  "cancelAlertQ": "Annuler l’alerte ?",
+  "falseAlarmInfo": "Votre chef et votre structure seront informés qu’il s’agit d’une fausse alerte.",
+  "cancelAlert": "Annuler l’alerte",
+  "alertCancelled": "Alerte annulée",
+  "falseAlarmCancel": "Fausse alerte ? Annuler l’alerte",
+  "backWord": "Retour",
+  "goodResume": "Bonne reprise !",
+  "pinchToZoom": "Écartez deux doigts pour zoomer"
+}

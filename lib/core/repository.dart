@@ -41,6 +41,11 @@ class Repository {
     if (email != null) 'email': email,
   });
 
+  /// Langue de l'utilisateur ('fr'/'en') : aligne les notifications générées par le
+  /// serveur (alertes, missions…) sur la langue de l'application.
+  Future<Map<String, dynamic>> setLocale(String locale) =>
+      api.patch<Map<String, dynamic>>('/auth/me', {'locale': locale});
+
   /// Renvoie de nouveaux jetons : les autres appareils sont déconnectés, pas celui-ci.
   Future<Map<String, dynamic>> changePassword(String current, String next) =>
       api.patch<Map<String, dynamic>>('/auth/password', {

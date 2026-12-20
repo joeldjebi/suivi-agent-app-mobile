@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:suivi_agent/features/onboarding/onboarding_data.dart';
 import 'package:suivi_agent/features/onboarding/onboarding_screen.dart';
+import 'package:suivi_agent/l10n/app_localizations.dart';
 
 class _Source implements OnboardingSource {
   _Source(this.content);
@@ -85,6 +86,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: L.localizationsDelegates,
+          supportedLocales: L.supportedLocales,
           home: OnboardingScreen(
             content: OnboardingContent.defaults,
             onDone: () => done++,
@@ -119,6 +123,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: L.localizationsDelegates,
+          supportedLocales: L.supportedLocales,
           home: OnboardingScreen(
             content: OnboardingContent.defaults,
             onDone: () => done++,

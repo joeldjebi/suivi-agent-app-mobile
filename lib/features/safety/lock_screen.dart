@@ -7,6 +7,7 @@ import '../../core/app_lock.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 
 /// Masque l'app d'un écran de déverrouillage tant que Face ID / l'empreinte n'a pas été
@@ -37,7 +38,7 @@ class _LockScreen extends ConsumerStatefulWidget {
 }
 
 class _LockScreenState extends ConsumerState<_LockScreen> {
-  String _method = 'Face ID / empreinte';
+  String _method = '';
   bool _failed = false;
 
   @override
@@ -57,9 +58,11 @@ class _LockScreenState extends ConsumerState<_LockScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final branding = ref.watch(brandingProvider);
+    final method = _method.isEmpty ? l.faceIdFingerprint : _method;
     return Material(
       color: scheme.surface,
       child: SafeArea(
@@ -78,9 +81,7 @@ class _LockScreenState extends ConsumerState<_LockScreen> {
                 ),
                 const SizedBox(height: Space.xs),
                 Text(
-                  _failed
-                      ? 'Vérification annulée ou refusée.'
-                      : 'Application verrouillée',
+                  _failed ? l.verificationCancelled : l.appLocked,
                   textAlign: TextAlign.center,
                   style: text.bodyLarge?.copyWith(
                     color: scheme.onSurfaceVariant,
@@ -88,14 +89,14 @@ class _LockScreenState extends ConsumerState<_LockScreen> {
                 ),
                 const Spacer(),
                 PillButton(
-                  label: 'Déverrouiller avec $_method',
+                  label: l.unlockWith(method),
                   icon: Icons.fingerprint_rounded,
                   onPressed: _unlock,
                 ),
                 const SizedBox(height: Space.sm),
                 TextButton(
                   onPressed: () => ref.read(authProvider.notifier).logout(),
-                  child: const Text('Se déconnecter'),
+                  child: Text(l.logout),
                 ),
               ],
             ),
@@ -116,7 +117,7 @@ class BiometricSection extends ConsumerStatefulWidget {
 
 class _BiometricSectionState extends ConsumerState<BiometricSection> {
   bool? _available;
-  String _method = 'empreinte';
+  String _method = '';
 
   @override
   void initState() {
@@ -141,22 +142,19 @@ class _BiometricSectionState extends ConsumerState<BiometricSection> {
     if (!on) return lock.disable();
     final ok = await lock.enable();
     if (!ok && mounted) {
-      showMessage(
-        context,
-        'Vérification non aboutie : le déverrouillage n’est pas activé.',
-        error: true,
-      );
+      showMessage(context, L.of(context).verificationFailed, error: true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     if (_available != true) return const SizedBox.shrink();
+    final l = L.of(context);
     final enabled = ref.watch(appLockProvider.select((s) => s.enabled));
+    final method = _method.isEmpty ? l.fingerprintWord : _method;
     return GroupedList(
-      header: 'Sécurité',
-      footer:
-          'L’app demande $_method à son ouverture et après 2 minutes en arrière-plan. Le code du téléphone reste possible en secours.',
+      header: l.securityWord,
+      footer: l.biometricFooter(method),
       children: [
         ListRow(
           leading: const IconSquircle(
@@ -165,7 +163,7 @@ class _BiometricSectionState extends ConsumerState<BiometricSection> {
             size: 28,
             solid: true,
           ),
-          title: 'Déverrouiller avec $_method',
+          title: l.unlockWith(method),
           trailing: Switch.adaptive(value: enabled, onChanged: _toggle),
           onTap: () => _toggle(!enabled),
         ),

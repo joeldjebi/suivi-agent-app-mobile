@@ -8,6 +8,7 @@ import '../../core/format.dart';
 import '../../core/sync.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../missions/product_readings_input.dart' show UnitQuantityField;
 import '../outlets/outlets_controller.dart';
@@ -62,6 +63,7 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
   );
 
   Future<void> _submit(OrderCatalog catalog, String outletName) async {
+    final l = L.of(context);
     // Seulement les produits encore au catalogue de ce point de vente.
     final offered = {for (final p in catalog.products) p.product.id};
     final lines = {
@@ -69,16 +71,19 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
         if (e.value > 0 && offered.contains(e.key)) e.key: e.value,
     };
     if (lines.isEmpty) {
-      setState(() => _error = 'Saisissez la quantité d’au moins un produit.');
+      setState(() => _error = l.atLeastOneQty);
       return;
     }
     final total = _total(catalog);
     final ok = await confirmSheet(
       context,
-      title: 'Valider la commande ?',
-      message:
-          '${lines.length} produit${lines.length > 1 ? 's' : ''} pour ${formatMoney(total, catalog.currency)} chez $outletName.',
-      confirmLabel: 'Valider',
+      title: l.validateOrderQ,
+      message: l.orderConfirmMsg(
+        lines.length,
+        formatMoney(total, catalog.currency),
+        outletName,
+      ),
+      confirmLabel: l.validateWord,
     );
     if (!ok || !mounted) return;
     tapFeedback();
@@ -90,20 +95,17 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
       final (outcome, order) = await sendOrder(
         ref,
         outletId: widget.outletId,
-        outletName: outletName,
+        queueLabel: '${l.orderNoun} · $outletName',
         quantities: lines,
         note: _note.text.trim(),
       );
       if (!mounted) return;
       if (outcome == SubmitOutcome.queued || order == null) {
         context.pop();
-        showMessage(
-          context,
-          'Commande enregistrée sur le téléphone : elle sera envoyée au retour du réseau.',
-        );
+        showMessage(context, l.orderSavedQueued);
       } else {
         context.pushReplacement('/orders/${order.id}');
-        showMessage(context, 'Commande ${order.reference} enregistrée.');
+        showMessage(context, l.orderSavedRef(order.reference));
       }
     } catch (error) {
       final e = ApiException.from(error);
@@ -116,6 +118,7 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final catalog = ref.watch(orderCatalogProvider(widget.outletId));
@@ -145,7 +148,7 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(outlet?.name ?? 'Commande')),
+      appBar: AppBar(title: Text(outlet?.name ?? l.orderNoun)),
       body: switch (catalog) {
         AsyncError(:final error) when c == null => Padding(
           padding: const EdgeInsets.all(Space.page),
@@ -161,8 +164,8 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
             icon: Icons.sell_outlined,
             tone: Tone.info,
             message: c.priceList == null
-                ? 'Aucun type de client n’est défini : demandez à votre administrateur de fixer les prix.'
-                : 'Aucun produit n’a de prix pour le type « ${c.priceList} ». Demandez à votre administrateur de les fixer.',
+                ? l.noPriceListDefined
+                : l.noPriceForType(c.priceList!),
           ),
         ),
         _ => ListView(
@@ -185,8 +188,7 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
               InfoBanner(
                 icon: Icons.replay_rounded,
                 tone: Tone.info,
-                message:
-                    'Reprise de ${o.order.reference} : vérifiez les quantités. Les prix sont ceux du jour.',
+                message: l.reorderIntro(o.order.reference),
               ),
               const SizedBox(height: Space.sm),
             ],
@@ -194,22 +196,21 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
               InfoBanner(
                 icon: Icons.info_outline_rounded,
                 tone: Tone.warning,
-                message:
-                    'Plus proposé${gone.length > 1 ? 's' : ''} à ce point de vente, retiré${gone.length > 1 ? 's' : ''} : ${gone.join(', ')}.',
+                message: l.orderGoneRemoved(gone.length, gone.join(', ')),
               ),
               const SizedBox(height: Space.sm),
             ],
             Text(
-              'Tarif ${c.priceList} · saisissez les quantités commandées.',
+              l.priceListPrompt(c.priceList ?? ''),
               style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
             if (c.products.length > 6) ...[
               const SizedBox(height: Space.sm),
               TextField(
                 controller: _search,
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search_rounded),
-                  hintText: 'Chercher un produit',
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintText: l.searchProduct,
                   isDense: true,
                 ),
                 onChanged: (_) => setState(() {}),
@@ -239,9 +240,9 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
               maxLines: 2,
               maxLength: 500,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Note (facultatif)',
-                hintText: 'Ex. : livrer avant midi',
+              decoration: InputDecoration(
+                labelText: l.noteFieldLabel,
+                hintText: l.orderNoteHint,
               ),
             ),
           ],
@@ -260,13 +261,13 @@ class _OrderEditorScreenState extends ConsumerState<OrderEditorScreen> {
                 ),
                 child: PillButton(
                   label: count == 0
-                      ? 'Valider la commande'
-                      : 'Valider · ${formatMoney(_total(c), c.currency)}',
+                      ? l.validateOrder
+                      : l.validateMoney(formatMoney(_total(c), c.currency)),
                   icon: Icons.shopping_cart_checkout_rounded,
                   loading: _saving,
                   onPressed: _saving
                       ? null
-                      : () => _submit(c, outlet?.name ?? 'ce point de vente'),
+                      : () => _submit(c, outlet?.name ?? l.thisOutlet),
                 ),
               ),
             ),

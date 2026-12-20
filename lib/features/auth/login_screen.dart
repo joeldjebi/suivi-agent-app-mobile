@@ -6,6 +6,7 @@ import '../../core/phone_format.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../../widgets/install_app.dart';
 
@@ -52,6 +53,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final auth = ref.watch(authProvider);
@@ -92,10 +94,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: Space.xxl),
-                      Text('Connexion', style: text.headlineMedium),
+                      Text(l.signInTitle, style: text.headlineMedium),
                       const SizedBox(height: Space.xs),
                       Text(
-                        'Avec le numéro de téléphone et le mot de passe fournis par votre structure.',
+                        l.signInSubtitle,
                         style: text.bodyMedium?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -108,7 +110,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: Space.lg),
                       ],
-                      Text('Numéro de téléphone', style: text.labelLarge),
+                      Text(l.phoneNumberLabel, style: text.labelLarge),
                       const SizedBox(height: Space.sm),
                       TextFormField(
                         controller: _phone,
@@ -128,11 +130,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                         ),
                         validator: (v) => v == null || !isPlausiblePhone(v)
-                            ? 'Saisissez votre numéro de téléphone'
+                            ? l.enterYourPhone
                             : null,
                       ),
                       const SizedBox(height: Space.lg),
-                      Text('Mot de passe', style: text.labelLarge),
+                      Text(l.passwordLabel, style: text.labelLarge),
                       const SizedBox(height: Space.sm),
                       TextFormField(
                         controller: _password,
@@ -146,9 +148,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             size: 20,
                           ),
                           suffixIcon: IconButton(
-                            tooltip: _obscure
-                                ? 'Afficher le mot de passe'
-                                : 'Masquer le mot de passe',
+                            tooltip: _obscure ? l.showPassword : l.hidePassword,
                             icon: Icon(
                               _obscure
                                   ? Icons.visibility_outlined
@@ -160,7 +160,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           ),
                         ),
                         validator: (v) => v == null || v.isEmpty
-                            ? 'Saisissez votre mot de passe'
+                            ? l.enterYourPassword
                             : null,
                       ),
                       if (_error != null) ...[
@@ -173,13 +173,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ],
                       const SizedBox(height: Space.xxl),
                       PillButton(
-                        label: 'Se connecter',
+                        label: l.signInButton,
                         loading: _loading,
                         onPressed: _submit,
                       ),
                       const SizedBox(height: Space.lg),
                       Text(
-                        'Mot de passe oublié ou pas encore de compte ? Votre structure crée et réinitialise les accès.',
+                        l.forgotPasswordNote,
                         textAlign: TextAlign.center,
                         style: text.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,

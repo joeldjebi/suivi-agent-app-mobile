@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../design/components.dart';
+import '../../l10n/app_localizations.dart';
 import '../team/team_controller.dart';
 import 'live_updates.dart';
 import 'push_handler.dart';
@@ -73,6 +74,19 @@ const leaderTabs = [
   ),
 ];
 
+/// Libellé affiché de l'onglet (le champ `label` sert d'identifiant interne : badge, routage).
+String _navLabel(L l, String id) => switch (id) {
+  'Points de vente' => l.navOutlets,
+  'Camion' => l.navVan,
+  'Journée' => l.navDay,
+  'Missions' => l.navMissions,
+  'Profil' => l.navProfile,
+  'Équipe' => l.navTeam,
+  'Carte' => l.navMap,
+  'Demandes' => l.navRequests,
+  _ => id,
+};
+
 class AppShell extends ConsumerWidget {
   const AppShell({
     super.key,
@@ -103,7 +117,7 @@ class AppShell extends ConsumerWidget {
             items: [
               for (final tab in tabs)
                 NavItem(
-                  label: tab.label,
+                  label: _navLabel(L.of(context), tab.label),
                   icon: tab.icon,
                   selectedIcon: tab.selectedIcon,
                   // Sans onglet « Demandes », leur nombre s'affiche sur « Équipe ».

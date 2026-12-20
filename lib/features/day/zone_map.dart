@@ -12,6 +12,7 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../team/map_options.dart';
 import '../team/team_map_screen.dart'
@@ -189,6 +190,7 @@ class OutsideZoneBanner extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final guard = ref.watch(zoneGuardProvider);
     final since = guard.outsideSince;
     final zone = guard.zone;
@@ -198,14 +200,14 @@ class OutsideZoneBanner extends ConsumerWidget {
       icon: Icons.wrong_location_rounded,
       tone: Tone.danger,
       message:
-          'Hors de ${zone.name} depuis ${_since(since)}'
-          '${distance == null ? '' : ', à ${formatMeters(distance)}'}. '
-          '${guard.leadWarned ? 'Votre responsable a été prévenu.' : 'Votre responsable sera prévenu au-delà de ${guard.alertMinutes} min.'}',
+          '${l.outsideZoneSince(zone.name, _since(since))}'
+          '${distance == null ? '' : l.outsideZoneDistance(formatMeters(distance))}. '
+          '${guard.leadWarned ? l.leadWarnedYes : l.leadWarnedNo(guard.alertMinutes)}',
       action: overMap
           ? null
           : TextButton(
               onPressed: () => context.push('/day/zone'),
-              child: const Text('Voir'),
+              child: Text(l.see),
             ),
     );
     if (overMap) {
@@ -259,6 +261,7 @@ class _ZoneCardState extends ConsumerState<ZoneCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final guard = ref.watch(zoneGuardProvider);
     final zone = guard.zone;
     if (zone == null || zone.area.isEmpty) return const SizedBox.shrink();
@@ -266,26 +269,26 @@ class _ZoneCardState extends ConsumerState<ZoneCard> {
     final scheme = Theme.of(context).colorScheme;
     final (String label, Tone tone, IconData icon) = guard.position == null
         ? (
-            'Position en attente',
+            l.positionWaiting,
             Tone.neutral,
             Icons.location_searching_rounded,
           )
         : guard.isOutside
         ? (
-            'Hors zone depuis ${_since(guard.outsideSince!)}',
+            l.outsideSince(_since(guard.outsideSince!)),
             Tone.danger,
             Icons.wrong_location_rounded,
           )
-        : ('Dans votre zone', Tone.success, Icons.where_to_vote_rounded);
+        : (l.inYourZone, Tone.success, Icons.where_to_vote_rounded);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader('Ma zone'),
+        SectionHeader(l.myZone),
         SurfaceCard(
           padding: EdgeInsets.zero,
           onTap: () => context.push('/day/zone'),
-          semanticLabel: 'Ma zone, ${zone.name} : $label. Ouvrir la carte',
+          semanticLabel: l.zoneCardSemantics(zone.name, label),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -369,12 +372,13 @@ class _MyZoneScreenState extends ConsumerState<MyZoneScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final guard = ref.watch(zoneGuardProvider);
     final zone = guard.zone;
     return Scaffold(
-      appBar: AppBar(title: Text(zone?.name ?? 'Ma zone')),
+      appBar: AppBar(title: Text(zone?.name ?? l.myZone)),
       body: zone == null || zone.area.isEmpty
-          ? const Center(child: Text('Aucune zone pour aujourd’hui'))
+          ? Center(child: Text(l.noZoneToday))
           : Stack(
               children: [
                 ZoneMap(
@@ -399,7 +403,7 @@ class _MyZoneScreenState extends ConsumerState<MyZoneScreen> {
                     children: [
                       MapRoundButton(
                         icon: Icons.my_location_rounded,
-                        label: 'Recentrer',
+                        label: l.recenter,
                         onTap: () => _map.fitCamera(
                           ZoneMap.fitFor(zone, guard.position, padding: 64),
                         ),
@@ -409,7 +413,7 @@ class _MyZoneScreenState extends ConsumerState<MyZoneScreen> {
                       const SizedBox(height: Space.sm),
                       MapRoundButton(
                         icon: Icons.layers_outlined,
-                        label: 'Style de la carte',
+                        label: l.mapStyle,
                         onTap: () => showMapOptions(context, layers: false),
                       ),
                     ],

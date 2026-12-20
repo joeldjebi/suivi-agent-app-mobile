@@ -7,6 +7,7 @@ import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import '../../widgets/user_avatar.dart';
 
@@ -95,6 +96,7 @@ class _HeroAmount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final now = DateTime.now();
@@ -138,7 +140,7 @@ class _HeroAmount extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Jour $day sur ${period.days}',
+                  l.dayXofY(day, period.days),
                   style: text.bodySmall?.medium,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -219,6 +221,7 @@ class _TotalRow extends StatelessWidget {
 
 /// Détail des éléments, ou une note quand rien n'est encore acquis.
 List<Widget> _itemsSection({
+  required L l,
   required String header,
   required List<PayItem> items,
   required int total,
@@ -232,8 +235,7 @@ List<Widget> _itemsSection({
     indent: Space.lg,
     children: [
       for (final item in items) _ItemRow(item, currency: currency),
-      if (items.isEmpty)
-        const ListRow(title: 'Aucun gain pour l’instant', chevron: false),
+      if (items.isEmpty) ListRow(title: l.noGainYet, chevron: false),
       _TotalRow(label: totalLabel, amount: total, currency: currency),
     ],
   ),
@@ -247,10 +249,11 @@ class EarningsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final pay = ref.watch(myPayProvider);
     final scheme = Theme.of(context).colorScheme;
     return _PayScaffold<MyPay>(
-      title: 'Mes gains',
+      title: l.myEarnings,
       value: pay,
       onRefresh: () => ref.refresh(myPayProvider.future),
       builder: (data) {
@@ -259,38 +262,36 @@ class EarningsScreen extends ConsumerWidget {
         final noGrid = estimate == null || estimate.gridName == null;
         return [
           _HeroAmount(
-            caption: 'Estimation · ${current.period.label}',
+            caption: l.estimateCaption(current.period.label),
             amount: estimate?.gross ?? 0,
             currency: current.currency,
             period: current.period,
-            note: 'Calculée en direct à partir de votre activité',
+            note: l.calculatedLive,
           ),
           if (noGrid) ...[
             const SizedBox(height: Space.lg),
-            const InfoBanner(
+            InfoBanner(
               icon: Icons.info_outline_rounded,
-              message:
-                  'Aucune grille de rémunération ne vous est encore attribuée. Rapprochez-vous de votre responsable.',
+              message: l.noPayGridYou,
               tone: Tone.info,
             ),
           ] else
             ..._itemsSection(
-              header: 'Détail de la période',
+              l: l,
+              header: l.periodDetail,
               items: estimate.items,
               total: estimate.gross,
               currency: current.currency,
-              totalLabel: 'Total estimé',
-              footer:
-                  'Le montant définitif est fixé quand votre structure valide la paie, ajustements compris.',
+              totalLabel: l.estimatedTotal,
+              footer: l.finalAmountNote,
             ),
           GroupedList(
-            header: 'Paies validées',
-            footer:
-                'Votre structure vous paie en dehors de l’application (Mobile Money, banque).',
+            header: l.validatedPays,
+            footer: l.paidOutsideApp,
             children: [
               if (data.history.isEmpty)
-                const ListRow(
-                  title: 'Aucune paie validée pour l’instant',
+                ListRow(
+                  title: l.noValidatedPay,
                   chevron: false,
                 ),
               for (final receipt in data.history)
@@ -307,8 +308,8 @@ class EarningsScreen extends ConsumerWidget {
                   ),
                   title: _capitalize(receipt.period.label),
                   subtitle: receipt.isPaid
-                      ? 'Payée le ${formatShortDate(receipt.paidAt!)}'
-                      : 'Validée, en attente de paiement',
+                      ? l.paidOn(formatShortDate(receipt.paidAt!))
+                      : l.validatedAwaitingPayment,
                   trailing: Text(
                     formatMoney(receipt.total, current.currency),
                     style: Theme.of(context).textTheme.bodyMedium?.medium
@@ -340,6 +341,7 @@ Future<void> showReceipt(
   showDragHandle: true,
   backgroundColor: Theme.of(context).scaffoldBackgroundColor,
   builder: (context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return DraggableScrollableSheet(
@@ -359,12 +361,12 @@ Future<void> showReceipt(
             children: [
               Expanded(
                 child: Text(
-                  'Paie de ${receipt.period.label}',
+                  l.payOf(receipt.period.label),
                   style: text.headlineSmall,
                 ),
               ),
               StatusPill(
-                label: receipt.isPaid ? 'Payée' : 'À payer',
+                label: receipt.isPaid ? l.orderStatusPaid : l.toPayWord,
                 color: toneColor(
                   context,
                   receipt.isPaid ? Tone.success : Tone.warning,
@@ -378,15 +380,16 @@ Future<void> showReceipt(
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
           ..._itemsSection(
-            header: 'Gains calculés',
+            l: l,
+            header: l.calculatedGains,
             items: receipt.items,
             total: receipt.gross,
             currency: currency,
-            totalLabel: 'Sous-total',
+            totalLabel: l.subtotal,
           ),
           if (receipt.adjustmentDetails.isNotEmpty)
             GroupedList(
-              header: 'Ajustements',
+              header: l.adjustments,
               indent: Space.lg,
               children: [
                 for (final a in receipt.adjustmentDetails)
@@ -394,22 +397,22 @@ Future<void> showReceipt(
               ],
             ),
           GroupedList(
-            header: 'Paiement',
+            header: l.paymentNoun,
             indent: Space.lg,
             children: [
               _TotalRow(
-                label: 'Net à payer',
+                label: l.netToPay,
                 amount: receipt.total,
                 currency: currency,
               ),
               ListRow(
-                title: 'Statut',
+                title: l.statusLabel,
                 value: receipt.isPaid
-                    ? 'Payée le ${formatShortDate(receipt.paidAt!)}'
-                    : 'En attente',
+                    ? l.paidOn(formatShortDate(receipt.paidAt!))
+                    : l.pendingWord,
               ),
               if (receipt.paymentReference != null)
-                ListRow(title: 'Référence', value: receipt.paymentReference),
+                ListRow(title: l.referenceWord, value: receipt.paymentReference),
             ],
           ),
         ],
@@ -426,41 +429,39 @@ class TeamEarningsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final pay = ref.watch(teamPayProvider);
     final me = ref.watch(meProvider);
     return _PayScaffold<CurrentPay>(
-      title: 'Gains de l’équipe',
+      title: l.teamEarnings,
       value: pay,
       onRefresh: () => ref.refresh(teamPayProvider.future),
       builder: (data) {
-        final agents = data.lines.where((l) => l.userId != me.id).toList()
+        final agents = data.lines.where((x) => x.userId != me.id).toList()
           ..sort((a, b) => b.gross.compareTo(a.gross));
-        final total = agents.fold<int>(0, (s, l) => s + l.gross);
-        final withoutGrid = agents.where((l) => l.gridName == null).length;
+        final total = agents.fold<int>(0, (s, x) => s + x.gross);
+        final withoutGrid = agents.where((x) => x.gridName == null).length;
         return [
           _HeroAmount(
-            caption: 'Équipe · ${data.period.label}',
+            caption: l.teamCaption(data.period.label),
             amount: total,
             currency: data.currency,
             period: data.period,
-            note:
-                '${agents.length} agent${agents.length > 1 ? 's' : ''} · estimation en direct',
+            note: l.agentsLiveEstimate(agents.length),
           ),
           if (withoutGrid > 0) ...[
             const SizedBox(height: Space.lg),
             InfoBanner(
               icon: Icons.info_outline_rounded,
-              message:
-                  '$withoutGrid agent${withoutGrid > 1 ? 's n’ont' : ' n’a'} pas de grille de rémunération : signalez-le à l’administrateur.',
+              message: l.agentsNoGrid(withoutGrid),
               tone: Tone.warning,
             ),
           ],
           GroupedList(
-            header: 'Agents',
-            footer: 'Estimation de la période en cours, mise à jour en direct.',
+            header: l.agentsWord,
+            footer: l.currentPeriodEstimate,
             children: [
-              if (agents.isEmpty)
-                const ListRow(title: 'Aucun agent dans votre équipe'),
+              if (agents.isEmpty) ListRow(title: l.noAgentInTeamShort),
               for (final line in agents)
                 ListRow(
                   leading: UserAvatar(
@@ -470,7 +471,7 @@ class TeamEarningsScreen extends ConsumerWidget {
                     size: 32,
                   ),
                   title: line.fullName,
-                  subtitle: line.gridName ?? 'Sans grille',
+                  subtitle: line.gridName ?? l.noGridWord,
                   trailing: Text(
                     formatMoney(line.gross, data.currency),
                     style: Theme.of(context).textTheme.bodyMedium?.medium
@@ -501,6 +502,7 @@ Future<void> _showEstimate(
   showDragHandle: true,
   backgroundColor: Theme.of(context).scaffoldBackgroundColor,
   builder: (context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return SingleChildScrollView(
@@ -511,15 +513,16 @@ Future<void> _showEstimate(
           Text(line.fullName, style: text.headlineSmall),
           const SizedBox(height: 2),
           Text(
-            '${line.gridName ?? 'Sans grille'} · ${pay.period.label}',
+            '${line.gridName ?? l.noGridWord} · ${pay.period.label}',
             style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
           ..._itemsSection(
-            header: 'Détail estimé',
+            l: l,
+            header: l.estimatedDetail,
             items: line.items,
             total: line.gross,
             currency: pay.currency,
-            totalLabel: 'Total estimé',
+            totalLabel: l.estimatedTotal,
           ),
         ],
       ),
@@ -536,15 +539,15 @@ class _DraftRunSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final run = ref.watch(draftRunProvider).value;
     if (run == null) return const SizedBox.shrink();
     final text = Theme.of(context).textTheme;
-    final lines = run.lines.where((l) => l.userId != meId).toList();
+    final lines = run.lines.where((x) => x.userId != meId).toList();
     if (lines.isEmpty) return const SizedBox.shrink();
     return GroupedList(
-      header: 'Paie de ${run.label} · à valider',
-      footer:
-          'Proposez une prime ou une retenue avant la validation : l’administrateur décide, l’agent est prévenu.',
+      header: l.payToApprove(run.label),
+      footer: l.proposeBeforeValidation,
       children: [
         for (final line in lines)
           Builder(
@@ -565,12 +568,11 @@ class _DraftRunSection extends ConsumerWidget {
                 title: line.name,
                 subtitle: [
                   formatMoney(line.total, run.currency),
-                  if (pending > 0)
-                    '$pending proposition${pending > 1 ? 's' : ''} en attente',
-                  if (mine.any((a) => a.status == 'approved')) 'ajusté',
+                  if (pending > 0) l.proposalsPending(pending),
+                  if (mine.any((a) => a.status == 'approved')) l.adjustedWord,
                 ].join(' · '),
                 trailing: Text(
-                  'Proposer',
+                  l.proposeWord,
                   style: text.bodyMedium?.medium.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -638,6 +640,7 @@ class _AdjustmentSheetState extends ConsumerState<_AdjustmentSheet> {
       int.tryParse(_amount.text.replaceAll(RegExp(r'\D'), '')) ?? 0;
 
   Future<void> _send() async {
+    final l = L.of(context);
     setState(() => _sending = true);
     try {
       await ref
@@ -651,7 +654,7 @@ class _AdjustmentSheetState extends ConsumerState<_AdjustmentSheet> {
       ref.invalidate(draftRunProvider);
       if (!mounted) return;
       Navigator.pop(context);
-      showMessage(context, 'Proposition envoyée à l’administrateur');
+      showMessage(context, l.proposalSentAdmin);
     } catch (error) {
       final e = ApiException.from(error);
       if (mounted) showMessage(context, e.message, error: true);
@@ -662,6 +665,7 @@ class _AdjustmentSheetState extends ConsumerState<_AdjustmentSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final history = widget.run.adjustments
@@ -682,12 +686,12 @@ class _AdjustmentSheetState extends ConsumerState<_AdjustmentSheet> {
           children: [
             Text(widget.name, style: text.headlineSmall),
             Text(
-              'Paie de ${widget.run.label}',
+              l.payOf(widget.run.label),
               style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: Space.lg),
             AppSegmented<bool>(
-              segments: const {true: 'Prime', false: 'Retenue'},
+              segments: {true: l.bonusWord, false: l.deductionWord},
               selected: _bonus,
               onChanged: (v) => setState(() => _bonus = v),
             ),
@@ -705,7 +709,7 @@ class _AdjustmentSheetState extends ConsumerState<_AdjustmentSheet> {
                     autofocus: true,
                     onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
-                      labelText: 'Montant',
+                      labelText: l.amountWord,
                       suffixText: widget.run.currency == 'XOF'
                           ? 'FCFA'
                           : widget.run.currency,
@@ -719,9 +723,9 @@ class _AdjustmentSheetState extends ConsumerState<_AdjustmentSheet> {
                     textCapitalization: TextCapitalization.sentences,
                     maxLength: 300,
                     onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(
-                      labelText: 'Motif (vu par l’agent)',
-                      hintText: 'Ex. Meilleur résultat de l’équipe',
+                    decoration: InputDecoration(
+                      labelText: l.reasonSeenByAgent,
+                      hintText: l.adjustmentReasonHint,
                       border: InputBorder.none,
                       filled: false,
                       counterText: '',
@@ -732,22 +736,22 @@ class _AdjustmentSheetState extends ConsumerState<_AdjustmentSheet> {
             ),
             const SizedBox(height: Space.lg),
             PillButton(
-              label: _bonus ? 'Proposer la prime' : 'Proposer la retenue',
+              label: _bonus ? l.proposeBonus : l.proposeDeduction,
               loading: _sending,
               onPressed: ready && !_sending ? _send : null,
             ),
             if (history.isNotEmpty) ...[
               GroupedList(
-                header: 'Déjà proposé',
+                header: l.alreadyProposed,
                 indent: Space.lg,
                 children: [
                   for (final a in history)
                     ListRow(
                       title: a.reason,
                       subtitle: switch (a.status) {
-                        'approved' => 'Approuvé',
-                        'rejected' => 'Refusé',
-                        _ => 'En attente de l’administrateur',
+                        'approved' => l.approvedWord,
+                        'rejected' => l.refusedWord,
+                        _ => l.awaitingAdmin,
                       },
                       trailing: Text(
                         formatMoney(a.amount, widget.run.currency),

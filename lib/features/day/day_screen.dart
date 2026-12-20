@@ -16,6 +16,7 @@ import '../../core/tracking.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
 import '../../widgets/brand_header.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import 'day_controller.dart';
 import 'location_consent.dart';
@@ -70,9 +71,10 @@ class _DayScreenState extends ConsumerState<DayScreen>
       if (hiddenAt != null && mounted) {
         final gap = DateTime.now().difference(hiddenAt);
         if (gap >= const Duration(minutes: 2)) {
+          final l = L.of(context);
           showMessage(
             context,
-            'Suivi interrompu pendant ${formatDuration(gap)} (page quittée ou écran éteint). Il a repris.',
+            l.trackingInterrupted(formatDuration(gap)),
           );
         }
       }
@@ -93,6 +95,7 @@ class _DayScreenState extends ConsumerState<DayScreen>
   }
 
   Future<void> _start() async {
+    final l = L.of(context);
     final me = ref.read(meProvider);
     final ok = await ensureLocationConsent(
       context,
@@ -104,7 +107,7 @@ class _DayScreenState extends ConsumerState<DayScreen>
       if (mounted) {
         showMessage(
           context,
-          'L’accès à la position est nécessaire pour démarrer la journée.',
+          l.startNeedLocation,
           error: true,
         );
       }
@@ -113,38 +116,37 @@ class _DayScreenState extends ConsumerState<DayScreen>
     final resuming = ref.read(dayProvider).value?.resumable != null;
     await _run(
       () => ref.read(dayProvider.notifier).act('start'),
-      success: resuming
-          ? 'Journée reprise : votre temps continue.'
-          : 'Journée démarrée. Bon courage !',
+      success: resuming ? l.dayResumed : l.dayStarted,
     );
   }
 
   Future<void> _end() async {
+    final l = L.of(context);
     final confirmed = await confirmSheet(
       context,
-      title: 'Terminer la journée ?',
-      message:
-          'Le partage de votre position s’arrête et votre place dans la zone est libérée.',
-      confirmLabel: 'Terminer ma journée',
+      title: l.endDayTitle,
+      message: l.endDayMessage,
+      confirmLabel: l.endDayConfirm,
       destructive: true,
     );
     if (confirmed) {
       await _run(
         () => ref.read(dayProvider.notifier).act('end'),
-        success: 'Journée terminée. Merci !',
+        success: l.dayEnded,
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final branding = ref.watch(brandingProvider);
     final me = ref.watch(meProvider);
     final day = ref.watch(dayProvider);
 
     return Scaffold(
       body: HeroScaffoldBody(
-        header: const BrandHeader(title: 'Ma journée'),
+        header: BrandHeader(title: l.myDay),
         onRefresh: () async {
           await ref.read(dayProvider.notifier).refresh();
           await ref.read(syncProvider).flush();
@@ -162,7 +164,7 @@ class _DayScreenState extends ConsumerState<DayScreen>
               message: ApiException.from(e).message,
               action: TextButton(
                 onPressed: () => ref.invalidate(dayProvider),
-                child: const Text('Réessayer'),
+                child: Text(l.retry),
               ),
             ),
             data: (s) => _DayContent(state: s, branding: branding, me: me),
@@ -183,11 +185,11 @@ class _DayScreenState extends ConsumerState<DayScreen>
               onStart: _start,
               onPause: () => _run(
                 () => ref.read(dayProvider.notifier).act('pause'),
-                success: 'Pause commencée',
+                success: l.pauseStarted,
               ),
               onResume: () => _run(
                 () => ref.read(dayProvider.notifier).act('resume'),
-                success: 'Bonne reprise !',
+                success: l.goodResume,
               ),
               onEnd: _end,
             )
@@ -287,6 +289,7 @@ class _StatusCardState extends State<_StatusCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     final day = widget.state.day;
@@ -296,19 +299,11 @@ class _StatusCardState extends State<_StatusCard> {
         day?.worked(now) ?? Duration(seconds: resumable?.workedSeconds ?? 0);
 
     final (String label, Color color) = switch (day?.status) {
-      DayStatus.active => (
-        'Journée en cours',
-        toneColor(context, Tone.success),
-      ),
-      DayStatus.paused => ('En pause', toneColor(context, Tone.warning)),
-      _ when resumable != null => (
-        'Journée interrompue',
-        scheme.onSurfaceVariant,
-      ),
+      DayStatus.active => (l.dayActive, toneColor(context, Tone.success)),
+      DayStatus.paused => (l.dayPaused, toneColor(context, Tone.warning)),
+      _ when resumable != null => (l.dayInterrupted, scheme.onSurfaceVariant),
       _ => (
-        widget.state.approved == null
-            ? 'Journée non démarrée'
-            : 'Prêt à démarrer',
+        widget.state.approved == null ? l.dayNotStarted : l.dayReadyToStart,
         scheme.onSurfaceVariant,
       ),
     };
@@ -373,8 +368,10 @@ class _StatusCardState extends State<_StatusCard> {
                 : CrossAxisAlignment.center,
             children: [
               Semantics(
-                label:
-                    'Temps travaillé : ${formatShortDuration(worked)} sur ${formatWorkday(widget.target.inMinutes)}',
+                label: l.workedSemantics(
+                  formatShortDuration(worked),
+                  formatWorkday(widget.target.inMinutes),
+                ),
                 excludeSemantics: true,
                 child: Center(
                   widthFactor: 1,
@@ -396,7 +393,7 @@ class _StatusCardState extends State<_StatusCard> {
                           ),
                         ),
                         Text(
-                          'sur ${formatWorkday(widget.target.inMinutes)}',
+                          l.ofTarget(formatWorkday(widget.target.inMinutes)),
                           style: text.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
@@ -416,7 +413,7 @@ class _StatusCardState extends State<_StatusCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Déjà travaillé aujourd’hui',
+                            l.alreadyWorkedToday,
                             style: text.bodySmall?.copyWith(
                               color: scheme.onSurfaceVariant,
                             ),
@@ -428,8 +425,8 @@ class _StatusCardState extends State<_StatusCard> {
                           const SizedBox(height: Space.sm),
                           Text(
                             widget.state.approved == null
-                                ? 'Terminée à ${formatTime(resumable.endedAt)}. Choisissez votre zone pour la reprendre.'
-                                : 'Terminée à ${formatTime(resumable.endedAt)}. La coupure ne compte pas.',
+                                ? l.endedAtResumeZone(formatTime(resumable.endedAt))
+                                : l.endedAtNoCount(formatTime(resumable.endedAt)),
                             style: text.bodyMedium?.copyWith(
                               color: scheme.onSurfaceVariant,
                             ),
@@ -441,20 +438,20 @@ class _StatusCardState extends State<_StatusCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Objectif du jour',
+                            l.dayObjective,
                             style: text.bodySmall?.copyWith(
                               color: scheme.onSurfaceVariant,
                             ),
                           ),
                           Text(
-                            '${formatWorkday(widget.target.inMinutes)} de terrain',
+                            l.fieldTime(formatWorkday(widget.target.inMinutes)),
                             style: text.titleLarge,
                           ),
                           const SizedBox(height: Space.sm),
                           Text(
                             widget.state.approved == null
-                                ? 'Choisissez votre zone pour commencer.'
-                                : 'Démarrez en arrivant dans votre zone.',
+                                ? l.chooseZoneToStart
+                                : l.startWhenInZone,
                             style: text.bodyMedium?.copyWith(
                               color: scheme.onSurfaceVariant,
                             ),
@@ -465,17 +462,17 @@ class _StatusCardState extends State<_StatusCard> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           _Metric(
-                            label: 'Début',
+                            label: l.metricStart,
                             value: formatTime(day.startedAt),
                           ),
                           const SizedBox(height: Space.md),
                           _Metric(
-                            label: 'Pauses',
+                            label: l.metricPauses,
                             value: formatShortDuration(paused),
                           ),
                           const SizedBox(height: Space.md),
                           _Metric(
-                            label: 'Restant',
+                            label: l.metricRemaining,
                             value: formatShortDuration(widget.target - worked),
                           ),
                         ],
@@ -524,6 +521,7 @@ class _LiveRows extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final tracker = ref.watch(trackerProvider);
     final sync = ref.watch(syncProvider);
     final pending = ref.watch(pendingCountProvider).value ?? 0;
@@ -535,24 +533,24 @@ class _LiveRows extends ConsumerWidget {
       IconData gpsIcon,
     ) = !tracker.isTracking
         ? (
-            'Position non partagée',
-            'En pause',
+            l.gpsOffTitle,
+            l.dayPaused,
             Tone.neutral,
             Icons.location_disabled_rounded,
           )
         : tracker.error != null
-        ? ('GPS indisponible', 'À vérifier', Tone.danger, Icons.gps_off_rounded)
+        ? (l.gpsUnavailable, l.toCheck, Tone.danger, Icons.gps_off_rounded)
         : tracker.mode == PowerMode.saver
         ? (
-            'Économie de batterie',
-            'Suivi allégé · ${((tracker.battery ?? 0) * 100).round()} %',
+            l.batterySaver,
+            l.trackingLight(((tracker.battery ?? 0) * 100).round()),
             Tone.warning,
             Icons.battery_saver_rounded,
           )
         : (
-            'Position partagée',
+            l.positionShared,
             tracker.lastFixAt == null
-                ? 'Recherche…'
+                ? l.searching
                 : formatAgo(tracker.lastFixAt!),
             Tone.success,
             Icons.near_me_rounded,
@@ -564,30 +562,30 @@ class _LiveRows extends ConsumerWidget {
       IconData syncIcon,
     ) = !sync.online
         ? (
-            'Hors connexion',
-            pending > 0 ? '$pending en attente' : 'Données gardées',
+            l.offline,
+            pending > 0 ? l.pendingWaiting(pending) : l.dataKept,
             Tone.warning,
             Icons.cloud_off_rounded,
           )
         : pending > 0
         ? (
-            'Envoi en cours',
-            '$pending en attente',
+            l.sending,
+            l.pendingWaiting(pending),
             Tone.info,
             Icons.cloud_upload_rounded,
           )
         : (
-            'Données envoyées',
-            sync.lastSyncAt == null ? 'À jour' : formatAgo(sync.lastSyncAt!),
+            l.dataSent,
+            sync.lastSyncAt == null ? l.upToDate : formatAgo(sync.lastSyncAt!),
             Tone.success,
             Icons.cloud_done_rounded,
           );
 
     return GroupedList(
-      header: 'Suivi',
+      header: l.trackingHeader,
       // Navigateur : pas de suivi écran éteint.
       footer: AppPlatform.isWeb && tracker.isTracking
-          ? 'Version web : gardez cette page ouverte et l’écran allumé pendant votre journée. Pour le suivi écran éteint, utilisez l’app mobile.'
+          ? l.webTrackingFooter
           : null,
       children: [
         ListRow(
@@ -628,6 +626,7 @@ class _ZoneGroup extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final scheme = Theme.of(context).colorScheme;
     final pending = state.pending;
     final approved = state.approved;
@@ -638,12 +637,12 @@ class _ZoneGroup extends ConsumerWidget {
         pending == null;
 
     return GroupedList(
-      header: 'Zone du jour',
+      header: l.zoneOfDay,
       footer: pending == null
           ? null
           : pending.isChange && approved != null
-          ? 'Vous gardez ${zoneName(approved.zoneId) ?? 'votre zone'} en attendant la réponse de votre responsable.'
-          : 'Votre responsable a été prévenu. La décision s’affichera ici.',
+          ? l.keepZonePending(zoneName(approved.zoneId) ?? l.yourZone)
+          : l.managerNotifiedDecision,
       children: [
         ListRow(
           leading: IconSquircle(
@@ -655,17 +654,17 @@ class _ZoneGroup extends ConsumerWidget {
             solid: true,
           ),
           title: pending != null
-              ? (zoneName(pending.zoneId) ?? 'Zone demandée')
-              : (zoneName(approved?.zoneId) ?? 'Zone'),
-          subtitle: pending != null ? 'En attente de validation' : null,
-          value: canChange ? 'Changer' : null,
+              ? (zoneName(pending.zoneId) ?? l.zoneRequested)
+              : (zoneName(approved?.zoneId) ?? l.zoneWord),
+          subtitle: pending != null ? l.awaitingApproval : null,
+          value: canChange ? l.change : null,
           onTap: canChange
               ? () => showZonePicker(context, currentZoneId: approved.zoneId)
               : null,
         ),
         if (pending != null)
           ListRow(
-            title: 'Annuler la demande',
+            title: l.cancelRequest,
             titleColor: scheme.primary,
             centered: true,
             onTap: () async {
@@ -710,6 +709,7 @@ class _MessageCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l = L.of(context);
     final dismissed = ref.watch(dismissedMessageProvider);
     // Attendre la lecture : un message fermé ne doit pas réapparaître un instant.
     if (!dismissed.hasValue || dismissed.value == message) {
@@ -735,13 +735,13 @@ class _MessageCard extends ConsumerWidget {
                 ),
               ),
               Text(
-                'Message',
+                l.messageLabel,
                 style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
               SizedBox.square(
                 dimension: 32,
                 child: IconButton(
-                  tooltip: 'Fermer le message',
+                  tooltip: l.closeMessage,
                   padding: EdgeInsets.zero,
                   iconSize: 18,
                   icon: Icon(
@@ -789,6 +789,7 @@ class _ActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final day = state.day;
 
     final Widget actions;
@@ -797,7 +798,7 @@ class _ActionBar extends StatelessWidget {
         children: [
           Expanded(
             child: PillButton(
-              label: 'Pause',
+              label: l.pause,
               icon: Icons.pause_rounded,
               style: PillStyle.outline,
               onPressed: busy ? null : onPause,
@@ -806,7 +807,7 @@ class _ActionBar extends StatelessWidget {
           const SizedBox(width: Space.md),
           Expanded(
             child: PillButton(
-              label: 'Terminer',
+              label: l.endLabel,
               icon: Icons.stop_rounded,
               loading: busy,
               onPressed: onEnd,
@@ -819,7 +820,7 @@ class _ActionBar extends StatelessWidget {
         children: [
           Expanded(
             child: PillButton(
-              label: 'Reprendre',
+              label: l.resumeLabel,
               icon: Icons.play_arrow_rounded,
               loading: busy,
               onPressed: onResume,
@@ -828,7 +829,7 @@ class _ActionBar extends StatelessWidget {
           const SizedBox(width: Space.md),
           Expanded(
             child: PillButton(
-              label: 'Terminer',
+              label: l.endLabel,
               style: PillStyle.outline,
               onPressed: busy ? null : onEnd,
             ),
@@ -836,14 +837,14 @@ class _ActionBar extends StatelessWidget {
         ],
       );
     } else if (state.pending != null && state.approved == null) {
-      actions = const PillButton(
-        label: 'Validation en attente',
+      actions = PillButton(
+        label: l.approvalPending,
         icon: Icons.hourglass_top_rounded,
         onPressed: null,
       );
     } else if (state.approved == null && zoneRequired) {
       actions = PillButton(
-        label: 'Choisir ma zone',
+        label: l.chooseMyZone,
         icon: Icons.place_rounded,
         loading: busy,
         onPressed: onChooseZone,
@@ -854,15 +855,15 @@ class _ActionBar extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Votre structure demande un suivi continu, même écran éteint : démarrez votre journée depuis l’app mobile PerformX.',
+            l.mobileOnlyNote,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: Space.sm),
-          const PillButton(
-            label: 'Journée à démarrer sur l’app mobile',
+          PillButton(
+            label: l.startOnMobile,
             icon: Icons.smartphone_rounded,
             onPressed: null,
           ),
@@ -870,9 +871,7 @@ class _ActionBar extends StatelessWidget {
       );
     } else {
       actions = PillButton(
-        label: state.resumable != null
-            ? 'Reprendre ma journée'
-            : 'Démarrer ma journée',
+        label: state.resumable != null ? l.resumeMyDay : l.startMyDay,
         icon: Icons.play_arrow_rounded,
         loading: busy,
         onPressed: onStart,

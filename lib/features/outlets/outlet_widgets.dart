@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../design/components.dart';
 import '../../design/lucide.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/photo_viewer.dart';
 import 'outlet_models.dart';
 import 'outlets_controller.dart';
@@ -31,7 +32,7 @@ class OutletStatusPill extends StatelessWidget {
         LucideIcon(status.icon, size: dense ? 13 : 15, color: status.color),
         const SizedBox(width: 4),
         Text(
-          status.label,
+          outletStatusLabel(status, L.of(context)),
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
             color: status.color,
             fontSize: dense ? 11 : null,
@@ -224,12 +225,13 @@ class RemotePhoto extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     final bytes = ref.watch(photoBytesProvider(id)).value;
     final image = bytes == null ? null : MemoryImage(Uint8List.fromList(bytes));
     return Semantics(
       container: true,
       button: image != null,
-      label: image != null ? '$label, ouvrir en grand' : label,
+      label: image != null ? '$label, ${l.openLarge}' : label,
       excludeSemantics: true,
       child: GestureDetector(
         // Photo pas encore chargée : un toucher relance le chargement.
@@ -264,12 +266,12 @@ class RemotePhoto extends ConsumerWidget {
                   Icon(
                     Icons.refresh_rounded,
                     color: scheme.onSurfaceVariant,
-                    semanticLabel: 'Photo non chargée, toucher pour réessayer',
+                    semanticLabel: l.photoNotLoaded,
                   ),
                   if (height >= 80) ...[
                     const SizedBox(height: 4),
                     Text(
-                      'Toucher pour réessayer',
+                      l.tapToRetry,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
@@ -331,7 +333,7 @@ class OverduePill extends StatelessWidget {
         ),
         const SizedBox(width: 4),
         Text(
-          'En retard',
+          L.of(context).overdue,
           style: Theme.of(context).textTheme.labelMedium?.copyWith(
             color: OutletPin.overdueColor,
             fontSize: dense ? 11 : null,
@@ -389,6 +391,7 @@ class FicheSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
+    final l = L.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -401,7 +404,7 @@ class FicheSection extends StatelessWidget {
         if (rows.isEmpty)
           SurfaceCard(
             child: Text(
-              empty ?? 'Rien pour le moment.',
+              empty ?? l.nothingYet,
               style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
           )
@@ -428,7 +431,7 @@ class FicheSection extends StatelessWidget {
                         children: [
                           Flexible(
                             child: Text(
-                              seeAllLabel ?? 'Voir tout',
+                              seeAllLabel ?? l.seeAll,
                               overflow: TextOverflow.ellipsis,
                               style: text.titleSmall?.copyWith(
                                 color: scheme.primary,

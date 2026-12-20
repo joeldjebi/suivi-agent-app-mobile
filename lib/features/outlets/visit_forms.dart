@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/api_client.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 
 /// Formulaire proposé pour visiter un point de vente sans mission (module Points de vente).
@@ -90,19 +91,16 @@ Future<void> startVisit(
     return;
   }
   if (!context.mounted) return;
+  final l = L.of(context);
   if (forms.isEmpty) {
-    showMessage(
-      context,
-      'Aucun formulaire de visite n’est encore proposé. Demandez à votre administrateur de les choisir (site web : Points de vente → ⋯ → Formulaires de visite).',
-      error: true,
-    );
+    showMessage(context, l.noVisitFormYet, error: true);
     return;
   }
   var form = forms.first;
   if (forms.length > 1) {
     final picked = await pickOption<VisitForm?>(
       context,
-      title: 'Quel formulaire remplir ?',
+      title: l.whichFormToFill,
       selected: null,
       options: {for (final f in forms) f: f.name},
     );

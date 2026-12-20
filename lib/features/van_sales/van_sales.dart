@@ -10,20 +10,27 @@ import '../../core/database.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../core/sync.dart';
+import '../../l10n/app_localizations.dart';
 import '../orders/orders.dart';
 import '../outlets/outlets_controller.dart';
 
 /// Moyens de paiement d'une vente ou d'un paiement.
 enum PaymentMethod {
-  cash('cash', 'Espèces'),
-  mobileMoney('mobile_money', 'Mobile money'),
-  bank('bank', 'Virement');
+  cash('cash'),
+  mobileMoney('mobile_money'),
+  bank('bank');
 
-  const PaymentMethod(this.code, this.label);
+  const PaymentMethod(this.code);
 
   final String code;
-  final String label;
 }
+
+/// Libellé traduit d'un moyen de paiement.
+String paymentMethodLabel(PaymentMethod m, L l) => switch (m) {
+  PaymentMethod.cash => l.paymentCash,
+  PaymentMethod.mobileMoney => l.paymentMobileMoney,
+  PaymentMethod.bank => l.paymentBank,
+};
 
 /// Camion confié à l'agent.
 class Van {
@@ -399,7 +406,7 @@ Future<(SubmitOutcome, Map<String, dynamic>?)> _queue(
 Future<(SubmitOutcome, OrderItem?)> sendSale(
   WidgetRef ref, {
   required String outletId,
-  required String outletName,
+  required String queueLabel,
   required Map<String, num> quantities,
   required num total,
   required num paidAmount,
@@ -417,7 +424,7 @@ Future<(SubmitOutcome, OrderItem?)> sendSale(
     ref,
     kind: 'sale',
     outletId: outletId,
-    name: 'Vente · $outletName',
+    name: queueLabel,
     body: {
       'outletId': outletId,
       'lines': [
@@ -443,14 +450,14 @@ Future<(SubmitOutcome, OrderItem?)> sendSale(
 Future<SubmitOutcome> sendPayment(
   WidgetRef ref, {
   required String outletId,
-  required String outletName,
+  required String queueLabel,
   required num amount,
   required PaymentMethod method,
 }) async => (await _queue(
   ref,
   kind: 'payment',
   outletId: outletId,
-  name: 'Paiement · $outletName',
+  name: queueLabel,
   body: {
     'outletId': outletId,
     'amount': amount,
@@ -464,10 +471,11 @@ Future<SubmitOutcome> sendLoss(
   WidgetRef ref, {
   required Map<String, num> quantities,
   required String reason,
+  required String queueLabel,
 }) async => (await _queue(
   ref,
   kind: 'loss',
-  name: 'Casse ou perte',
+  name: queueLabel,
   body: {
     'lines': [
       for (final e in quantities.entries)
@@ -483,11 +491,12 @@ Future<SubmitOutcome> sendUnload(
   WidgetRef ref, {
   required String depotId,
   required Map<String, num> quantities,
+  required String queueLabel,
   String? note,
 }) async => (await _queue(
   ref,
   kind: 'unload',
-  name: 'Retour au dépôt',
+  name: queueLabel,
   body: {
     'depotId': depotId,
     'lines': [
@@ -503,11 +512,12 @@ Future<SubmitOutcome> confirmLoad(
   WidgetRef ref, {
   required PendingMovement movement,
   required Map<String, num> received,
+  required String queueLabel,
   String? note,
 }) async => (await _queue(
   ref,
   kind: 'load_confirm',
-  name: 'Réception du chargement',
+  name: queueLabel,
   body: {
     'movementId': movement.id,
     'lines': [
@@ -548,14 +558,10 @@ Future<void> shareReceipt(
   WidgetRef ref, {
   required String orderId,
   required String reference,
-  required String outletName,
+  required String shareText,
 }) async {
   final bytes = await ref.read(repositoryProvider).receiptPdf(orderId);
   await ref
       .read(fileSharerProvider)
-      .sharePdf(
-        Uint8List.fromList(bytes),
-        'recu-$reference.pdf',
-        'Reçu $reference · $outletName',
-      );
+      .sharePdf(Uint8List.fromList(bytes), 'recu-$reference.pdf', shareText);
 }

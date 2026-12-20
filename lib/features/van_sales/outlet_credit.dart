@@ -7,6 +7,7 @@ import '../../core/format.dart';
 import '../../core/sync.dart';
 import '../../design/components.dart';
 import '../../design/tokens.dart';
+import '../../l10n/app_localizations.dart';
 import '../../widgets/common.dart';
 import 'van_sales.dart';
 
@@ -26,14 +27,15 @@ class OutletCreditSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final b = ref.watch(outletBalanceProvider(outletId)).value;
     if (b == null) return const SizedBox.shrink();
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     final scheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const SectionHeader('Crédit et paiements'),
+        SectionHeader(l.creditAndPayments),
         SurfaceCard(
-          semanticLabel: 'Crédit et paiements',
+          semanticLabel: l.creditAndPayments,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -41,7 +43,7 @@ class OutletCreditSection extends ConsumerWidget {
                 children: [
                   Expanded(
                     child: _Figure(
-                      label: 'Doit',
+                      label: l.owesWord,
                       value: formatMoney(b.outstanding),
                       color: b.outstanding > 0
                           ? toneColor(context, Tone.warning)
@@ -50,10 +52,10 @@ class OutletCreditSection extends ConsumerWidget {
                   ),
                   Expanded(
                     child: _Figure(
-                      label: 'Crédit possible',
+                      label: l.creditPossible,
                       value: b.creditAllowed
                           ? formatMoney(b.available)
-                          : 'Pas de crédit',
+                          : l.noCredit,
                     ),
                   ),
                 ],
@@ -61,7 +63,7 @@ class OutletCreditSection extends ConsumerWidget {
               if (b.creditAllowed) ...[
                 const SizedBox(height: Space.xs),
                 Text(
-                  'Plafond : ${formatMoney(b.creditLimit!)}',
+                  l.creditLimitLabel(formatMoney(b.creditLimit!)),
                   style: text.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -70,7 +72,7 @@ class OutletCreditSection extends ConsumerWidget {
               if (b.outstanding > 0) ...[
                 const SizedBox(height: Space.md),
                 PillButton(
-                  label: 'Encaisser un paiement',
+                  label: l.collectPayment,
                   icon: Icons.payments_outlined,
                   style: PillStyle.tonal,
                   onPressed: () => showModalBottomSheet<void>(
@@ -155,16 +157,14 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
   }
 
   Future<void> _submit() async {
+    final l = L.of(context);
     final amount = num.tryParse(_amount.text) ?? 0;
     if (amount <= 0) {
-      setState(() => _error = 'Saisissez le montant reçu.');
+      setState(() => _error = l.enterAmountReceived);
       return;
     }
     if (amount > widget.owed) {
-      setState(
-        () => _error =
-            'Le client ne doit que ${formatMoney(widget.owed)} : vérifiez le montant.',
-      );
+      setState(() => _error = l.clientOwesOnly(formatMoney(widget.owed)));
       return;
     }
     tapFeedback();
@@ -176,7 +176,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
       final outcome = await sendPayment(
         ref,
         outletId: widget.outletId,
-        outletName: widget.outletName,
+        queueLabel: '${l.paymentNoun} · ${widget.outletName}',
         amount: amount,
         method: _method,
       );
@@ -185,8 +185,8 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
       showMessage(
         context,
         outcome == SubmitOutcome.queued
-            ? 'Paiement enregistré sur le téléphone : envoyé au retour du réseau.'
-            : 'Paiement de ${formatMoney(amount)} enregistré.',
+            ? l.paymentSavedQueued
+            : l.paymentSavedAmount(formatMoney(amount)),
       );
     } catch (error) {
       HapticFeedback.heavyImpact();
@@ -198,6 +198,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = L.of(context);
     final text = Theme.of(context).textTheme;
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -210,9 +211,9 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Paiement de ${widget.outletName}', style: text.titleLarge),
+          Text(l.paymentOf(widget.outletName), style: text.titleLarge),
           Text(
-            'Doit ${formatMoney(widget.owed)} : le paiement règle ses ventes, les plus anciennes d’abord.',
+            l.owesSettleOldest(formatMoney(widget.owed)),
             style: text.bodyMedium?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -230,20 +231,22 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
             controller: _amount,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: const InputDecoration(
-              labelText: 'Montant reçu',
+            decoration: InputDecoration(
+              labelText: l.amountReceived,
               suffixText: 'F CFA',
             ),
           ),
           const SizedBox(height: Space.md),
           AppSegmented<PaymentMethod>(
-            segments: {for (final m in PaymentMethod.values) m: m.label},
+            segments: {
+              for (final m in PaymentMethod.values) m: paymentMethodLabel(m, l),
+            },
             selected: _method,
             onChanged: (m) => setState(() => _method = m),
           ),
           const SizedBox(height: Space.lg),
           PillButton(
-            label: 'Enregistrer le paiement',
+            label: l.savePayment,
             icon: Icons.check_rounded,
             loading: _saving,
             onPressed: _saving ? null : _submit,

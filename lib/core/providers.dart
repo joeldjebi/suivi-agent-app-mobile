@@ -5,7 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart' show ThemeMode;
+import 'package:flutter/material.dart' show Locale, ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,6 +15,7 @@ import 'branding.dart';
 import 'database.dart';
 import 'day_timer.dart';
 import 'field_photo.dart';
+import 'format.dart';
 import 'form_drafts.dart';
 import 'local_alerts.dart';
 import 'models.dart';
@@ -36,6 +37,8 @@ final databaseProvider = Provider<AppDatabase>((ref) {
 
 final apiProvider = Provider<ApiClient>((ref) {
   final api = ApiClient(ref.watch(sessionProvider));
+  // Contenu dynamique (formulaires, missions) traduit selon la langue de l'app.
+  api.localeCode = () => ref.read(localeProvider).languageCode;
   // Session expirée (jeton révoqué, compte désactivé) : retour à l'écran de connexion.
   api.onSessionExpired = () => ref.read(authProvider.notifier).expire();
   api.onPlanChanged = () => ref.read(authProvider.notifier).refresh();
@@ -199,6 +202,14 @@ class AuthController extends Notifier<AuthState> {
     );
     final raw = await _repo.api.get<Map<String, dynamic>>('/auth/me');
     final me = Me.fromJson(raw);
+    // Aligne la langue des notifications serveur sur la langue choisie dans l'app
+    // (sélecteur du profil, sinon français), sans bloquer la connexion.
+    final storedLocale = (raw['user'] as Map?)?['locale'];
+    final prefs0 = await SharedPreferences.getInstance();
+    final wantedLocale = prefs0.getString(localeKey) ?? 'fr';
+    if (storedLocale != wantedLocale) {
+      unawaited(_repo.setLocale(wantedLocale).catchError((Object _) => <String, dynamic>{}));
+    }
     if (!me.isAgent && !me.isTeamLead) {
       await _session.clear();
       throw ApiException(
@@ -415,6 +426,55 @@ class ThemeModeController extends Notifier<ThemeMode> {
 
 final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(
   ThemeModeController.new,
+);
+
+/// Clé du choix de langue (sélecteur du profil), persistée sur le téléphone.
+const localeKey = 'app.locale';
+const _supportedLangs = {'fr', 'en'};
+
+/// Langue de l'application : français par défaut (marché francophone), l'anglais est un
+/// choix explicite dans le profil. Pilote l'interface (gen-l10n), le contenu dynamique
+/// (`?lang=`) et les notifications serveur (`users.locale`).
+class LocaleController extends Notifier<Locale> {
+  @override
+  Locale build() {
+    setDateLocale('fr');
+    _restore();
+    return const Locale('fr');
+  }
+
+  Future<void> _restore() async {
+    try {
+      final code = (await SharedPreferences.getInstance()).getString(localeKey);
+      if (code != null && _supportedLangs.contains(code)) {
+        state = Locale(code);
+        setDateLocale(code);
+      }
+    } catch (_) {
+      // Choix illisible : on suit la langue du téléphone.
+    }
+  }
+
+  Future<void> set(String code) async {
+    if (!_supportedLangs.contains(code)) return;
+    state = Locale(code);
+    setDateLocale(code);
+    try {
+      await (await SharedPreferences.getInstance()).setString(localeKey, code);
+    } catch (_) {
+      // Sans stockage, le choix vaut pour la session en cours.
+    }
+    // Aligne les notifications générées par le serveur sur la langue choisie.
+    try {
+      await ref.read(repositoryProvider).setLocale(code);
+    } catch (_) {
+      // Hors ligne : la langue sera synchronisée à la prochaine connexion.
+    }
+  }
+}
+
+final localeProvider = NotifierProvider<LocaleController, Locale>(
+  LocaleController.new,
 );
 
 /// Missions en cache : consultables et remplissables hors connexion.

@@ -76,6 +76,7 @@ bool _isTileLoadError(SentryEvent event) {
 
 Future<void> _run() async {
   await initializeDateFormatting('fr_FR');
+  await initializeDateFormatting('en_US');
   final container = ProviderContainer();
   // Élément impossible à afficher (version publiée) : un message clair, pas un bloc gris.
   if (kReleaseMode) {
