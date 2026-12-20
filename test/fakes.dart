@@ -1539,6 +1539,13 @@ class SeenOnboarding extends OnboardingController {
   OnboardingState build() => const OnboardingDone();
 }
 
+/// Locale forcé en français pour les tests : la locale de l'appareil de test est en_US,
+/// or le défaut de prod suit désormais l'appareil (anglais). Les assertions sont en FR.
+class _FrLocaleController extends LocaleController {
+  @override
+  Locale build() => const Locale('fr');
+}
+
 Widget testApp({
   required AuthController Function() auth,
   FakeRepository? repo,
@@ -1553,6 +1560,7 @@ Widget testApp({
   return ProviderScope(
     overrides: [
       authProvider.overrideWith(auth),
+      localeProvider.overrideWith(_FrLocaleController.new),
       onboardingProvider.overrideWith(SeenOnboarding.new),
       repositoryProvider.overrideWithValue(repository),
       databaseProvider.overrideWithValue(db),

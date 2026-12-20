@@ -4,6 +4,7 @@ import 'app_lock.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
+import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/material.dart' show Locale, ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -202,11 +203,11 @@ class AuthController extends Notifier<AuthState> {
     );
     final raw = await _repo.api.get<Map<String, dynamic>>('/auth/me');
     final me = Me.fromJson(raw);
-    // Aligne la langue des notifications serveur sur la langue choisie dans l'app
-    // (sélecteur du profil, sinon français), sans bloquer la connexion.
+    // Aligne la langue des notifications serveur sur la langue de l'app (choix explicite
+    // du profil, sinon langue de l'appareil via localeProvider), sans bloquer la connexion.
     final storedLocale = (raw['user'] as Map?)?['locale'];
     final prefs0 = await SharedPreferences.getInstance();
-    final wantedLocale = prefs0.getString(localeKey) ?? 'fr';
+    final wantedLocale = prefs0.getString(localeKey) ?? ref.read(localeProvider).languageCode;
     if (storedLocale != wantedLocale) {
       unawaited(_repo.setLocale(wantedLocale).catchError((Object _) => <String, dynamic>{}));
     }
@@ -432,15 +433,21 @@ final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(
 const localeKey = 'app.locale';
 const _supportedLangs = {'fr', 'en'};
 
-/// Langue de l'application : français par défaut (marché francophone), l'anglais est un
-/// choix explicite dans le profil. Pilote l'interface (gen-l10n), le contenu dynamique
-/// (`?lang=`) et les notifications serveur (`users.locale`).
+/// Langue de l'appareil (navigateur en PWA) ramenée à fr/en, repli anglais.
+String deviceLang() =>
+    PlatformDispatcher.instance.locale.languageCode == 'fr' ? 'fr' : 'en';
+
+/// Langue de l'application : on suit la langue de l'appareil, avec l'anglais comme repli
+/// si ce n'est pas le français ; un choix explicite dans le profil (persisté) l'emporte.
+/// Pilote l'interface (gen-l10n), le contenu dynamique (`?lang=`) et les notifications
+/// serveur (`users.locale`).
 class LocaleController extends Notifier<Locale> {
   @override
   Locale build() {
-    setDateLocale('fr');
+    final code = deviceLang();
+    setDateLocale(code);
     _restore();
-    return const Locale('fr');
+    return Locale(code);
   }
 
   Future<void> _restore() async {
