@@ -13,6 +13,7 @@ import 'package:suivi_agent/core/branding.dart';
 import 'package:suivi_agent/core/app_lock.dart';
 import 'package:suivi_agent/core/database.dart';
 import 'package:suivi_agent/core/field_photo.dart';
+import 'package:suivi_agent/core/format.dart';
 import 'package:suivi_agent/core/models.dart';
 import 'package:suivi_agent/core/providers.dart';
 import 'package:suivi_agent/core/repository.dart';
@@ -1539,11 +1540,16 @@ class SeenOnboarding extends OnboardingController {
   OnboardingState build() => const OnboardingDone();
 }
 
-/// Locale forcé en français pour les tests : la locale de l'appareil de test est en_US,
-/// or le défaut de prod suit désormais l'appareil (anglais). Les assertions sont en FR.
+/// Locale des tests : français par défaut (la locale de l'appareil de test est en_US, or le
+/// défaut de prod suit désormais l'appareil). `TEST_LANG=en` force l'anglais, pour les captures
+/// d'écran anglaises (test/screens/store_test.dart) — sans toucher aux assertions FR habituelles.
 class _FrLocaleController extends LocaleController {
   @override
-  Locale build() => const Locale('fr');
+  Locale build() {
+    final code = Platform.environment['TEST_LANG'] == 'en' ? 'en' : 'fr';
+    setDateLocale(code);
+    return Locale(code);
+  }
 }
 
 Widget testApp({

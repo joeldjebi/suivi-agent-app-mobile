@@ -24,6 +24,10 @@ import '../van_fakes.dart';
 
 /// Rendus d'écrans à la taille d'un iPhone (390 × 844), police et icônes réelles.
 /// flutter test --tags screens --run-skipped --update-goldens  → test/screens/goldens/*.png
+final _en = Platform.environment['TEST_LANG'] == 'en';
+/// Libellé d'interface selon la langue (les données restent telles quelles).
+String tt(String fr, String en) => _en ? en : fr;
+
 Future<void> _loadFonts() async {
   final jakarta = FontLoader('PlusJakartaSans')
     ..addFont(rootBundle.load('assets/fonts/PlusJakartaSans.ttf'));
@@ -267,7 +271,7 @@ void main() {
       tester,
       testApp(auth: () => SignedInAuth(fakeMe())),
       '07-choix-zone',
-      then: () async => tester.tap(find.text('Choisir ma zone').last),
+      then: () async => tester.tap(find.text(tt('Choisir ma zone', 'Choose my zone')).last),
     ),
   );
 
@@ -466,7 +470,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(AppNavBar),
-        matching: find.text('Profil'),
+        matching: find.text(tt('Profil', 'Profile')),
       ),
     );
     for (var i = 0; i < 10; i++) {
@@ -501,7 +505,7 @@ void main() {
       tester,
       testApp(auth: () => SignedInAuth(payMe('agent', 'Koffi'))),
       '18-agent-mes-gains',
-      then: () => openProfileRow(tester, 'Mes gains'),
+      then: () => openProfileRow(tester, tt('Mes gains', 'My earnings')),
     ),
   );
 
@@ -741,7 +745,7 @@ void main() {
       then: () async {
         await tester.tap(
           find.ancestor(
-            of: find.text('Alertes'),
+            of: find.text(tt('Alertes', 'Alerts')),
             matching: find.byType(SurfaceCard),
           ),
         );
@@ -781,7 +785,7 @@ void main() {
         auth: () => SignedInAuth(fakeMe(role: 'team_lead', first: 'Yao')),
       ),
       '33-chef-bilan',
-      then: () async => tester.tap(find.text('Bilan du jour')),
+      then: () async => tester.tap(find.text(tt('Bilan du jour', 'Daily report'))),
     ),
   );
 
@@ -851,7 +855,7 @@ void main() {
         tester,
         app(),
         '35-agent-points-de-vente',
-        then: () => tester.tap(tab('Points de vente')),
+        then: () => tester.tap(tab(tt('Points de vente', 'Points of sale'))),
       ),
     );
     testWidgets(
@@ -1363,7 +1367,7 @@ void main() {
       await settle();
       await tester.tap(find.text('Tournée du Plateau'));
       await settle();
-      await tester.tap(find.text('Visiter un point de vente'));
+      await tester.tap(find.text(tt('Visiter un point de vente', 'Visit an outlet')));
       await settle();
     }
 

@@ -48,6 +48,12 @@ class _SavedTiles extends TileProvider {
   @override
   ImageProvider getImage(TileCoordinates c, TileLayer options) {
     final file = File('build/store/tiles/${c.z}/${c.x}/${c.y}.png');
+    if (!file.existsSync() && Platform.environment['TILE_LOG'] == '1') {
+      File('build/store/tiles-needed.txt').writeAsStringSync(
+        '${c.z}/${c.x}/${c.y}\n',
+        mode: FileMode.append,
+      );
+    }
     return MemoryImage(file.existsSync() ? file.readAsBytesSync() : _blank);
   }
 }
@@ -60,6 +66,10 @@ Future<void> _pumps(WidgetTester tester) async {
 
 /// STORE_DEVICE=ipad : écrans iPad 13 pouces (2064 × 2752), dans build/store/ipad/.
 final _ipad = Platform.environment['STORE_DEVICE'] == 'ipad';
+/// TEST_LANG=en : interface en anglais, captures dans build/store/en/ (pour la vidéo EN).
+final _en = Platform.environment['TEST_LANG'] == 'en';
+/// Libellé d'interface selon la langue (les données — noms de produits, points de vente — restent telles quelles).
+String tt(String fr, String en) => _en ? en : fr;
 final _whole = GlobalKey();
 
 Future<void> _shoot(
@@ -97,7 +107,7 @@ Future<void> _shoot(
   await tester.runAsync(() async {
     final image = await boundary.toImage(pixelRatio: _ipad ? 2 : 3);
     final png = await image.toByteData(format: ui.ImageByteFormat.png);
-    File('build/store/${_ipad ? 'ipad/' : ''}$name.png')
+    File('build/store/${_en ? 'en/' : ''}${_ipad ? 'ipad/' : ''}$name.png')
       ..createSync(recursive: true)
       ..writeAsBytesSync(png!.buffer.asUint8List());
   });
@@ -484,15 +494,15 @@ void main() {
 
   testWidgets('tournée', (tester) async {
     await _shoot(tester, app(), '02-tournee', () async {
-      await tester.tap(tab('Points de vente'));
+      await tester.tap(tab(tt('Points de vente', 'Points of sale')));
       await _pumps(tester);
-      await tester.tap(find.text('Ma tournée'));
+      await tester.tap(find.text(tt('Ma tournée', 'My route')));
     });
   }, skip: true);
 
   testWidgets('fiche point de vente', (tester) async {
     await _shoot(tester, app(), '03-fiche-point-de-vente', () async {
-      await tester.tap(tab('Points de vente'));
+      await tester.tap(tab(tt('Points de vente', 'Points of sale')));
       await _pumps(tester);
       await tester.tap(find.text('Boutique Awa'));
     });
@@ -504,10 +514,10 @@ void main() {
       await _pumps(tester);
       await tester.tap(find.text('Tournée relevé Plateau'));
       await _pumps(tester);
-      await tester.tap(find.text('Nouveau formulaire'));
+      await tester.tap(find.text(tt('Nouveau formulaire', 'New form')));
       await _pumps(tester);
       // Lagune Blonde présente : 2 casiers + 6, 650 FCFA.
-      await tester.tap(find.bySemanticsLabel('Présent').first);
+      await tester.tap(find.bySemanticsLabel(tt('Présent', 'In stock')).first);
       await _pumps(tester);
       await tester.enterText(
         find.widgetWithText(TextField, 'casiers').first,
@@ -518,7 +528,7 @@ void main() {
         '6',
       );
       await tester.enterText(
-        find.widgetWithText(TextField, 'Prix de vente').first,
+        find.widgetWithText(TextField, tt('Prix de vente', 'Sale price')).first,
         '650',
       );
       FocusManager.instance.primaryFocus?.unfocus();
@@ -528,11 +538,11 @@ void main() {
 
   testWidgets('prise de commande', (tester) async {
     await _shoot(tester, app(), '05-commande', () async {
-      await tester.tap(tab('Points de vente'));
+      await tester.tap(tab(tt('Points de vente', 'Points of sale')));
       await _pumps(tester);
       await tester.tap(find.text('Boutique Awa'));
       await _pumps(tester);
-      await tester.tap(find.text('Commander'));
+      await tester.tap(find.text(tt('Commander', 'Order')));
       await _pumps(tester);
       final fields = find.widgetWithText(TextField, 'bouteilles');
       await tester.enterText(fields.at(0), '48');
@@ -556,15 +566,15 @@ void main() {
         overrides: [mapTileSourceProvider.overrideWithValue(_SavedTiles())],
       ),
       '06-chef-en-direct',
-      () => tester.tap(tab('Carte')),
+      () => tester.tap(tab(tt('Carte', 'Map'))),
     );
   }, skip: true);
 
   testWidgets('ventes', (tester) async {
     await _shoot(tester, app(), '07-ventes', () async {
-      await tester.tap(tab('Points de vente'));
+      await tester.tap(tab(tt('Points de vente', 'Points of sale')));
       await _pumps(tester);
-      await tester.tap(find.text('Mes statistiques'));
+      await tester.tap(find.text(tt('Mes statistiques', 'My statistics')));
     });
   }, skip: true);
 }
