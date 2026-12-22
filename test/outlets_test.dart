@@ -168,6 +168,83 @@ void main() {
     await _close(tester);
   });
 
+  testWidgets(
+    'importé sans coordonnées : quartier, position approximative, itinéraire',
+    (tester) async {
+      _phone(tester);
+      final repo = OutletsRepo();
+      repo.unlocatedList[0]
+        ..['zone'] = null
+        ..['city'] = 'DALOA'
+        ..['district'] = 'LOBIA'
+        ..['approx'] = {'lat': 6.885, 'lng': -6.44, 'source': 'district'};
+      await tester.pumpWidget(
+        testApp(
+          auth: () => SignedInAuth(fakeMe(features: outletFeatures)),
+          repo: repo,
+        ),
+      );
+      await _settle(tester);
+      await _tap(tester, _tab('Points de vente'));
+      // Liste : « À localiser » suivi du quartier où le chercher.
+      expect(find.textContaining('À localiser · LOBIA, DALOA'), findsOneWidget);
+      await _tap(tester, find.text('Cave Koffi'));
+
+      // En-tête : où le chercher ; la position du quartier n'est qu'une aide pour s'y rendre.
+      expect(
+        find.text('Maquis / Bar · À localiser · LOBIA, DALOA'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('le centre du quartier'), findsOneWidget);
+      expect(find.text('Itinéraire vers le quartier'), findsOneWidget);
+      expect(find.text('Localiser'), findsOneWidget);
+      expect(find.text('Itinéraire'), findsNothing);
+      await _tap(tester, find.text('Informations'));
+      expect(find.text('Quartier, ville'), findsOneWidget);
+      expect(find.text('LOBIA, DALOA'), findsOneWidget);
+      await _close(tester);
+    },
+  );
+
+  testWidgets(
+    'carte : les points à localiser regroupés à leur position approximative',
+    (tester) async {
+      _phone(tester);
+      final repo = OutletsRepo();
+      const approx = {'lat': 6.885, 'lng': -6.44, 'source': 'district'};
+      repo.unlocatedList[0]
+        ..['zone'] = null
+        ..['district'] = 'LOBIA'
+        ..['approx'] = approx;
+      repo.unlocatedList.add(
+        outletJson('o4', 'Boutique Boh', lat: null, lng: null)
+          ..['zone'] = null
+          ..['district'] = 'LOBIA'
+          ..['approx'] = approx,
+      );
+      await tester.pumpWidget(
+        testApp(
+          auth: () => SignedInAuth(fakeMe(features: outletFeatures)),
+          repo: repo,
+        ),
+      );
+      await _settle(tester);
+      await _tap(tester, _tab('Points de vente'));
+      await _tap(tester, find.text('Carte'));
+      // Une seule pastille pour les deux, avec leur nombre.
+      expect(
+        find.bySemanticsLabel('2 points de vente à localiser'),
+        findsOneWidget,
+      );
+      await _tap(tester, find.text('2'));
+      expect(find.text('2 points de vente à localiser'), findsOneWidget);
+      expect(find.text('Boutique Boh'), findsOneWidget);
+      await _tap(tester, find.text('Boutique Boh'));
+      expect(find.text('Itinéraire vers le quartier'), findsOneWidget);
+      await _close(tester);
+    },
+  );
+
   testWidgets('ajout sur place : photo, doublon signalé puis confirmé', (
     tester,
   ) async {

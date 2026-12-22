@@ -133,6 +133,8 @@ class OutletScreen extends ConsumerWidget {
                     o.zoneName == null
                         ? (o.located ? l.outOfZoneWord : l.toLocate)
                         : '${l.zoneWord} ${o.zoneName}',
+                    // Importé sans coordonnées : le quartier dit où le chercher.
+                    if (!o.located) ?o.place,
                   ].join(' · '),
                   style: text.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
@@ -243,9 +245,28 @@ class OutletScreen extends ConsumerWidget {
       if (!o.located) ...[
         const SizedBox(height: Space.sm),
         Text(
-          l.locateHint,
+          o.approx == null
+              ? l.locateHint
+              : (o.approxFromDistrict
+                    ? l.approxDistrictHint
+                    : l.approxCityHint),
           style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
         ),
+        // Position approximative (quartier ou centre-ville) : pour s'y rendre, pas pour la visite.
+        if (o.approx != null) ...[
+          const SizedBox(height: Space.sm),
+          PillButton(
+            label: o.approxFromDistrict
+                ? l.directionsToDistrict
+                : l.directionsToCity,
+            icon: Icons.directions_rounded,
+            style: PillStyle.outline,
+            onPressed: () => launchUrl(
+              googleMapsPlace(o.approx!),
+              mode: LaunchMode.externalApplication,
+            ),
+          ),
+        ],
       ],
       // Ce qui sert le plus sur le terrain d'abord ; chaque section : 5 lignes et « Voir tout ».
       if (ref.watch(meProvider).hasProductAudits) ...[
@@ -297,6 +318,7 @@ class OutletScreen extends ConsumerWidget {
                 o.phone == null ? null : displayPhone(o.phone!),
               ),
               _Info(l.landmarkWord, o.landmark),
+              _Info(l.placeWord, o.place),
               for (final f in fields.where((f) => f.type != FieldType.photo))
                 _Info(f.label, _value(f, o.data[f.key], l)),
               _Info(l.followedBy, o.agentName ?? l.noManagerZone),

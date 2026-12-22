@@ -5131,4 +5131,38 @@ class LEn extends L {
 
   @override
   String get pinchToZoom => 'Pinch to zoom';
+
+  @override
+  String get placeWord => 'District, city';
+
+  @override
+  String get approxDistrictHint =>
+      'Approximate position: the center of the district. Once in front of the shop, tap \"Locate\" to save its real position.';
+
+  @override
+  String get approxCityHint =>
+      'Approximate position: the city center (district not found on the map). Once in front of the shop, tap \"Locate\".';
+
+  @override
+  String get directionsToDistrict => 'Directions to the district';
+
+  @override
+  String get directionsToCity => 'Directions to the city center';
+
+  @override
+  String approxGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count outlets to locate',
+      one: '1 outlet to locate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cityWord => 'City';
+
+  @override
+  String get districtWord => 'District';
 }

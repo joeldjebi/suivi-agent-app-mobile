@@ -8124,6 +8124,54 @@ abstract class L {
   /// In fr, this message translates to:
   /// **'Écartez deux doigts pour zoomer'**
   String get pinchToZoom;
+
+  /// No description provided for @placeWord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quartier, ville'**
+  String get placeWord;
+
+  /// No description provided for @approxDistrictHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position approximative : le centre du quartier. Une fois devant le commerce, touchez « Localiser » pour enregistrer sa vraie position.'**
+  String get approxDistrictHint;
+
+  /// No description provided for @approxCityHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Position approximative : le centre de la ville (quartier introuvable sur la carte). Une fois devant le commerce, touchez « Localiser ».'**
+  String get approxCityHint;
+
+  /// No description provided for @directionsToDistrict.
+  ///
+  /// In fr, this message translates to:
+  /// **'Itinéraire vers le quartier'**
+  String get directionsToDistrict;
+
+  /// No description provided for @directionsToCity.
+  ///
+  /// In fr, this message translates to:
+  /// **'Itinéraire vers le centre-ville'**
+  String get directionsToCity;
+
+  /// No description provided for @approxGroup.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 point de vente à localiser} other{{count} points de vente à localiser}}'**
+  String approxGroup(int count);
+
+  /// No description provided for @cityWord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get cityWord;
+
+  /// No description provided for @districtWord.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quartier'**
+  String get districtWord;
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {

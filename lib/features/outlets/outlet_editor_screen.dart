@@ -38,6 +38,8 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
   late final _manager = TextEditingController(text: widget.outlet?.managerName);
   late final _phone = TextEditingController(text: widget.outlet?.phone);
   late final _landmark = TextEditingController(text: widget.outlet?.landmark);
+  late final _district = TextEditingController(text: widget.outlet?.district);
+  late final _city = TextEditingController(text: widget.outlet?.city);
   final _comment = TextEditingController();
   late final Map<String, Object?> _data = {...?widget.outlet?.data};
   Object? _photo;
@@ -62,7 +64,16 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
 
   @override
   void dispose() {
-    for (final c in [_name, _category, _manager, _phone, _landmark, _comment]) {
+    for (final c in [
+      _name,
+      _category,
+      _manager,
+      _phone,
+      _landmark,
+      _district,
+      _city,
+      _comment,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -84,6 +95,11 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
     'managerName': _manager.text.trim().isEmpty ? null : _manager.text.trim(),
     'phone': _phone.text.trim().isEmpty ? null : _phone.text.trim(),
     'landmark': _landmark.text.trim().isEmpty ? null : _landmark.text.trim(),
+    // Envoyés seulement s'ils sont remplis (ou effacés d'une fiche qui en avait).
+    if (_district.text.trim().isNotEmpty || widget.outlet?.district != null)
+      'district': _district.text.trim().isEmpty ? null : _district.text.trim(),
+    if (_city.text.trim().isNotEmpty || widget.outlet?.city != null)
+      'city': _city.text.trim().isEmpty ? null : _city.text.trim(),
     'data': {
       for (final e in _data.entries)
         if (e.value != null && e.value != '') e.key: e.value,
@@ -344,6 +360,26 @@ class _OutletEditorScreenState extends ConsumerState<OutletEditorScreen> {
                     labelText: l.landmarkWord,
                     hintText: l.landmarkHint,
                   ),
+                ),
+                const SizedBox(height: Space.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _district,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: InputDecoration(labelText: l.districtWord),
+                      ),
+                    ),
+                    const SizedBox(width: Space.sm),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _city,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: InputDecoration(labelText: l.cityWord),
+                      ),
+                    ),
+                  ],
                 ),
                 for (final f in optional) ...[
                   const SizedBox(height: Space.lg),

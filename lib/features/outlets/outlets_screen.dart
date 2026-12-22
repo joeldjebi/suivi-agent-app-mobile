@@ -351,6 +351,8 @@ class _OutletRow extends StatelessWidget {
         formatDistance(outlet.distance!)
       else if (!outlet.located)
         l.toLocate,
+      // À localiser : le quartier (et la ville) disent où le chercher.
+      if (!outlet.located) ?outlet.place,
       ?outlet.zoneName,
       if (outlet.frequencyDays > 0) outletVisitLabel(outlet, l),
     ];
@@ -406,30 +408,30 @@ class _Empty extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = L.of(context);
     return Padding(
-    padding: const EdgeInsets.symmetric(vertical: Space.xxl),
-    child: Column(
-      children: [
-        Icon(
-          Icons.storefront_outlined,
-          size: 48,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-        const SizedBox(height: Space.md),
-        Text(
-          filtered ? l.noOutletMatch : l.noOutlet,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: Space.xs),
-        Text(
-          filtered ? l.changeSearchOrFilter : l.addOutletHint,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+      padding: const EdgeInsets.symmetric(vertical: Space.xxl),
+      child: Column(
+        children: [
+          Icon(
+            Icons.storefront_outlined,
+            size: 48,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-        ),
-      ],
-    ),
-  );
+          const SizedBox(height: Space.md),
+          Text(
+            filtered ? l.noOutletMatch : l.noOutlet,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: Space.xs),
+          Text(
+            filtered ? l.changeSearchOrFilter : l.addOutletHint,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -523,8 +525,21 @@ class _OutletsMap extends ConsumerWidget {
         .watch(mapPrefsProvider)
         .styleFor(Theme.of(context).brightness);
     final located = list?.items.where((o) => o.located).toList() ?? const [];
+    // À localiser avec une position approximative (quartier, centre-ville) : regroupés par
+    // position, ce n'est pas leur vraie place.
+    final approx = <String, List<Outlet>>{};
+    for (final o in list?.items ?? const <Outlet>[]) {
+      if (o.located || o.approx == null) continue;
+      final key =
+          '${o.approx!.latitude.toStringAsFixed(5)},${o.approx!.longitude.toStringAsFixed(5)}';
+      (approx[key] ??= []).add(o);
+    }
     final here = list?.here;
-    final points = [for (final o in located) o.position!, ?here];
+    final points = [
+      for (final o in located) o.position!,
+      for (final g in approx.values) g.first.approx!,
+      ?here,
+    ];
     return FlutterMap(
       key: ValueKey(points.length),
       options: MapOptions(
@@ -555,6 +570,25 @@ class _OutletsMap extends ConsumerWidget {
           ),
         MarkerLayer(
           markers: [
+            for (final g in approx.values)
+              Marker(
+                point: g.first.approx!,
+                width: 44,
+                height: 44,
+                child: Semantics(
+                  button: true,
+                  label: g.length == 1
+                      ? '${g.first.name}, ${l.toLocate}'
+                      : l.approxGroup(g.length),
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    onTap: () => g.length == 1
+                        ? context.push('/outlets/${g.first.id}')
+                        : _showApproxGroup(context, g),
+                    child: _ApproxBubble(count: g.length),
+                  ),
+                ),
+              ),
             if (here != null)
               Marker(
                 point: here,
@@ -593,4 +627,66 @@ class _OutletsMap extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// Plusieurs points de vente à localiser à la même position approximative : leur liste.
+void _showApproxGroup(BuildContext context, List<Outlet> group) {
+  final l = L.of(context);
+  showModalBottomSheet<void>(
+    context: context,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (sheet) => ListView(
+      shrinkWrap: true,
+      padding: const EdgeInsets.only(bottom: Space.md),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.md, 0, Space.md, Space.sm),
+          child: Text(
+            l.approxGroup(group.length),
+            style: Theme.of(sheet).textTheme.titleMedium,
+          ),
+        ),
+        for (final o in group)
+          ListTile(
+            leading: OutletAvatar(category: o.category, status: o.status),
+            title: Text(o.name),
+            subtitle: o.place == null ? null : Text(o.place!),
+            onTap: () {
+              Navigator.of(sheet).pop();
+              context.push('/outlets/${o.id}');
+            },
+          ),
+      ],
+    ),
+  );
+}
+
+/// Pastille d'une position approximative : cercle orange translucide, nombre de points de vente.
+class _ApproxBubble extends StatelessWidget {
+  const _ApproxBubble({required this.count});
+
+  final int count;
+
+  static const _color = Color(0xFFD97706);
+
+  @override
+  Widget build(BuildContext context) => Container(
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: _color.withValues(alpha: 0.18),
+      border: Border.all(color: _color, width: 2),
+    ),
+    alignment: Alignment.center,
+    child: count == 1
+        ? const Icon(Icons.location_searching_rounded, size: 20, color: _color)
+        : Text(
+            '$count',
+            style: const TextStyle(
+              color: _color,
+              fontWeight: FontWeight.w700,
+              fontSize: 14,
+            ),
+          ),
+  );
 }

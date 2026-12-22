@@ -3636,5 +3636,13 @@
   "falseAlarmCancel": "False alarm? Cancel the alert",
   "backWord": "Back",
   "goodResume": "Welcome back!",
-  "pinchToZoom": "Pinch to zoom"
+  "pinchToZoom": "Pinch to zoom",
+  "placeWord": "District, city",
+  "approxDistrictHint": "Approximate position: the center of the district. Once in front of the shop, tap \"Locate\" to save its real position.",
+  "approxCityHint": "Approximate position: the city center (district not found on the map). Once in front of the shop, tap \"Locate\".",
+  "directionsToDistrict": "Directions to the district",
+  "directionsToCity": "Directions to the city center",
+  "approxGroup": "{count, plural, =1{1 outlet to locate} other{{count} outlets to locate}}",
+  "cityWord": "City",
+  "districtWord": "District"
 }

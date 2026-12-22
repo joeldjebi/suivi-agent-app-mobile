@@ -5158,4 +5158,38 @@ class LFr extends L {
 
   @override
   String get pinchToZoom => 'Écartez deux doigts pour zoomer';
+
+  @override
+  String get placeWord => 'Quartier, ville';
+
+  @override
+  String get approxDistrictHint =>
+      'Position approximative : le centre du quartier. Une fois devant le commerce, touchez « Localiser » pour enregistrer sa vraie position.';
+
+  @override
+  String get approxCityHint =>
+      'Position approximative : le centre de la ville (quartier introuvable sur la carte). Une fois devant le commerce, touchez « Localiser ».';
+
+  @override
+  String get directionsToDistrict => 'Itinéraire vers le quartier';
+
+  @override
+  String get directionsToCity => 'Itinéraire vers le centre-ville';
+
+  @override
+  String approxGroup(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count points de vente à localiser',
+      one: '1 point de vente à localiser',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cityWord => 'Ville';
+
+  @override
+  String get districtWord => 'Quartier';
 }

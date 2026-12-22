@@ -83,7 +83,11 @@ class Outlet {
     this.managerName,
     this.phone,
     this.landmark,
+    this.city,
+    this.district,
     this.position,
+    this.approx,
+    this.approxFromDistrict = false,
     this.photoId,
     this.data = const {},
     this.zoneName,
@@ -120,9 +124,30 @@ class Outlet {
   final String? managerName;
   final String? phone;
   final String? landmark;
+  final String? city;
+
+  /// Quartier.
+  final String? district;
 
   /// Absente : point de vente importé « à localiser ».
   final LatLng? position;
+
+  /// Position approximative d'un point de vente « à localiser » (quartier ou centre de la
+  /// ville) : pour s'y rendre et pour la carte, jamais pour la visite.
+  final LatLng? approx;
+
+  /// La position approximative est celle du quartier (sinon : centre de la ville).
+  final bool approxFromDistrict;
+
+  /// « LOBIA, DALOA » ; null si ni quartier ni ville.
+  String? get place {
+    final parts = [
+      district,
+      city,
+    ].whereType<String>().where((s) => s.isNotEmpty);
+    return parts.isEmpty ? null : parts.join(', ');
+  }
+
   final OutletStatus status;
   final DateTime statusChangedAt;
   final String? photoId;
@@ -148,7 +173,11 @@ class Outlet {
       managerName: j['managerName'] as String?,
       phone: j['phone'] as String?,
       landmark: j['landmark'] as String?,
+      city: j['city'] as String?,
+      district: j['district'] as String?,
       position: lat != null && lng != null ? LatLng(lat, lng) : null,
+      approx: _approx(j['approx']),
+      approxFromDistrict: (j['approx'] as Map?)?['source'] == 'district',
       status: OutletStatus.from(j['status'] as String?),
       statusChangedAt: DateTime.parse(j['statusChangedAt'] as String),
       photoId: j['photoId'] as String?,
@@ -169,6 +198,13 @@ class Outlet {
       visitFrequencyDays: (j['visitFrequencyDays'] as num?)?.toInt(),
     );
   }
+}
+
+LatLng? _approx(Object? raw) {
+  if (raw is! Map) return null;
+  final lat = (raw['lat'] as num?)?.toDouble();
+  final lng = (raw['lng'] as num?)?.toDouble();
+  return lat != null && lng != null ? LatLng(lat, lng) : null;
 }
 
 class OutletChange {

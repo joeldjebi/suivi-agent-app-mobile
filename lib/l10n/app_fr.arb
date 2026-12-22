@@ -3712,5 +3712,20 @@
   "falseAlarmCancel": "Fausse alerte ? Annuler l’alerte",
   "backWord": "Retour",
   "goodResume": "Bonne reprise !",
-  "pinchToZoom": "Écartez deux doigts pour zoomer"
+  "pinchToZoom": "Écartez deux doigts pour zoomer",
+  "placeWord": "Quartier, ville",
+  "approxDistrictHint": "Position approximative : le centre du quartier. Une fois devant le commerce, touchez « Localiser » pour enregistrer sa vraie position.",
+  "approxCityHint": "Position approximative : le centre de la ville (quartier introuvable sur la carte). Une fois devant le commerce, touchez « Localiser ».",
+  "directionsToDistrict": "Itinéraire vers le quartier",
+  "directionsToCity": "Itinéraire vers le centre-ville",
+  "approxGroup": "{count, plural, =1{1 point de vente à localiser} other{{count} points de vente à localiser}}",
+  "cityWord": "Ville",
+  "districtWord": "Quartier",
+  "@approxGroup": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }
