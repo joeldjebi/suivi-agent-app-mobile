@@ -5192,4 +5192,19 @@ class LFr extends L {
 
   @override
   String get districtWord => 'Quartier';
+
+  @override
+  String purchaseNeedsQuantity(String result, String option, String purchases) {
+    return '« $result » indique « $option » : saisissez au moins une quantité dans « $purchases ».';
+  }
+
+  @override
+  String purchaseNotBought(
+    String result,
+    String option,
+    String purchases,
+    String bought,
+  ) {
+    return '« $result » indique « $option » : laissez les quantités de « $purchases » à 0, ou choisissez « $bought ».';
+  }
 }

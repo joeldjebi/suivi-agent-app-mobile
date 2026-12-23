@@ -235,6 +235,27 @@ class _MissionFormScreenState extends ConsumerState<MissionFormScreen> {
       showMessage(context, l.completeFlagged, error: true);
       return;
     }
+    // Même contrôle que le serveur : un refus après coup (hors ligne) obligerait à revenir.
+    final mismatch = purchaseMismatch(source.fields, _values);
+    if (mismatch != null) {
+      HapticFeedback.heavyImpact();
+      final result = mismatch.result.label;
+      final option = _values[mismatch.result.key] as String;
+      final purchases = mismatch.purchases.label;
+      showMessage(
+        context,
+        mismatch.saysBought
+            ? l.purchaseNeedsQuantity(result, option, purchases)
+            : l.purchaseNotBought(
+                result,
+                option,
+                purchases,
+                mismatch.result.purchaseOption!,
+              ),
+        error: true,
+      );
+      return;
+    }
     tapFeedback();
     setState(() => _saving = true);
     try {

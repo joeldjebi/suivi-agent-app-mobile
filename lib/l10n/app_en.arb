@@ -3644,5 +3644,9 @@
   "directionsToCity": "Directions to the city center",
   "approxGroup": "{count, plural, =1{1 outlet to locate} other{{count} outlets to locate}}",
   "cityWord": "City",
-  "districtWord": "District"
+  "districtWord": "District",
+  "purchaseNeedsQuantity": "“{result}” says “{option}”: enter at least one quantity in “{purchases}”.",
+  "@purchaseNeedsQuantity": {"placeholders": {"result": {"type": "String"}, "option": {"type": "String"}, "purchases": {"type": "String"}}},
+  "purchaseNotBought": "“{result}” says “{option}”: leave the quantities in “{purchases}” at 0, or choose “{bought}”.",
+  "@purchaseNotBought": {"placeholders": {"result": {"type": "String"}, "option": {"type": "String"}, "purchases": {"type": "String"}, "bought": {"type": "String"}}}
 }

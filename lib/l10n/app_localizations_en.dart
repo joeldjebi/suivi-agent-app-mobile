@@ -5165,4 +5165,19 @@ class LEn extends L {
 
   @override
   String get districtWord => 'District';
+
+  @override
+  String purchaseNeedsQuantity(String result, String option, String purchases) {
+    return '“$result” says “$option”: enter at least one quantity in “$purchases”.';
+  }
+
+  @override
+  String purchaseNotBought(
+    String result,
+    String option,
+    String purchases,
+    String bought,
+  ) {
+    return '“$result” says “$option”: leave the quantities in “$purchases” at 0, or choose “$bought”.';
+  }
 }

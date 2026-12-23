@@ -169,4 +169,66 @@ void main() {
       expect(invalid.primary, Branding.defaults.primary);
     });
   });
+
+  group('Cohérence résultat de la visite / achats', () {
+    final fields = [
+      MissionField.fromJson({
+        'key': 'resultat',
+        'label': 'Résultat',
+        'type': 'select',
+        'required': true,
+        'options': ['A acheté', 'Stock encore suffisant'],
+        'purchaseOption': 'A acheté',
+      }),
+      MissionField.fromJson({
+        'key': 'achats',
+        'label': 'Achats',
+        'type': 'products',
+        'required': true,
+        'products': {
+          'measures': ['ordered'],
+          'purchases': true,
+        },
+      }),
+    ];
+    Map<String, Object?> data(String? r, num ordered) => {
+      'resultat': r,
+      'achats': {
+        'p1': {'ordered': ordered},
+        'p2': {'ordered': 0},
+      },
+    };
+
+    test('lit les réglages du formulaire', () {
+      expect(fields[0].purchaseOption, 'A acheté');
+      expect(fields[1].purchases, isTrue);
+      expect(fields[1].toJson()['products'], {
+        'measures': ['ordered'],
+        'purchases': true,
+      });
+    });
+
+    test('cohérent : achat avec quantité, ou pas d\'achat à 0', () {
+      expect(purchaseMismatch(fields, data('A acheté', 1.5)), isNull);
+      expect(
+        purchaseMismatch(fields, data('Stock encore suffisant', 0)),
+        isNull,
+      );
+      expect(purchaseMismatch(fields, data(null, 3)), isNull);
+    });
+
+    test('« A acheté » sans quantité', () {
+      final m = purchaseMismatch(fields, data('A acheté', 0))!;
+      expect(m.saysBought, isTrue);
+    });
+
+    test('des quantités avec un autre résultat', () {
+      final m = purchaseMismatch(fields, data('Stock encore suffisant', 2))!;
+      expect(m.saysBought, isFalse);
+    });
+
+    test('sans réglage « Achats », pas de contrôle', () {
+      expect(purchaseMismatch([fields[0]], data('A acheté', 0)), isNull);
+    });
+  });
 }

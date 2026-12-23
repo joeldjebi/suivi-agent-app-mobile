@@ -503,10 +503,19 @@ class MissionField {
     this.options = const [],
     this.measures = const [],
     this.shelf = false,
+    this.purchases = false,
+    this.purchaseOption,
   });
 
   final String key;
   final String label;
+
+  /// Relevé par produit des achats du point de vente : ses quantités commandées comptent
+  /// comme des ventes (un prospect qui achète devient client actif).
+  final bool purchases;
+
+  /// Liste : le choix qui veut dire « a acheté » (cohérent avec le relevé des achats).
+  final String? purchaseOption;
 
   /// Photo de rayon : analysée par l'IA photo (relevé des produits pré-rempli).
   final bool shelf;
@@ -527,6 +536,8 @@ class MissionField {
         ((json['products'] as Map?)?['measures'] as List?)?.cast<String>() ??
         const [],
     shelf: json['shelf'] == true,
+    purchases: (json['products'] as Map?)?['purchases'] == true,
+    purchaseOption: json['purchaseOption'] as String?,
   );
 
   Map<String, dynamic> toJson() => {
@@ -535,9 +546,37 @@ class MissionField {
     'type': type.name,
     'required': required,
     'options': options,
-    if (type == FieldType.products) 'products': {'measures': measures},
+    if (type == FieldType.products)
+      'products': {'measures': measures, if (purchases) 'purchases': true},
     if (shelf) 'shelf': true,
+    'purchaseOption': ?purchaseOption,
   };
+}
+
+/// Incohérence entre le résultat de la visite et le relevé des achats (même règle que le
+/// serveur) : « A acheté » sans quantité, ou des quantités avec un autre résultat. Null si
+/// le formulaire est cohérent ou ne porte pas ces champs.
+({MissionField result, MissionField purchases, bool saysBought})?
+purchaseMismatch(List<MissionField> fields, Map<String, Object?> values) {
+  final purchases = fields
+      .where((f) => f.type == FieldType.products && f.purchases)
+      .firstOrNull;
+  final result = fields
+      .where((f) => f.type == FieldType.select && f.purchaseOption != null)
+      .firstOrNull;
+  if (purchases == null || result == null) return null;
+  final answer = values[result.key];
+  if (answer is! String || answer.isEmpty) return null;
+  var total = 0.0;
+  final readings = values[purchases.key];
+  if (readings is Map) {
+    for (final r in readings.values) {
+      if (r is Map && r['ordered'] is num) total += (r['ordered'] as num);
+    }
+  }
+  final saysBought = answer == result.purchaseOption;
+  if (saysBought == total > 0) return null;
+  return (result: result, purchases: purchases, saysBought: saysBought);
 }
 
 class Progress {

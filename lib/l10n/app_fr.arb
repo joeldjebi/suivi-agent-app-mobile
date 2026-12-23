@@ -3727,5 +3727,9 @@
         "type": "int"
       }
     }
-  }
+  },
+  "purchaseNeedsQuantity": "« {result} » indique « {option} » : saisissez au moins une quantité dans « {purchases} ».",
+  "@purchaseNeedsQuantity": {"placeholders": {"result": {"type": "String"}, "option": {"type": "String"}, "purchases": {"type": "String"}}},
+  "purchaseNotBought": "« {result} » indique « {option} » : laissez les quantités de « {purchases} » à 0, ou choisissez « {bought} ».",
+  "@purchaseNotBought": {"placeholders": {"result": {"type": "String"}, "option": {"type": "String"}, "purchases": {"type": "String"}, "bought": {"type": "String"}}}
 }

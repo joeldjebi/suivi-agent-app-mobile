@@ -8172,6 +8172,23 @@ abstract class L {
   /// In fr, this message translates to:
   /// **'Quartier'**
   String get districtWord;
+
+  /// No description provided for @purchaseNeedsQuantity.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {result} » indique « {option} » : saisissez au moins une quantité dans « {purchases} ».'**
+  String purchaseNeedsQuantity(String result, String option, String purchases);
+
+  /// No description provided for @purchaseNotBought.
+  ///
+  /// In fr, this message translates to:
+  /// **'« {result} » indique « {option} » : laissez les quantités de « {purchases} » à 0, ou choisissez « {bought} ».'**
+  String purchaseNotBought(
+    String result,
+    String option,
+    String purchases,
+    String bought,
+  );
 }
 
 class _LDelegate extends LocalizationsDelegate<L> {
